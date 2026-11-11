@@ -1,5 +1,5 @@
 <?php
-require_once '../sistem/inti/inisialisasi.php';
+require_once __DIR__ . '/../sistem/inti/inisialisasi.php';
 
 $is_ajax_request = !empty($_GET['ajax']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest');
 $is_export = isset($_GET['export']) && $_GET['export'] === 'csv';

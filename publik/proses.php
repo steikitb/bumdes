@@ -1,5 +1,5 @@
 <?php
-require_once '../sistem/inti/inisialisasi.php';
+require_once __DIR__ . '/../sistem/inti/inisialisasi.php';
 $aksi = $_GET['aksi'] ?? '';
 
 if (substr(strtolower($aksi), -4) === '.php') {

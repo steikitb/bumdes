@@ -88,7 +88,7 @@ function auto_migrate_database() {
             "CREATE TABLE IF NOT EXISTS pemasok (id INTEGER PRIMARY KEY AUTOINCREMENT, nama_pemasok TEXT, alamat TEXT, telepon TEXT, email TEXT, status_aktif INTEGER DEFAULT 1, keterangan TEXT)",
             "CREATE TABLE IF NOT EXISTS pembelian (id INTEGER PRIMARY KEY AUTOINCREMENT, nomor_faktur_pemasok TEXT, tanggal_pembelian TEXT, pemasok_id INTEGER, total REAL, metode_pembayaran TEXT DEFAULT 'Kredit', tanggal_jatuh_tempo TEXT NULL, kode_akun_bank TEXT NULL, status_batal INTEGER DEFAULT 0)",
             "CREATE TABLE IF NOT EXISTS detail_pembelian (id INTEGER PRIMARY KEY AUTOINCREMENT, pembelian_id INTEGER, produk_id INTEGER, kuantitas INTEGER, harga_saat_transaksi REAL, subtotal REAL)",
-            "CREATE TABLE IF NOT EXISTS penjualan (id INTEGER PRIMARY KEY AUTOINCREMENT, nomor_faktur TEXT, tanggal_penjualan TEXT, anggota_id INTEGER NULL, nama_pelanggan_umum TEXT NULL, total REAL, diskon REAL DEFAULT 0, metode_pembayaran TEXT DEFAULT 'Tunai', status_batal INTEGER DEFAULT 0, tanggal_jatuh_tempo TEXT NULL, kode_akun_bank TEXT NULL)",
+            "CREATE TABLE IF NOT EXISTS penjualan (id INTEGER PRIMARY KEY AUTOINCREMENT, nomor_faktur TEXT, tanggal_penjualan TEXT, anggota_id INTEGER NULL, nama_pelanggan_umum TEXT NULL, total REAL, diskon REAL DEFAULT 0, metode_pembayaran TEXT DEFAULT 'Tunai', status_batal INTEGER DEFAULT 0, tanggal_jatuh_tempo TEXT NULL, kode_akun_bank TEXT NULL, jumlah_bayar REAL NULL, kembalian REAL DEFAULT 0)",
             "CREATE TABLE IF NOT EXISTS detail_penjualan (id INTEGER PRIMARY KEY AUTOINCREMENT, penjualan_id INTEGER, produk_id INTEGER, kuantitas INTEGER, harga_saat_transaksi REAL, subtotal REAL)",
             "CREATE TABLE IF NOT EXISTS beban_operasional (id INTEGER PRIMARY KEY AUTOINCREMENT, tanggal_beban TEXT, keterangan TEXT, kategori_beban_id INTEGER, jumlah REAL, status_batal INTEGER DEFAULT 0)",
             "CREATE TABLE IF NOT EXISTS aset_tetap (id INTEGER PRIMARY KEY AUTOINCREMENT, nama_aset TEXT, kategori_aset TEXT, tanggal_perolehan TEXT, harga_perolehan REAL, masa_manfaat_tahun INTEGER, nilai_residu REAL)",
@@ -170,6 +170,10 @@ function auto_migrate_database() {
                 if (!empty($colNamesPenjualan)) {
                     if (!in_array('tanggal_jatuh_tempo', $colNamesPenjualan)) { eksekusi("ALTER TABLE penjualan ADD COLUMN tanggal_jatuh_tempo TEXT NULL"); }
                     if (!in_array('kode_akun_bank', $colNamesPenjualan)) { eksekusi("ALTER TABLE penjualan ADD COLUMN kode_akun_bank TEXT NULL"); }
+                    // Uang diterima & kembalian (kasir tunai). Wajib ada agar instalasi baru
+                    // tidak gagal INSERT saat transaksi tunai.
+                    if (!in_array('jumlah_bayar', $colNamesPenjualan)) { eksekusi("ALTER TABLE penjualan ADD COLUMN jumlah_bayar REAL NULL"); }
+                    if (!in_array('kembalian', $colNamesPenjualan)) { eksekusi("ALTER TABLE penjualan ADD COLUMN kembalian REAL DEFAULT 0"); }
                 }
 
                 $colsPemasok = query("PRAGMA table_info(pemasok)");

@@ -162,8 +162,17 @@ $rekening_bank = query("SELECT kode_akun, nama_akun FROM daftar_akun WHERE kode_
                             <span class="text-sm font-bold opacity-80">Kembalian Kasir:</span>
                             <span class="text-2xl font-bold">Rp <span id="kembalian-display">0</span></span>
                         </div>
+                        <input type="hidden" name="jumlah_bayar" id="jumlah_bayar-input" value="0">
+                        <input type="hidden" name="kembalian" id="kembalian-input" value="0">
 
-                        <button type="submit" class="btn btn-primary btn-lg mt-6 w-full shadow-lg text-white">Simpan Cetak (Enter)</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-6">
+                            <button type="submit" name="aksi" value="simpan_cetak" class="btn btn-primary btn-lg w-full shadow-lg text-white">
+                                <i class="fas fa-print mr-2"></i>Simpan &amp; Cetak (Enter)
+                            </button>
+                            <button type="submit" name="aksi" value="simpan" class="btn btn-outline btn-lg w-full border-white text-white hover:bg-white hover:text-neutral">
+                                <i class="fas fa-save mr-2"></i>Simpan Saja
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -35,10 +35,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             throw new Exception("Total transaksi tidak valid.");
         }
 
+        $jumlah_bayar = (float)($_POST['jumlah_bayar'] ?? 0);
+        if ($metode_pembayaran === 'Tunai') {
+            if ($jumlah_bayar <= 0) {
+                $jumlah_bayar = $total_bersih;
+            }
+            if ($jumlah_bayar < $total_bersih) {
+                throw new Exception("Uang diterima (Rp " . number_format($jumlah_bayar, 0, ',', '.') . ") kurang dari total yang harus dibayar (Rp " . number_format($total_bersih, 0, ',', '.') . ").");
+            }
+            $kembalian = $jumlah_bayar - $total_bersih;
+        } else {
+            $jumlah_bayar = $total_bersih;
+            $kembalian = 0;
+        }
+
         $nomor_faktur = 'INV/' . date('Ymd') . '/' . time();
-        $sql_penjualan = "INSERT INTO penjualan (nomor_faktur, tanggal_penjualan, anggota_id, nama_pelanggan_umum, total, diskon, metode_pembayaran, status_batal, tanggal_jatuh_tempo, kode_akun_bank) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)";
+        $sql_penjualan = "INSERT INTO penjualan (nomor_faktur, tanggal_penjualan, anggota_id, nama_pelanggan_umum, total, diskon, metode_pembayaran, status_batal, tanggal_jatuh_tempo, kode_akun_bank, jumlah_bayar, kembalian) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)";
         $stmt_penjualan = $koneksi->prepare($sql_penjualan);
-        $stmt_penjualan->execute([$nomor_faktur, $tanggal_penjualan, $anggota_id, $nama_pelanggan_umum, $total, $diskon, $metode_pembayaran, $tanggal_jatuh_tempo, $kode_akun_bank]);
+        $stmt_penjualan->execute([$nomor_faktur, $tanggal_penjualan, $anggota_id, $nama_pelanggan_umum, $total, $diskon, $metode_pembayaran, $tanggal_jatuh_tempo, $kode_akun_bank, $jumlah_bayar, $kembalian]);
         
         $penjualan_id = db_insert_id($koneksi);
         if (!$penjualan_id) { throw new Exception("Gagal menyimpan data penjualan utama."); }
@@ -155,7 +169,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         db_commit($koneksi);
         catatLog('Proses Penjualan', 'Mencatat penjualan (Faktur: ' . $nomor_faktur . ') sebesar Rp ' . number_format($total_bersih));
-        header('Location: ' . BASE_URL . 'index.php?halaman=penjualan/lihat_penjualan&status=sukses');
+        $aksi = $_POST['aksi'] ?? 'simpan_cetak';
+        if ($aksi === 'simpan') {
+            header('Location: ' . BASE_URL . 'index.php?halaman=penjualan/lihat_penjualan&status=sukses');
+        } else {
+            header('Location: ' . BASE_URL . 'index.php?halaman=penjualan/cetak_struk&id=' . $penjualan_id);
+        }
     } catch (Exception $e) {
         db_rollback($koneksi);
         header('Location: ' . BASE_URL . 'index.php?halaman=penjualan/form_penjualan&status=gagal&error=' . urlencode($e->getMessage()));

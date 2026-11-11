@@ -187,6 +187,7 @@ const pageScripts = {
                     divJatuhTempo.classList.add('hidden');
                     divRekeningBank.classList.add('hidden');
                 }
+                hitungKembalian();
             });
         }
 
@@ -228,6 +229,8 @@ const pageScripts = {
         const totalInput = document.getElementById('total-belanja-input');
         const uangDibayarInput = document.getElementById('uang-dibayar-input');
         const kembalianDisplay = document.getElementById('kembalian-display');
+        const jumlahBayarInput = document.getElementById('jumlah_bayar-input');
+        const kembalianInput = document.getElementById('kembalian-input');
         const diskonInput = document.getElementById('diskon-input');
         const totalBersihDisplay = document.getElementById('total-bersih-display');
         
@@ -255,15 +258,29 @@ const pageScripts = {
             if (metodePembayaranEl && metodePembayaranEl.value === 'Kredit') {
                 kembalianDisplay.textContent = '0 (Kredit)';
                 kembalianDisplay.classList.remove('text-success');
+                if (jumlahBayarInput) jumlahBayarInput.value = 0;
+                if (kembalianInput) kembalianInput.value = 0;
+                return;
+            }
+
+            if (metodePembayaranEl && metodePembayaranEl.value === 'Transfer') {
+                kembalianDisplay.textContent = '0';
+                kembalianDisplay.classList.remove('text-success');
+                if (jumlahBayarInput) jumlahBayarInput.value = totalBersih;
+                if (kembalianInput) kembalianInput.value = 0;
                 return;
             }
 
             if (dibayar > 0 && dibayar >= totalBersih) {
                 kembalianDisplay.textContent = formatRupiah(dibayar - totalBersih);
                 kembalianDisplay.classList.add('text-success');
+                if (jumlahBayarInput) jumlahBayarInput.value = dibayar;
+                if (kembalianInput) kembalianInput.value = dibayar - totalBersih;
             } else {
                 kembalianDisplay.textContent = '0';
                 kembalianDisplay.classList.remove('text-success');
+                if (jumlahBayarInput) jumlahBayarInput.value = 0;
+                if (kembalianInput) kembalianInput.value = 0;
             }
         };
 

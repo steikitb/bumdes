@@ -28,6 +28,7 @@ $total_bersih = $p['total'] - $p['diskon'];
         table { width: 100%; border-collapse: collapse; }
         td { vertical-align: top; padding: 1px 0; }
         .item-name { display: block; word-wrap: break-word; max-width: 100%; }
+        @media print { .no-print { display: none !important; } }
     </style>
 </head>
 <body>
@@ -74,14 +75,31 @@ $total_bersih = $p['total'] - $p['diskon'];
             <td>TOTAL :</td>
             <td>Rp <?= number_format($total_bersih, 0, '', '.') ?></td>
         </tr>
+        <?php if ($p['metode_pembayaran'] === 'Tunai' && $p['jumlah_bayar'] !== null): ?>
+        <tr class="text-right">
+            <td>Tunai :</td>
+            <td>Rp <?= number_format($p['jumlah_bayar'], 0, '', '.') ?></td>
+        </tr>
+        <tr class="text-right font-bold">
+            <td>Kembalian :</td>
+            <td>Rp <?= number_format($p['kembalian'] ?? 0, 0, '', '.') ?></td>
+        </tr>
+        <?php else: ?>
         <tr class="text-right">
             <td><?= htmlspecialchars($p['metode_pembayaran']) ?> :</td>
             <td>Rp <?= number_format($total_bersih, 0, '', '.') ?></td>
         </tr>
+        <?php endif; ?>
     </table>
     
     <div class="border-top text-center" style="margin-top: 10px; font-size: 10px;">
         Terima Kasih<br>Brg tidak dapat ditukar
+    </div>
+
+    <div class="no-print" style="margin-top: 12px; text-align: center; font-family: sans-serif;">
+        <button type="button" onclick="window.print()" style="padding:6px 10px;margin:2px;border:1px solid #333;background:#eee;border-radius:4px;cursor:pointer;font-size:11px;">Cetak Lagi</button>
+        <a href="<?= BASE_URL ?>index.php?halaman=penjualan/form_penjualan" style="display:inline-block;padding:6px 10px;margin:2px;border:1px solid #333;background:#333;color:#fff;border-radius:4px;text-decoration:none;font-size:11px;">Transaksi Baru</a>
+        <a href="<?= BASE_URL ?>index.php?halaman=penjualan/lihat_penjualan" style="display:inline-block;padding:6px 10px;margin:2px;border:1px solid #333;border-radius:4px;text-decoration:none;color:#333;font-size:11px;">Riwayat</a>
     </div>
     
     <script>

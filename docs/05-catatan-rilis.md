@@ -110,3 +110,14 @@ Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar si
 3. Pemakaian perlengkapan kini memerlukan hitung fisik per barang; SOP pengguna perlu disesuaikan.
 4. UAT, uji beban, dan validasi perangkat mitra belum dilaksanakan.
 5. Validasi ahli untuk COA, pajak, dan tarif simpan pinjam masih diperlukan.
+
+## 12. Deploy dan verifikasi live (12 Desember 2026)
+
+| Langkah | Hasil |
+|---|---|
+| Backup basis data | `sistem/database/pre_parameterbunga_20261212_001021.sqlite` (`.backup`) |
+| Kode terpasang | commit `356026b`, `deploy.sh` (rsync tanpa menyentuh basis data/unggahan) |
+| Migrasi live | Tabel `parameter_bunga` dibuat; nilai awal `bunga_pinjaman_anggota` 24% dan `imbalan_simpanan` 9% berlaku `2000-01-01` |
+| Integritas | `PRAGMA integrity_check` menjawab `ok` |
+| Kesehatan | Halaman login 200; halaman parameter tanpa sesi dialihkan 302 ke login; tidak ada galat baru pada `php_error.log` |
+| Catatan | Riwayat tarif mulai kosong selain nilai awal; perubahan berikutnya dicatat bertanggal efektif |

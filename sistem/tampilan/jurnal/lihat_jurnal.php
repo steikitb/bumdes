@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Laporan Jurnal Umum';
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 
 $search = $_GET['search'] ?? '';
 $tgl_mulai = $_GET['tgl_mulai'] ?? date('Y-m-01');

@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Penilaian Tingkat Kesehatan ' . labelEntitas();
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 
 $tahun = $_REQUEST['tahun'] ?? date('Y');
 $tanggal_mulai = $tahun . '-01-01';

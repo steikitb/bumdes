@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Buku Kas Umum (BKU)';
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 
 $bulan_filter = $_REQUEST['bulan'] ?? date('Y-m');
 $tgl_mulai = $bulan_filter . '-01';

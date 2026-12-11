@@ -1,0 +1,41 @@
+# Catatan Rilis Revisi 1
+
+Tanggal: 11 Desember 2026 · Branch `revisi-1` · Basis kode `6d87058`
+
+Laporan status tercetak: `docs/Laporan-Status-Revisi-1-2026-12-11.pdf`.
+
+## 1. Perubahan kode
+
+| Area | Ringkasan |
+|---|---|
+| Keamanan & otorisasi | Sesi/AJAX terpusat, matriks peran default-deny, lockout lintas sesi, log tidak dapat dihapus, jejak audit before/after |
+| Basis data & pemulihan | Restore tervalidasi, backup `VACUUM INTO` + integritas, migrasi idempoten, nomor bukti berurutan |
+| Transaksi | Total penjualan server-side, tanggal peristiwa, validasi nominal, status anggota, batas bunga |
+| Akuntansi | Jurnal bruto penggajian, hibah aset ke register, penyusutan inklusif, penyisihan berbasis tunggakan |
+| Perlengkapan (D-22) | Hitung fisik per barang; kuantitas register dan jurnal atomik |
+| SHU (A-11) | Pos alokasi tambahan: nama, akun, persentase; total wajib 100% |
+| Terminologi (D-27) | Kamus istilah entitas; 19 label akun mode koperasi dimigrasikan |
+| Antarmuka | Aset lokal (DaisyUI, Tailwind terkompilasi, Tom Select, Font Awesome, Chart.js) |
+| Laporan | Umur piutang selaras dengan dasar penyisihan (A-08); label kesehatan internal (A-14) |
+
+## 2. Perubahan dokumentasi
+
+- `README.md`: jumlah tabel, daftar `adm_*`, tabel baru, peran, tautan artefak.
+- `docs/01-matriks-kebutuhan.md`: matriks kebutuhan → artefak → modul → uji.
+- `docs/02-kamus-data.md`: kamus data 41 tabel dan status FK.
+- `docs/03-matriks-peran.md`: matriks RBAC dan mandat pengurus/pengawas.
+- `docs/04-konsistensi-artefak.md`: audit klaim dan koreksi.
+- `panduan/`: pajak, beban, peran, perlengkapan, SHU, audit, terminologi.
+
+## 3. Tindak lanjut pasca-laporan
+
+- Akses baca pengurus/pengawas ke laporan, jurnal, log, dan catatan pengawas diterapkan beserta pembatasan tulis catatan pengawas.
+- Artefak `docs/` dan koreksi README/panduan ikut di commit ini.
+
+## 4. Catatan operasional
+
+1. Indeks unik nomor faktur belum dibuat karena data lama memuat nomor ganda; nomor baru tetap unik.
+2. Migrasi label akun mengubah nama tampilan pada mode koperasi, bukan kode akun.
+3. Pemakaian perlengkapan kini memerlukan hitung fisik per barang; SOP pengguna perlu disesuaikan.
+4. UAT, uji beban, dan validasi perangkat mitra belum dilaksanakan.
+5. Validasi ahli untuk COA, pajak, dan tarif simpan pinjam masih diperlukan.

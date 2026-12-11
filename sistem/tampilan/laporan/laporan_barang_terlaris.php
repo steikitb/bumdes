@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Laporan Barang Terlaris';
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 
 $tanggal_mulai = $_REQUEST['tanggal_mulai'] ?? date('Y-m-01');
 $tanggal_selesai = $_REQUEST['tanggal_selesai'] ?? date('Y-m-t');

@@ -1,5 +1,5 @@
 <?php
-cekAkses('kelola_buku_administrasi');
+cekAkses(['kelola_buku_administrasi', 'pengawas']);
 $data = ['id' => '', 'tanggal' => date('Y-m-d'), 'pengawas_id' => '', 'isi_catatan' => '', 'tanggapan_pengurus' => '', 'ditanggapi_oleh' => '', 'tanggal_tanggapan' => ''];
 $judulForm = 'Tambah Catatan Pengawas';
 $aksiForm = 'sistem/proses/administrasi_laporan/tambah_catatan_pengawas.php';
@@ -15,7 +15,13 @@ if (isset($_GET['id'])) {
     }
 }
 $judulHalaman = $judulForm;
-$pengawas_list = query("SELECT id, nama_lengkap FROM pengguna WHERE role = 'pengawas' ORDER BY nama_lengkap ASC");
+$role_saya = $_SESSION['user_data']['role'] ?? '';
+if ($role_saya === 'pengawas') {
+    $pengawas_list = query("SELECT id, nama_lengkap FROM pengguna WHERE role = 'pengawas' AND id = ?", [$_SESSION['user_data']['id']]);
+} else {
+    $pengawas_list = query("SELECT id, nama_lengkap FROM pengguna WHERE role = 'pengawas' ORDER BY nama_lengkap ASC");
+}
+$boleh_menanggapi = ($role_saya === 'admin' || $role_saya === 'kelola_buku_administrasi');
 ?>
 <?php  ?>
 <h1 class="text-3xl font-bold mb-6"><?= $judulForm ?></h1>
@@ -37,7 +43,7 @@ $pengawas_list = query("SELECT id, nama_lengkap FROM pengguna WHERE role = 'peng
             </div>
             <div class="form-control mt-4"><label class="label"><span class="label-text">Isi Catatan/Saran/Pertanyaan</span></label><textarea name="isi_catatan" class="textarea textarea-bordered" required><?= htmlspecialchars($data['isi_catatan']) ?></textarea></div>
 
-            <?php if ($isEdit): ?>
+            <?php if ($isEdit && $boleh_menanggapi): ?>
             <div class="divider">Tanggapan Pengurus</div>
             <div class="form-control mt-4"><label class="label"><span class="label-text">Isi Tanggapan</span></label><textarea name="tanggapan_pengurus" class="textarea textarea-bordered"><?= htmlspecialchars($data['tanggapan_pengurus']) ?></textarea></div>
             <?php endif; ?>

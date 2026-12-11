@@ -1,7 +1,7 @@
 <?php
 $lbl_judul = MODE_ENTITAS === 'BUMDes' ? 'Simulasi Distribusi Laba / Bagi Hasil' : 'Simulasi & Laporan Rinci Distribusi SHU';
 $judulHalaman = $lbl_judul;
-cekAkses(['lihat_laporan', 'proses_tutup_buku']);
+cekAkses(['lihat_laporan', 'proses_tutup_buku', 'pengurus', 'pengawas']);
 
 $tanggal_mulai_filter = $_POST['tanggal_mulai'] ?? date('Y-01-01');
 $tanggal_selesai_filter = $_POST['tanggal_selesai'] ?? date('Y-m-d');

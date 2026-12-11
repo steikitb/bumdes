@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Laporan Kebutuhan Stok';
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 $produk_menipis = query("SELECT kode_produk, nama_produk, satuan, stok, stok_minimum FROM produk WHERE stok <= stok_minimum AND status_aktif = 1 ORDER BY nama_produk ASC");
 
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {

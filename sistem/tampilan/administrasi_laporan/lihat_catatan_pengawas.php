@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Buku Catatan Pengawas';
-cekAkses('kelola_buku_administrasi');
+cekAkses(['kelola_buku_administrasi', 'pengurus', 'pengawas']);
 $data_list = query("
     SELECT acp.*, p.nama_lengkap as nama_pengawas, pg.nama_lengkap as nama_penanggap 
     FROM adm_catatan_pengawas acp

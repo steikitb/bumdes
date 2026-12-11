@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Ekspor Laporan Audit Lengkap';
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 
 $tanggal_mulai = $_POST['tanggal_mulai'] ?? date('Y-01-01');
 $tanggal_selesai = $_POST['tanggal_selesai'] ?? date('Y-12-31');

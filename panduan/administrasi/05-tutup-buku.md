@@ -22,7 +22,7 @@ Secara akuntansi, sistem melakukan tiga hal otomatis:
 
 ## Langkah-langkah
 
-1. Pastikan seluruh jurnal penyesuaian akhir tahun (penyusutan aset, penyisihan piutang, pajak PPh) sudah selesai dicatat.
+1. Pastikan seluruh jurnal penyesuaian akhir tahun (penyusutan aset, penyisihan piutang) sudah selesai dicatat. PPh badan tahunan dicatat terpisah melalui menu Pencatatan Pajak (PPh Badan).
 2. Dari menu **Administrasi & Pengaturan**, pilih **Tutup Buku / Hitung Laba** (BUMDes) atau **Tutup Buku Akhir Tahun** (Koperasi).
 3. Pilih **Tahun Buku** yang akan ditutup pada daftar pilihan, lalu klik **"Hitung Laba Bersih"** / **"Hitung SHU"**.
    > Tombol **"Lihat Histori"** tersedia di halaman yang sama untuk melihat dan membatalkan tutup buku sebelumnya.

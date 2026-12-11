@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Laporan Saldo Utang Usaha';
-cekAkses('lihat_laporan');
+cekAkses(['lihat_laporan', 'pengurus', 'pengawas']);
 
 $tanggal_laporan = $_REQUEST['tanggal_laporan'] ?? date('Y-m-d');
 $pemasok_filter_id = $_REQUEST['pemasok_id'] ?? '';

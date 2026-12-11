@@ -24,7 +24,7 @@ Setiap pencatatan biaya akan mengurangi saldo kas (atau utang jika ada pajak dit
     *   **Tanggal Pengeluaran:** Tanggal terjadinya pembayaran.
     *   **Pilih Kategori Beban / Pos RAB:** Pilih kategori biaya yang tepat. Jika kategori belum ada, Admin harus menambahkannya di Pengaturan Kategori Beban. Pemilihan kategori ini secara otomatis akan menjurnal transaksi ke Kode Akun COA yang benar di latar belakang.
     *   **Keterangan:** Deskripsi singkat dan jelas (contoh: "Bayar Listrik Bulan Januari 2024").
-    *   **Ada Potongan Pajak:** Jika Anda membayar ke vendor/pihak ke-3 dan harus memotong PPh 21/23 secara mandiri untuk disetor ke negara nanti, centang kotak ini dan masukkan nominal pajaknya. Sistem akan menjadikannya "Utang Pajak".
+    *   **Potongan pajak:** belum tersedia pada form beban. Pemotongan PPh 21/23 dicatat manual melalui jurnal penyesuaian sampai fitur pajak potongan tersedia (kebutuhan A-09).
     *   **Nominal Kas Keluar (Rp):** Uang riil yang Anda bayarkan / keluarkan saat ini.
 4.  Klik **"Simpan Pengeluaran"**.
 

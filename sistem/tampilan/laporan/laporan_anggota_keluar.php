@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Laporan Anggota Keluar';
-cekAkses('kelola_anggota');
+cekAkses(['kelola_anggota', 'lihat_laporan', 'pengurus', 'pengawas']);
 
 $anggota_keluar = query("
     SELECT 

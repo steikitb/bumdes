@@ -90,7 +90,7 @@ Database desktop disimpan di direktori `userData` Electron, dengan backup otomat
 ## Use Case Diagram, DFD, dan ERD
 ### Sistem Informasi Akuntansi BUMDes / Koperasi (Offline, Single Device)
 
-Dokumen ini disusun berdasarkan kode dan skema database aplikasi ini (SQLite, 39 tabel).
+Dokumen ini disusun berdasarkan kode dan skema database aplikasi ini (SQLite, 41 tabel domain).
 Diagram ditulis dengan **Mermaid** sehingga bisa langsung dirender di:
 
 - <https://mermaid.live> (paste blok kode, lalu Export PNG/SVG)
@@ -109,7 +109,7 @@ Diagram ditulis dengan **Mermaid** sehingga bisa langsung dirender di:
 | Administrator | Pemilik/kepala unit. Akses penuh, termasuk manajemen pengguna, pengaturan, dan backup. | `admin` |
 | Kasir Penjualan | Melayani penjualan barang toko, scan barcode, cetak struk, cek stok. | `transaksi_penjualan` |
 | Staf Keuangan / Bendahara | Mencatat simpanan, pinjaman, pendapatan, beban, hibah, penggajian, jurnal, dan laporan. | `kelola_*`, `transaksi_beban`, `lihat_laporan`, dll. |
-| Pengurus / Pengawas | Memantau laporan keuangan dan mengisi buku administrasi/pengawasan. | `pengurus`, `pengawas` |
+| Pengurus / Pengawas | Pengurus membaca laporan, jurnal, log, dan catatan pengawas; pengawas juga menulis catatan pengawasan. | `pengurus`, `pengawas` |
 
 > Catatan: aplikasi berjalan offline pada satu perangkat. Satu perangkat bisa dipakai
 > bergantian oleh beberapa akun; hak akses ditentukan oleh role akun (single-role).
@@ -215,7 +215,7 @@ flowchart LR
 | UC09 | Kelola Pinjaman | Admin, Staf | Pinjaman anggota (pencairan, biaya admin, angsuran pokok + bunga) dan pinjaman diterima (utang bank). |
 | UC10 | Kelola Hibah | Admin, Staf | Hibah pemerintah/donasi, status syarat, pengakuan pendapatan. |
 | UC11 | Proses Penggajian | Admin, Staf | Master jabatan, karyawan, gaji & THR, jurnal beban gaji. |
-| UC12 | Kelola COA & Jurnal | Admin, Staf | Bagan akun, pemetaan akun otomatis, jurnal umum, penyesuaian, pajak. |
+| UC12 | Kelola COA & Jurnal | Admin, Staf | Bagan akun, pemetaan akun otomatis, jurnal umum, penyesuaian, dan pencatatan PPh badan tahunan. |
 | UC13 | Laporan Keuangan | Admin, Staf, Pengurus | Laba rugi, neraca, perubahan ekuitas, arus kas, BKU, CaLK, kesehatan; cetak/ekspor. |
 | UC14 | Tutup Buku & SHU | Administrator | Hitung laba tahun berjalan, kunci periode, distribusi SHU per anggota. |
 | UC15 | Buku Administrasi | Staf, Pengurus | Surat masuk/keluar, buku tamu, kejadian penting, rapat, saran, catatan pengawas, log aktivitas. |
@@ -388,7 +388,7 @@ flowchart LR
 | D14 beban & pendapatan | beban operasional, kategori beban | `beban_operasional`, `kategori_beban` |
 | D15 hibah | hibah pemerintah/donasi | `hibah_pemerintah` |
 | D16 karyawan | jabatan, karyawan, penggajian | `mst_jabatan`, `mst_karyawan`, `trx_penggajian` |
-| D17 buku administrasi | surat, tamu, rapat, saran, pengawasan | 11 tabel `adm_*` |
+| D17 buku administrasi | surat, tamu, rapat, saran, pengawasan | 10 tabel `adm_*` |
 
 ### 2.3 DFD Level 2 - Proses 3.0 Transaksi Penjualan
 

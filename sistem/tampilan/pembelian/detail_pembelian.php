@@ -20,7 +20,7 @@ $judulHalaman = 'Detail Pembelian: ' . $pembelian['nomor_faktur_pemasok'];
 <div class="flex justify-between items-center mb-6">
     <h1 class="text-3xl font-bold">Detail Transaksi Pembelian</h1>
     <div class="flex gap-2">
-        <button onclick="konfirmasiHapus('sistem/proses/transaksi/proses_retur_pembelian.php', '<?= $idPembelian ?>', 'Yakin ingin meretur/membatalkan seluruh transaksi pembelian ini? Stok akan dikurangi dan jurnal pembelian akan dibalik (di-reverse).')" class="btn btn-error shadow-md"><i class="fas fa-undo mr-2"></i>Batalkan & Retur Pembelian</button>
+        <button onclick="konfirmasiHapus('sistem/proses/transaksi/proses_retur_pembelian.php', '<?= $idPembelian ?>', 'Yakin ingin meretur/membatalkan seluruh transaksi pembelian ini? Stok akan dikurangi dan jurnal pembelian akan dibalik (di-reverse).', true)" class="btn btn-error shadow-md"><i class="fas fa-undo mr-2"></i>Batalkan & Retur Pembelian</button>
         <a href="index.php?halaman=pembelian/lihat_pembelian" class="btn btn-ghost">← Kembali</a>
     </div>
 </div>

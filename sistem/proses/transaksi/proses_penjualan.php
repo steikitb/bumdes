@@ -9,15 +9,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     db_begin_transaction($koneksi);
 
     try {
-        $tanggal_penjualan = $_POST['tanggal_penjualan'];
+        $tanggal_penjualan = $_POST['tanggal_penjualan'] ?? '';
+        $dt = DateTime::createFromFormat('Y-m-d', $tanggal_penjualan);
+        if (!$dt || $dt->format('Y-m-d') !== $tanggal_penjualan) {
+            throw new Exception("Tanggal penjualan tidak valid.");
+        }
         cekTutupBuku($tanggal_penjualan);
         
         $anggota_id = !empty($_POST['anggota_id']) ? (int)$_POST['anggota_id'] : null;
+        if ($anggota_id) {
+            $agt = query("SELECT status_keanggotaan FROM anggota WHERE id = ?", [$anggota_id]);
+            if (empty($agt)) { throw new Exception("Anggota tidak ditemukan."); }
+        }
         $nama_pelanggan_umum = $_POST['nama_pelanggan_umum'] ?? null;
-        $total = (float)$_POST['total'];
-        $diskon = (float)str_replace('.', '', $_POST['diskon'] ?? '0');
-        $metode_pembayaran = $_POST['metode_pembayaran'];
-        $total_bersih = $total - $diskon;
+        $metode_pembayaran = $_POST['metode_pembayaran'] ?? '';
+        if (!in_array($metode_pembayaran, ['Tunai', 'Transfer', 'Kredit'], true)) {
+            throw new Exception("Metode pembayaran tidak dikenal.");
+        }
 
         $tanggal_jatuh_tempo = null;
         $kode_akun_bank = null;
@@ -31,9 +39,48 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         }
 
-        if ($total <= 0 || $total_bersih < 0) {
-            throw new Exception("Total transaksi tidak valid.");
+        // [PERBAIKAN D-02] Rincian barang divalidasi dan dihitung ulang di server.
+        // Harga diambil dari data barang (harga jual terdaftar), bukan dari kiriman peramban.
+        $produk_ids = (array)($_POST['produk_id'] ?? []);
+        $kuantitas_arr = (array)($_POST['kuantitas'] ?? []);
+        $harga_arr = (array)($_POST['harga'] ?? []);
+        if (count($produk_ids) === 0 || count($produk_ids) !== count($kuantitas_arr)) {
+            throw new Exception("Rincian barang penjualan tidak lengkap.");
         }
+
+        $rincian = [];
+        $total = 0;
+        for ($i = 0; $i < count($produk_ids); $i++) {
+            $produk_id = (int)$produk_ids[$i];
+            $kuantitas_dijual = (int)$kuantitas_arr[$i];
+            if ($kuantitas_dijual <= 0) {
+                throw new Exception("Kuantitas barang harus lebih dari nol.");
+            }
+            $produk_q = query("SELECT id, nama_produk, harga_jual, status_aktif FROM produk WHERE id = ?", [$produk_id]);
+            if (empty($produk_q)) {
+                throw new Exception("Barang tidak ditemukan.");
+            }
+            $harga = (float)$produk_q[0]['harga_jual'];
+            if ($harga <= 0) {
+                throw new Exception("Harga jual barang " . $produk_q[0]['nama_produk'] . " belum ditetapkan.");
+            }
+            if (isset($harga_arr[$i]) && abs((float)$harga_arr[$i] - $harga) > 0.5) {
+                throw new Exception("Harga " . $produk_q[0]['nama_produk'] . " berbeda dengan harga jual terdaftar. Muat ulang halaman penjualan.");
+            }
+            $subtotal = $kuantitas_dijual * $harga;
+            $total += $subtotal;
+            $rincian[] = ['produk_id' => $produk_id, 'kuantitas' => $kuantitas_dijual, 'harga' => $harga, 'subtotal' => $subtotal];
+        }
+
+        // Total kiriman peramban hanya dipakai sebagai pembanding; selisih berarti data tidak utuh.
+        if (isset($_POST['total']) && $_POST['total'] !== '' && abs((float)$_POST['total'] - $total) > 0.5) {
+            throw new Exception("Total transaksi tidak sesuai dengan rincian barang.");
+        }
+        $diskon = (float)str_replace('.', '', $_POST['diskon'] ?? '0');
+        if ($diskon < 0 || $diskon > $total) {
+            throw new Exception("Diskon tidak valid.");
+        }
+        $total_bersih = $total - $diskon;
 
         $jumlah_bayar = (float)($_POST['jumlah_bayar'] ?? 0);
         if ($metode_pembayaran === 'Tunai') {
@@ -49,7 +96,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $kembalian = 0;
         }
 
-        $nomor_faktur = 'INV/' . date('Ymd') . '/' . time();
+        // [PERBAIKAN D-10] Nomor faktur berurutan dan unik (bukan dari detik jam sistem)
+        $nomor_faktur = nomorBuktiBaru('INV', $tanggal_penjualan);
         $sql_penjualan = "INSERT INTO penjualan (nomor_faktur, tanggal_penjualan, anggota_id, nama_pelanggan_umum, total, diskon, metode_pembayaran, status_batal, tanggal_jatuh_tempo, kode_akun_bank, jumlah_bayar, kembalian) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)";
         $stmt_penjualan = $koneksi->prepare($sql_penjualan);
         $stmt_penjualan->execute([$nomor_faktur, $tanggal_penjualan, $anggota_id, $nama_pelanggan_umum, $total, $diskon, $metode_pembayaran, $tanggal_jatuh_tempo, $kode_akun_bank, $jumlah_bayar, $kembalian]);
@@ -57,9 +105,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $penjualan_id = db_insert_id($koneksi);
         if (!$penjualan_id) { throw new Exception("Gagal menyimpan data penjualan utama."); }
         
-        $produk_ids = $_POST['produk_id'];
-        $kuantitas_arr = $_POST['kuantitas'];
-        $harga_arr = $_POST['harga'];
         $total_hpp = 0;
         
         $akun_persediaan = $_PENGATURAN['akun_map_persediaan'] ?? '1.1.05.01';
@@ -67,16 +112,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $sql_detail = "INSERT INTO detail_penjualan (penjualan_id, produk_id, kuantitas, harga_saat_transaksi, subtotal) VALUES (?, ?, ?, ?, ?)";
         $stmt_detail = $koneksi->prepare($sql_detail);
         
-        for ($i = 0; $i < count($produk_ids); $i++) {
-            $produk_id = (int)$produk_ids[$i];
-            $kuantitas_dijual = (int)$kuantitas_arr[$i];
-            $harga = (float)$harga_arr[$i];
-
-            if ($kuantitas_dijual <= 0 || $harga < 0) {
-                throw new Exception("Kuantitas atau harga barang tidak valid.");
-            }
-
-            $subtotal = $kuantitas_dijual * $harga;
+        foreach ($rincian as $baris) {
+            $produk_id = $baris['produk_id'];
+            $kuantitas_dijual = $baris['kuantitas'];
+            $harga = $baris['harga'];
+            $subtotal = $baris['subtotal'];
             
             $data_produk_q = query("SELECT * FROM produk WHERE id = ?", [$produk_id]);
             $data_produk = $data_produk_q[0];
@@ -85,6 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 if (!empty($data_produk['id_produk_induk'])) {
                     $stok_dibutuhkan = $kuantitas_dijual - $data_produk['stok'];
                     $kuantitas_konversi = (int)$data_produk['kuantitas_konversi'];
+                    if ($kuantitas_konversi <= 0) {
+                        throw new Exception("Isi konversi barang " . $data_produk['nama_produk'] . " tidak valid.");
+                    }
                     $induk_dipecah = (int)ceil($stok_dibutuhkan / $kuantitas_konversi);
                     
                     $induk_q = query("SELECT * FROM produk WHERE id = ?", [$data_produk['id_produk_induk']]);

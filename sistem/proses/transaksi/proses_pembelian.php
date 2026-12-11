@@ -34,6 +34,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if(empty($pemasok_data)) { throw new Exception("Pemasok tidak valid."); }
         $nama_pemasok = $pemasok_data[0]['nama_pemasok'];
 
+        // [PERBAIKAN D-10] Nomor faktur pemasok dipakai sebagai nomor bukti jurnal, sehingga
+        // tidak boleh ganda untuk pemasok yang sama (retur akan membalik jurnal yang salah).
+        if (trim((string)$nomor_faktur_pemasok) === '') { throw new Exception("Nomor faktur pemasok wajib diisi."); }
+        if (!empty(query("SELECT 1 FROM pembelian WHERE pemasok_id = ? AND nomor_faktur_pemasok = ? AND COALESCE(status_batal, 0) = 0 LIMIT 1", [$pemasok_id, $nomor_faktur_pemasok]))) {
+            throw new Exception("Faktur " . $nomor_faktur_pemasok . " dari pemasok ini sudah pernah dicatat.");
+        }
+
         $sql_pembelian = "INSERT INTO pembelian (nomor_faktur_pemasok, tanggal_pembelian, pemasok_id, total, metode_pembayaran, tanggal_jatuh_tempo, kode_akun_bank) VALUES (?, ?, ?, ?, ?, ?, ?)";
         $stmt_pembelian = $koneksi->prepare($sql_pembelian);
         $stmt_pembelian->execute([$nomor_faktur_pemasok, $tanggal_pembelian, $pemasok_id, $total, $metode_pembayaran, $tanggal_jatuh_tempo, $kode_akun_bank]);
@@ -53,11 +60,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $produk_id = (int)$produk_ids[$i];
             $kuantitas = (int)$kuantitas_arr[$i];
             $harga = (float)$harga_arr[$i];
+            // [PERBAIKAN D-24] Kuantitas wajib > 0 dan harga tidak negatif sebelum menghitung
+            // biaya rata-rata (mencegah pembagian dengan nol pada barang berstok nol).
+            if ($kuantitas <= 0) { throw new Exception("Kuantitas pembelian harus lebih dari nol."); }
+            if ($harga < 0) { throw new Exception("Harga beli tidak boleh negatif."); }
             $subtotal = $kuantitas * $harga;
 
-            $stmt_detail->execute([$pembelian_id, $produk_id, $kuantitas, $harga, $subtotal]);
-            
             $produk_q = query("SELECT stok, harga_rata_rata, jenis_barang FROM produk WHERE id = ?", [$produk_id]);
+            if (empty($produk_q)) { throw new Exception("Barang tidak ditemukan."); }
+            $stmt_detail->execute([$pembelian_id, $produk_id, $kuantitas, $harga, $subtotal]);
             $stok_lama = (int)$produk_q[0]['stok'];
             $harga_rata_lama = (float)$produk_q[0]['harga_rata_rata'];
             $jenis = $produk_q[0]['jenis_barang'] ?? 'Barang Dagangan';

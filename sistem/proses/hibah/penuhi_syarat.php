@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         $hibah = $hibah_q[0];
         $jumlah = $hibah['jumlah'];
-        $tanggal_pengakuan = date('Y-m-d');
+        // [PERBAIKAN D-09] Tanggal syarat terpenuhi diisi pengguna (bukan tanggal komputer)
+        $tanggal_pengakuan = ambilTanggalPeristiwa('tanggal_transaksi', $hibah['tanggal_terima']);
         $nomor_bukti = 'HBH-ACK-' . $hibah_id;
         $keterangan_jurnal = 'Pengakuan Pendapatan Hibah: ' . $hibah['keterangan'];
         

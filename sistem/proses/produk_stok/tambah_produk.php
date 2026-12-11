@@ -22,6 +22,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $kode = 'ITM-' . strtoupper(substr(uniqid(), -5));
     }
 
+    // [PERBAIKAN D-16] Stok awal tidak membentuk jurnal, sehingga hanya diizinkan pada tahap
+    // penyiapan (belum ada jurnal operasional selain SALDO-AWAL). Nilainya kemudian wajib
+    // sama dengan saldo persediaan pada Migrasi Saldo Awal (diperiksa di proses_migrasi.php).
+    // Setelah aplikasi dipakai bertransaksi, stok bertambah hanya melalui pembelian.
+    $tahap_penyiapan = empty(query("SELECT 1 FROM jurnal_umum WHERE nomor_bukti <> 'SALDO-AWAL' LIMIT 1"));
+    $galat = '';
+    if (trim((string)$nama) === '') {
+        $galat = 'Nama barang wajib diisi.';
+    } elseif ($stok < 0) {
+        $galat = 'Stok awal tidak boleh negatif.';
+    } elseif ($stok > 0 && !$tahap_penyiapan) {
+        $galat = 'Stok awal hanya dapat diisi pada tahap penyiapan (sebelum ada transaksi). Tambahkan stok melalui transaksi pembelian agar jurnal persediaan terbentuk.';
+    } elseif ($harga_beli < 0 || $harga_jual < 0 || $stok_minimum < 0) {
+        $galat = 'Harga dan stok minimum tidak boleh negatif.';
+    } elseif (!in_array($jenis_barang, ['Barang Dagangan', 'Perlengkapan'], true)) {
+        $galat = 'Jenis barang tidak dikenal.';
+    } elseif ($id_produk_induk !== null && (int)$kuantitas_konversi <= 0) {
+        $galat = 'Isi konversi dari barang induk wajib lebih dari nol.';
+    } elseif (!empty(query("SELECT 1 FROM produk WHERE kode_produk = ? LIMIT 1", [$kode]))) {
+        $galat = 'Kode barang ' . $kode . ' sudah dipakai.';
+    }
+    if ($galat !== '') {
+        header('Location: ' . BASE_URL . 'index.php?halaman=produk_stok/form_produk&jenis=' . urlencode($jenis_barang) . '&status=gagal&error=' . urlencode($galat));
+        exit;
+    }
+
     $sql = "INSERT INTO produk (kode_produk, barcode, nama_produk, satuan, harga_beli, harga_rata_rata, harga_jual, stok, stok_minimum, id_produk_induk, kuantitas_konversi, jenis_barang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $affected_rows = eksekusi($sql, [$kode, $barcode, $nama, $satuan, $harga_beli, $harga_beli, $harga_jual, $stok, $stok_minimum, $id_produk_induk, $kuantitas_konversi, $jenis_barang], 'ssssdddiiiis');
     

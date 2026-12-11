@@ -85,11 +85,17 @@ $isTurunan = !empty($dataProduk['id_produk_induk']);
                 
                 <div class="form-control">
                     <label class="label"><span class="label-text font-bold">Stok Fisik Saat Ini</span></label>
-                    <input type="number" name="stok" placeholder="0" class="input input-bordered" required value="<?= htmlspecialchars($dataProduk['stok']) ?>" min="0" <?= $isEdit ? 'readonly' : '' ?>>
+                    <?php $tahap_penyiapan = empty(query("SELECT 1 FROM jurnal_umum WHERE nomor_bukti <> 'SALDO-AWAL' LIMIT 1")); ?>
+                    <input type="number" name="stok" placeholder="0" class="input input-bordered" required value="<?= $isEdit ? htmlspecialchars($dataProduk['stok']) : '0' ?>" min="0" <?= ($isEdit || !$tahap_penyiapan) ? 'readonly' : '' ?>>
                     <?php if ($isEdit): ?>
                         <label class="label"><span class="label-text-alt text-warning">Stok terkunci. Gunakan menu <a href="index.php?halaman=produk_stok/lihat_stok&jenis=<?= $jenisUrl ?>" class="link text-primary font-bold">Hitung Ulang Stok</a> di halaman sebelumnya untuk mengubah saldo secara akuntansi (Stok Opname).</span></label>
                     <?php else: ?>
-                        <label class="label"><span class="label-text-alt text-info font-bold">PENTING: Saldo Awal (Tanpa Jurnal). Pengisian stok di sini HANYA untuk Setup/Migrasi Pertama Kali. Jika Anda mengisi angka > 0, pastikan Anda juga menyeimbangkannya di form Migrasi Saldo Awal Neraca.</span></label>
+                        <!-- [PERBAIKAN D-16] Stok awal tidak lagi diisi di sini -->
+                        <?php if ($tahap_penyiapan): ?>
+                        <label class="label"><span class="label-text-alt text-info font-bold">Tahap penyiapan: stok awal boleh diisi. Total nilai stok awal wajib sama dengan saldo Persediaan pada menu Migrasi Saldo Awal (sistem memeriksanya saat saldo awal disimpan).</span></label>
+                        <?php else: ?>
+                        <label class="label"><span class="label-text-alt text-info font-bold">Aplikasi sudah memiliki transaksi: barang baru dimulai dengan stok 0 dan stok bertambah melalui transaksi pembelian.</span></label>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
                 

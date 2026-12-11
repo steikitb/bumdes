@@ -175,7 +175,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
                 <p class="font-bold underline"><?= htmlspecialchars($_PENGATURAN['nama_kepala_desa'] ?? '...........................') ?></p>
             </div>
             <div>
-                <p>Disahkan Oleh,<br><strong>Direktur BUMDes</strong></p>
+                <p>Disahkan Oleh,<br><strong>Direktur <?= labelEntitas() ?></strong></p>
                 <br><br><br>
                 <p class="font-bold underline"><?= htmlspecialchars($_PENGATURAN['nama_pimpinan'] ?? '...........................') ?></p>
             </div>

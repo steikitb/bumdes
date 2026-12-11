@@ -53,12 +53,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $batas_penyusutan = (float)$aset['harga_perolehan'] - $nilai_residu;
             if ($batas_penyusutan <= 0) { continue; }
 
+            if ((int)$aset['masa_manfaat_tahun'] < 1) { continue; } // [PERBAIKAN D-23] cegah pembagian dengan nol
             $penyusutan_tahunan_full = $batas_penyusutan / (int)$aset['masa_manfaat_tahun'];
 
             // Prorata periode pecahan: lama aset dalam tahun ini (hari), dibatasi maks 1 tahun penuh
             $tgl_aset_dt = strtotime($aset['tanggal_perolehan']);
             $tgl_mulai_efektif_dt = max($tgl_aset_dt, $tgl_mulai_dt);
-            $hari_dilayani = max(0, ((int)($tgl_akhir_dt) - (int)$tgl_mulai_efektif_dt) / 86400);
+            // [PERBAIKAN D-21] Hari pemakaian dihitung inklusif: tanggal perolehan ikut dihitung
+            $hari_dilayani = ($tgl_mulai_efektif_dt > $tgl_akhir_dt) ? 0
+                : (int)round(((int)$tgl_akhir_dt - (int)$tgl_mulai_efektif_dt) / 86400) + 1;
             $hari_dilayani = min($hari_dilayani, $hari_dalam_tahun);
             $proporsi_tahun = $hari_dalam_tahun > 0 ? ($hari_dilayani / $hari_dalam_tahun) : 0;
             $penyusutan_tahunan = $penyusutan_tahunan_full * $proporsi_tahun;

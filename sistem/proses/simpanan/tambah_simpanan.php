@@ -19,6 +19,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 if (empty($tanggal)) { throw new Exception("Tanggal setoran wajib diisi."); }
                 cekTutupBuku($tanggal);
+                // [PERBAIKAN D-17] Nominal setoran wajib lebih dari nol
+                if ($jumlah <= 0) { throw new Exception("Jumlah setoran harus lebih dari nol."); }
+                if (!in_array($jenis, ['Pokok', 'Wajib'], true)) { throw new Exception("Jenis simpanan tidak dikenal."); }
+                // [PERBAIKAN D-18] Setoran hanya untuk anggota aktif yang sudah bergabung pada tanggal setor
+                $agt = query("SELECT status_keanggotaan, tanggal_bergabung FROM anggota WHERE id = ?", [$anggota_id]);
+                if (empty($agt)) { throw new Exception("Anggota tidak ditemukan."); }
+                if (($agt[0]['status_keanggotaan'] ?? '') !== 'Aktif') { throw new Exception("Anggota tidak berstatus aktif."); }
+                if (!empty($agt[0]['tanggal_bergabung']) && $tanggal < $agt[0]['tanggal_bergabung']) {
+                    throw new Exception("Tanggal setoran mendahului tanggal anggota bergabung.");
+                }
 
                 $sql = "INSERT INTO simpanan (anggota_id, jenis_simpanan, jumlah, tanggal_setor, bentuk_setoran, kode_akun_aset, keterangan) VALUES (?, ?, ?, ?, ?, ?, ?)";
         $stmt = $koneksi->prepare($sql);

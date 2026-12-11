@@ -18,7 +18,7 @@ $tahun_berjalan = date('Y', strtotime($dataBeban['tanggal_beban']));
 $kategoriOptions = query("SELECT id, nama_kategori FROM kategori_beban ORDER BY nama_kategori ASC");
 ?>
 <h1 class="text-3xl font-bold mb-6"><?= $judulForm ?></h1>
-<p class="mb-4 text-base-content/80">Gunakan form ini untuk mencatat pengeluaran operasional BUMDes/Koperasi (contoh: bayar listrik, air, internet, ATK, sewa, dll).</p>
+<p class="mb-4 text-base-content/80">Gunakan form ini untuk mencatat pengeluaran operasional <?= labelEntitas() ?> (contoh: bayar listrik, air, internet, ATK, sewa, dll).</p>
 
 <div class="card bg-base-100 shadow-xl max-w-3xl">
     <div class="card-body">

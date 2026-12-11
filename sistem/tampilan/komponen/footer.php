@@ -17,6 +17,11 @@
   <div class="modal-box">
     <h3 class="font-bold text-lg" id="konfirmasi_judul">Konfirmasi Aksi</h3>
     <p class="py-4" id="konfirmasi_pesan">Apakah Anda yakin ingin melanjutkan?</p>
+    <!-- [PERBAIKAN D-09] Isian tanggal peristiwa untuk aksi yang membentuk jurnal -->
+    <div id="konfirmasi_tanggal_wrap" class="form-control hidden">
+        <label class="label" for="konfirmasi_tanggal"><span class="label-text">Tanggal peristiwa (dipakai sebagai tanggal jurnal)</span></label>
+        <input type="date" name="tanggal_transaksi" id="konfirmasi_tanggal" form="form_lanjutkan" class="input input-bordered" disabled>
+    </div>
     <div class="modal-action">
         <button type="button" class="btn" onclick="document.getElementById('modal_konfirmasi').close()">Batal</button>
         <form id="form_lanjutkan" method="POST" class="inline">

@@ -33,27 +33,83 @@ $saldo_perlengkapan_saat_ini = getSaldoAkun($akun_perlengkapan, date('Y-m-d'));
         </div>
     </div>
 
-    <!-- Kartu 2: Penyesuaian Perlengkapan ATK -->
-    <div class="card bg-base-100 shadow-xl border border-base-200">
-        <div class="card-body p-6 flex flex-col h-full">
+    <!-- Kartu 2: Penyesuaian Pemakaian Perlengkapan (hitung fisik per barang) -->
+    <div class="card bg-base-100 shadow-xl border border-base-200 lg:col-span-2">
+        <div class="card-body p-6">
             <h2 class="card-title text-secondary border-b border-base-200 pb-2"><i class="fas fa-box-open mr-2"></i> Penyesuaian Pemakaian Perlengkapan</h2>
-            <p class="text-sm mt-2 flex-grow">Perlengkapan yang dibeli akan dicatat sebagai Aset. Di akhir bulan, masukkan sisa fisik persediaan ATK untuk dijurnal sebagai Beban pemakaian secara otomatis.</p>
-            <div class="text-sm font-bold text-info my-2">Saldo Perlengkapan di Sistem: Rp <?= number_format($saldo_perlengkapan_saat_ini, 0, ',', '.') ?></div>
-            <form action="<?= BASE_URL ?>sistem/proses/jurnal/proses_penyesuaian_perlengkapan.php" method="POST">
+            <p class="text-sm mt-2">Perlengkapan yang dibeli dicatat sebagai aset. Isi hasil hitung fisik per barang pada akhir bulan; sistem mengurangi kuantitas register dan menjurnal beban pemakaian secara atomik.</p>
+            <div class="text-sm font-bold text-info my-2">Saldo Perlengkapan di Buku Besar: Rp <?= number_format($saldo_perlengkapan_saat_ini, 0, ',', '.') ?></div>
+            <?php
+            $barang_perlengkapan = query("SELECT id, nama_produk, satuan, stok, harga_rata_rata FROM produk WHERE jenis_barang = 'Perlengkapan' AND stok > 0 ORDER BY nama_produk ASC");
+            ?>
+            <?php if (empty($barang_perlengkapan)): ?>
+                <div role="alert" class="alert alert-info alert-sm">Tidak ada barang perlengkapan dengan stok tersisa. Catat pembelian perlengkapan terlebih dahulu.</div>
+            <?php else: ?>
+            <form action="<?= BASE_URL ?>sistem/proses/jurnal/proses_penyesuaian_perlengkapan.php" method="POST" class="mt-2">
                 <?php csrfInput(); ?>
                 <input type="hidden" name="saldo_buku" value="<?= $saldo_perlengkapan_saat_ini ?>">
-                <div class="grid grid-cols-2 gap-2 mb-4">
-                    <div class="form-control">
-                        <label class="label"><span class="label-text font-bold">Tanggal Jurnal</span></label>
-                        <input type="date" name="tanggal_jurnal" class="input input-bordered" value="<?= date('Y-m-t') ?>" required>
-                    </div>
-                    <div class="form-control">
-                        <label class="label"><span class="label-text font-bold">Sisa Fisik (Rp)</span></label>
-                        <input type="text" name="sisa_fisik" class="input input-bordered format-rupiah" placeholder="0" required <?= $saldo_perlengkapan_saat_ini <= 0 ? 'disabled' : '' ?>>
-                    </div>
+                <div class="form-control max-w-xs mb-4">
+                    <label class="label"><span class="label-text font-bold">Tanggal Jurnal</span></label>
+                    <input type="date" name="tanggal_jurnal" class="input input-bordered" value="<?= date('Y-m-t') ?>" required>
                 </div>
-                <button type="submit" class="btn btn-secondary w-full shadow" <?= $saldo_perlengkapan_saat_ini <= 0 ? 'disabled' : '' ?>>Catat Beban Pemakaian ATK</button>
+                <div class="overflow-x-auto">
+                    <table class="table table-sm table-zebra">
+                        <thead>
+                            <tr>
+                                <th>Barang</th>
+                                <th class="text-right">Stok Buku</th>
+                                <th class="text-right">Harga Satuan</th>
+                                <th class="text-right">Hitung Fisik</th>
+                                <th class="text-right">Nilai Pemakaian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($barang_perlengkapan as $brg): ?>
+                            <tr>
+                                <td class="font-semibold"><?= htmlspecialchars($brg['nama_produk']) ?><?= !empty($brg['satuan']) ? ' <span class="text-xs text-base-content/60">(' . htmlspecialchars($brg['satuan']) . ')</span>' : '' ?></td>
+                                <td class="text-right stok-buku" data-id="<?= (int)$brg['id'] ?>" data-harga="<?= (float)$brg['harga_rata_rata'] ?>"><?= (int)$brg['stok'] ?></td>
+                                <td class="text-right">Rp <?= number_format((float)$brg['harga_rata_rata'], 0, ',', '.') ?></td>
+                                <td class="text-right">
+                                    <input type="hidden" name="item_id[]" value="<?= (int)$brg['id'] ?>">
+                                    <input type="number" name="item_fisik[]" class="input input-bordered input-sm w-24 text-right fisik-item" min="0" max="<?= (int)$brg['stok'] ?>" step="1" value="<?= (int)$brg['stok'] ?>" required>
+                                </td>
+                                <td class="text-right nilai-item">Rp 0</td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="4" class="text-right">Total Nilai Pemakaian</th>
+                                <th class="text-right" id="total-nilai-perlengkapan">Rp 0</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <p class="text-xs text-base-content/70 mt-2">Kuantitas fisik tidak boleh melebihi stok buku. Selisih dihitung dengan biaya rata-rata register, sehingga kuantitas register dan nilai buku besar tetap sejalan.</p>
+                <button type="submit" class="btn btn-secondary w-full shadow mt-4">Catat Pemakaian Perlengkapan</button>
             </form>
+            <script>
+            (function () {
+                function hitung() {
+                    let total = 0;
+                    document.querySelectorAll('tr').forEach(function (row) {
+                        const sel = row.querySelector('.fisik-item');
+                        if (!sel) return;
+                        const buku = row.querySelector('.stok-buku');
+                        const stok = parseInt(buku.textContent, 10) || 0;
+                        const harga = parseFloat(buku.dataset.harga) || 0;
+                        const fisik = Math.max(0, Math.min(stok, parseInt(sel.value, 10) || 0));
+                        const nilai = (stok - fisik) * harga;
+                        row.querySelector('.nilai-item').textContent = 'Rp ' + nilai.toLocaleString('id-ID', {maximumFractionDigits: 0});
+                        total += nilai;
+                    });
+                    document.getElementById('total-nilai-perlengkapan').textContent = 'Rp ' + total.toLocaleString('id-ID', {maximumFractionDigits: 0});
+                }
+                document.querySelectorAll('.fisik-item').forEach(function (el) { el.addEventListener('input', hitung); });
+                hitung();
+            })();
+            </script>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -61,7 +117,7 @@ $saldo_perlengkapan_saat_ini = getSaldoAkun($akun_perlengkapan, date('Y-m-d'));
     <div class="card bg-base-100 shadow-xl border border-base-200">
         <div class="card-body p-6 flex flex-col h-full">
             <h2 class="card-title text-accent border-b border-base-200 pb-2"><i class="fas fa-user-shield mr-2"></i> Penyisihan Kerugian Piutang</h2>
-            <p class="text-sm mt-2 flex-grow">Sistem akan melakukan Analisis Umur Piutang (Aging) pada kredit anggota yang macet dan membuat jurnal cadangan kerugian sesuai kebijakan BUMDes.</p>
+            <p class="text-sm mt-2 flex-grow">Sistem akan melakukan Analisis Umur Piutang (Aging) pada kredit anggota yang macet dan membuat jurnal cadangan kerugian sesuai kebijakan <?= labelEntitas() ?>.</p>
             <form action="<?= BASE_URL ?>sistem/proses/jurnal/proses_penyisihan_piutang.php" method="POST" class="mt-4">
                 <?php csrfInput(); ?>
                 <div class="form-control mb-4">

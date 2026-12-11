@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         cekTutupBuku($tanggal);
 
         $keterangan = $_POST['keterangan'];
-        $nomor_bukti = 'JP-' . time();
+        $nomor_bukti = nomorBuktiBaru('JP', $tanggal, '-'); // [PERBAIKAN D-10]
         $kode_akuns = $_POST['kode_akun'];
         $debits = $_POST['debit'];
         $kredits = $_POST['kredit'];

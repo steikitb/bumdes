@@ -85,7 +85,7 @@ $akun_piutang_map = $_PENGATURAN['akun_map_piutang_pinjaman_anggota'] ?? '1.1.03
         <!-- Card Ekuitas/Modal -->
         <div class="card bg-base-100 shadow-xl border border-base-200">
             <div class="card-body">
-                <h3 class="card-title text-accent"><i class="fas fa-hand-holding-usd mr-2"></i>Penyertaan Modal</h3>
+                <h3 class="card-title text-accent"><i class="fas fa-hand-holding-usd mr-2"></i><?= istilahEntitas('Penyertaan Modal', 'Setoran Modal / Simpanan') ?></h3>
                 <p class="text-sm opacity-80">Total setoran permanen dari pemerintah desa atau anggota pendiri.</p>
                 <div class="text-2xl font-black my-2">Rp <?= number_format($estimasi_simpanan_pokok + $estimasi_simpanan_wajib, 0, ',', '.') ?></div>
                 <div class="text-xs border-t border-base-300 pt-2 text-success">*Otomatis ditarik dari riwayat Simpanan/Penyertaan.</div>

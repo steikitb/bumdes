@@ -121,7 +121,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
             </tbody>
             <tfoot>
                 <tr class="font-bold text-lg bg-base-200">
-                    <td colspan="2" class="text-right border-t-2 border-base-content">Total Utang Usaha BUMDes</td>
+                    <td colspan="2" class="text-right border-t-2 border-base-content">Total Utang Usaha <?= labelEntitas() ?></td>
                     <td class="text-right border-t-2 border-base-content text-error font-mono">Rp <?= number_format($total_utang, 0, ',', '.') ?></td>
                     <td class="no-print border-t-2 border-base-content"></td>
                 </tr>

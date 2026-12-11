@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $akun_kas = $_PENGATURAN['akun_map_kas'] ?? '1.1.01.01';
                 $akun_utang = $_PENGATURAN['akun_map_utang_usaha'] ?? '2.1.01.01';
 
-        $nomor_bukti = 'BYR-UTANG-' . $pemasok_id . '-' . time();
+        $nomor_bukti = nomorBuktiBaru('BYR-UTANG-' . $pemasok_id, $tanggal_bayar, '-'); // [PERBAIKAN D-10] pola 'BYR-UTANG-{id}-%' tetap dikenali laporan utang
         $keterangan_jurnal = "Pembayaran Utang Usaha ke " . $nama_pemasok . " (Ref: " . $keterangan_user . ")";
 
         $entri_jurnal = [

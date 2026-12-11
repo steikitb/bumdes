@@ -10,6 +10,11 @@ $produk_list = query("SELECT id, nama_produk, stok, harga_beli FROM produk ORDER
     <div class="card-body">
         <form action="<?= BASE_URL ?>sistem/proses/produk_stok/proses_penurunan_nilai.php" method="POST" id="form-penurunan-nilai">
             <?php csrfInput(); ?>
+            <!-- [PERBAIKAN D-09] Tanggal peristiwa dipakai sebagai tanggal jurnal -->
+            <div class="form-control mb-4">
+                <label class="label"><span class="label-text font-bold">Tanggal Penilaian Persediaan</span></label>
+                <input type="date" name="tanggal_transaksi" class="input input-bordered" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div class="form-control">
                     <label class="label"><span class="label-text">Pilih Produk</span></label>

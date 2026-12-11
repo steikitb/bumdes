@@ -15,19 +15,34 @@ $halaman_publik = ['login'];
 // Halaman cetak mandiri: dokumen HTML sendiri (struk thermal), jangan dibungkus layout.
 $halaman_tanpa_layout = ['penjualan/cetak_struk'];
 
-if (!$is_ajax_request) { 
-    if (!in_array($halaman, $halaman_publik)) {
-        if (!isset($_SESSION['user_login'])) {
+// [PERBAIKAN D-01] Pemeriksaan sesi berlaku untuk SEMUA permintaan, termasuk AJAX.
+// Sebelumnya blok ini hanya dijalankan bila bukan AJAX sehingga parameter ajax=1
+// membuka halaman internal tanpa login.
+if (!in_array($halaman, $halaman_publik, true)) {
+    if (!isset($_SESSION['user_login'])) {
+        if ($is_ajax_request) {
+            http_response_code(401);
+            header('X-Redirect: ' . BASE_URL . 'index.php?halaman=login');
+            echo 'Sesi berakhir. Silakan masuk kembali.';
+        } else {
             header('Location: ' . BASE_URL . 'index.php?halaman=login');
-            exit;
         }
+        exit;
     }
-    if (isset($_SESSION['user_login'])) {
-        if ($halaman === 'login') {
-            header('Location: ' . BASE_URL . 'index.php?halaman=dasbor');
-            exit;
+    // [PERBAIKAN D-05] Otorisasi terpusat berdasarkan matriks peran-fungsi.
+    if (!bolehAksesHalaman($halaman)) {
+        catatLog('Akses Ditolak', 'Membuka halaman di luar peran: ' . $halaman);
+        if ($is_ajax_request) {
+            http_response_code(403);
+            echo 'Akses ditolak: halaman ini di luar peran Anda.';
+        } else {
+            header('Location: ' . BASE_URL . 'index.php?halaman=dasbor&status=akses_ditolak');
         }
+        exit;
     }
+} elseif (isset($_SESSION['user_login']) && $halaman === 'login') {
+    header('Location: ' . BASE_URL . 'index.php?halaman=dasbor');
+    exit;
 }
 
 $fileTampilan = SISTEM_PATH . '/tampilan/' . $halaman . '.php';

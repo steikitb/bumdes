@@ -158,7 +158,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     fputcsv($output, []);
     
     fputcsv($output, ['ARUS KAS DARI AKTIVITAS PENDANAAN', '']);
-    fputcsv($output, ['Penerimaan Penyertaan Modal Desa / Masyarakat', $pend_masuk_modal]);
+    fputcsv($output, [istilahEntitas('Penerimaan Penyertaan Modal Desa / Masyarakat', 'Penerimaan Modal Anggota / Masyarakat'), $pend_masuk_modal]);
     fputcsv($output, ['Penerimaan Utang Bank / Pihak Ketiga', $pend_masuk_utang]);
     fputcsv($output, ['Pengeluaran untuk Pembayaran Utang & Bagi Hasil', -$pend_keluar]);
     fputcsv($output, ['Arus Kas Bersih dari Aktivitas Pendanaan', $kas_dari_pendanaan]);
@@ -183,7 +183,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 </style>
 
 <h1 class="text-3xl font-bold mb-6"><?= $judulHalaman ?></h1>
-<p class="mb-4 text-base-content/80">Laporan ini merangkum semua aliran uang masuk dan uang keluar entitas. Kepmendesa 136/2022 mengizinkan penggunaan Metode Langsung (Direct) atau Metode Tidak Langsung (Indirect). Keduanya disediakan di bawah ini.</p>
+<p class="mb-4 text-base-content/80">Laporan ini merangkum semua aliran uang masuk dan uang keluar entitas. Standar akuntansi yang berlaku mengizinkan penggunaan Metode Langsung (Direct) atau Metode Tidak Langsung (Indirect). Keduanya disediakan di bawah ini.</p>
 
 <div class="card bg-base-100 shadow-xl mb-6 no-print">
     <div class="card-body"><h2 class="card-title">Pilih Periode Laporan</h2>
@@ -238,7 +238,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
                     <tr><td colspan="2" class="border-none">&nbsp;</td></tr>
                     
                     <tr class="font-bold bg-base-200 border-b border-t border-base-300"><td colspan="2">ARUS KAS DARI AKTIVITAS PENDANAAN</td></tr>
-                    <tr><td class="pl-8 border-b border-base-200">Penerimaan Penyertaan Modal Desa / Masyarakat</td><td class="text-right border-b border-base-200">Rp <?= number_format($pend_masuk_modal, 2, ',', '.') ?></td></tr>
+                    <tr><td class="pl-8 border-b border-base-200"><?= istilahEntitas('Penerimaan Penyertaan Modal Desa / Masyarakat', 'Penerimaan Modal Anggota / Masyarakat') ?></td><td class="text-right border-b border-base-200">Rp <?= number_format($pend_masuk_modal, 2, ',', '.') ?></td></tr>
                     <tr><td class="pl-8 border-b border-base-200">Penerimaan Utang Bank / Pihak Ketiga</td><td class="text-right border-b border-base-200">Rp <?= number_format($pend_masuk_utang, 2, ',', '.') ?></td></tr>
                     <tr><td class="pl-8 border-b border-base-200">Pengeluaran untuk Pembayaran Utang & Bagi Hasil</td><td class="text-right border-b border-base-200">(Rp <?= number_format($pend_keluar, 2, ',', '.') ?>)</td></tr>
                     <tr class="font-bold border-b-2 border-black"><td class="pl-4">Arus Kas Bersih dari Aktivitas Pendanaan</td><td class="text-right">Rp <?= number_format($kas_dari_pendanaan, 2, ',', '.') ?></td></tr>
@@ -259,7 +259,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     <div class="card-body p-4 md:p-8">
         <div class="text-center mb-6">
             <h3 class="text-xl font-bold uppercase">LAPORAN ARUS KAS (METODE TIDAK LANGSUNG)</h3>
-            <p>Alternatif Penyajian Aktivitas Operasi BUMDes Sesuai SAK EP</p>
+            <p>Alternatif Penyajian Aktivitas Operasi <?= labelEntitas() ?> Sesuai SAK EP</p>
         </div>
         <div class="overflow-x-auto">
             <table class="table w-full text-base border-collapse">
@@ -284,7 +284,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 
         <div class="mt-16 flex justify-end text-center no-print">
             <div>
-                <p>Disahkan Oleh,<br><strong>Direktur / Pimpinan BUMDes</strong></p>
+                <p>Disahkan Oleh,<br><strong>Direktur / Pimpinan <?= labelEntitas() ?></strong></p>
                 <br><br><br>
                 <p class="font-bold underline"><?= htmlspecialchars($_PENGATURAN['nama_pimpinan'] ?? '...........................') ?></p>
             </div>

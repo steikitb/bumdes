@@ -121,7 +121,7 @@ if (MODE_ENTITAS === 'Koperasi') {
                 <tr class="bg-base-200">
                     <th>No</th>
                     <th>Nama <?= $lbl_penerima ?></th>
-                    <th class="text-right">Bagian Modal / PADes</th>
+                    <th class="text-right">Bagian Modal</th>
                     <th class="text-right">Bagian Usaha</th>
                     <th class="text-right">Total <?= $lbl_jasa ?> Diterima</th>
                 </tr>

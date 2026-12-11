@@ -11,11 +11,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $masa_manfaat = (int)$_POST['masa_manfaat_tahun'];
     $nilai_residu = (float)str_replace('.', '', $_POST['nilai_residu']);
 
+    $sebelum_perubahan = query("SELECT * FROM aset_tetap WHERE id = ?", [$id])[0] ?? null;
     $sql = "UPDATE aset_tetap SET nama_aset = ?, kategori_aset = ?, tanggal_perolehan = ?, harga_perolehan = ?, masa_manfaat_tahun = ?, nilai_residu = ? WHERE id = ?";
     $affected_rows = eksekusi($sql, [$nama, $kategori, $tanggal, $harga, $masa_manfaat, $nilai_residu, $id], 'ssssidi');
     
     if ($affected_rows > 0) {
-        catatLog('Edit Aset Tetap', 'Data aset ID ' . $id . ' (' . $nama . ') telah diperbarui.');
+        catatLogPerubahan('Edit aset_tetap', 'aset_tetap', $id, $sebelum_perubahan, query("SELECT * FROM aset_tetap WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=aset_tetap/lihat_aset&status=edit_sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=aset_tetap/lihat_aset&status=edit_gagal');

@@ -16,7 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         $hibah = $hibah_q[0];
         
-        cekTutupBuku($hibah['tanggal_terima']);
+        // [PERBAIKAN D-09] Tanggal penarikan diisi pengguna dan divalidasi periode terbuka
+        $tanggal_pengembalian = ambilTanggalPeristiwa('tanggal_transaksi', $hibah['tanggal_terima']);
 
         $nomor_bukti_lama = $hibah['nomor_bukti_penerimaan'];
         $jurnal_lama = query("SELECT * FROM jurnal_umum WHERE nomor_bukti = ?", [$nomor_bukti_lama]);
@@ -34,14 +35,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             ];
         }
 
-        $tanggal_pengembalian = date('Y-m-d');
-        $nomor_bukti_baru = 'HBH-RET-' . $hibah_id . '-' . time();
+        $nomor_bukti_baru = nomorBuktiBaru('HBH-RET', $tanggal_pengembalian); // [PERBAIKAN D-10]
         $keterangan_jurnal = 'Pengembalian / Penarikan Hibah (Gagal Syarat): ' . $hibah['keterangan'];
         
         buatJurnal($nomor_bukti_baru, $tanggal_pengembalian, $keterangan_jurnal, $entri_reversal);
 
         $sql_update = "UPDATE hibah_pemerintah SET status_syarat = 'Dikembalikan' WHERE id = ?";
         eksekusi($sql_update, [$hibah_id]);
+
+        // [PERBAIKAN D-13] Aset hibah yang ditarik dikeluarkan dari register aset tetap
+        if (($hibah['bentuk_hibah'] ?? 'Tunai') !== 'Tunai') {
+            eksekusi("DELETE FROM aset_tetap WHERE nama_aset = ? AND tanggal_perolehan = ? AND harga_perolehan = ?
+                      AND NOT EXISTS (SELECT 1 FROM aset_tetap_penyusutan p WHERE p.aset_id = aset_tetap.id)",
+                     ['Hibah: ' . $hibah['keterangan'], $hibah['tanggal_terima'], $hibah['jumlah']]);
+        }
 
         db_commit($koneksi);
         catatLog('Pengembalian Hibah', 'Aset/Dana hibah ID ' . $hibah_id . ' ditarik karena gagal memenuhi syarat.');

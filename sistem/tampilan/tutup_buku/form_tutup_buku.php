@@ -21,6 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' || isset($_GET['tahun'])) {
     $belum_ada_penyusutan = empty($cek_penyusutan);
 }
 
+$daftar_akun_shu = query("SELECT kode_akun, nama_akun FROM daftar_akun WHERE kelompok_akun IN ('Ekuitas','Liabilitas','Kewajiban') ORDER BY kode_akun ASC");
+$pos_tambahan_shu = json_decode($_PENGATURAN['shu_pos_tambahan'] ?? '[]', true);
+if (!is_array($pos_tambahan_shu)) { $pos_tambahan_shu = []; }
+
 $histori = query("SELECT tahun FROM histori_shu WHERE tahun = ?", [$tahun_proses], 'i');
 $sudah_diproses = !empty($histori);
 
@@ -84,6 +88,64 @@ $lbl_jasa = MODE_ENTITAS === 'BUMDes' ? 'Bagi Hasil (PADes & Penyerta)' : 'Jasa 
                         <div class="form-control"><label class="label"><span class="label-text">Persen Dana Pengurus (%)</span></label><input type="number" step="0.01" name="persen_dana_pengurus" class="input input-bordered" required value="10"></div>
                         <div class="form-control"><label class="label"><span class="label-text">Persen Dana Sosial (%)</span></label><input type="number" step="0.01" name="persen_dana_sosial" class="input input-bordered" required value="25"></div>
                     </div>
+
+                    <!-- [PERBAIKAN A-11] Pos alokasi tambahan sesuai keputusan RAT (mis. dana pendidikan) -->
+                    <div class="divider my-6"></div>
+                    <h3 class="font-bold mb-2">Pos Alokasi Tambahan (opsional)</h3>
+                    <p class="text-xs text-base-content/70 mb-3">Isi nama pos, akun tujuan, dan persentase. Total seluruh pos (termasuk empat pos di atas) harus 100%.</p>
+                    <div class="overflow-x-auto">
+                        <table class="table table-sm" id="tabel-pos-shu">
+                            <thead><tr><th>Nama Pos</th><th>Akun Tujuan</th><th class="w-32">Persentase (%)</th><th></th></tr></thead>
+                            <tbody>
+                            <?php foreach ($pos_tambahan_shu as $pos): ?>
+                                <tr>
+                                    <td><input type="text" name="pos_nama[]" class="input input-bordered input-sm w-full" value="<?= htmlspecialchars($pos['nama'] ?? '') ?>"></td>
+                                    <td>
+                                        <select name="pos_akun[]" class="select select-bordered select-sm w-full">
+                                            <option value="">- pilih akun -</option>
+                                            <?php foreach ($daftar_akun_shu as $akun): ?>
+                                                <option value="<?= htmlspecialchars($akun['kode_akun']) ?>" <?= (($pos['akun'] ?? '') === $akun['kode_akun']) ? 'selected' : '' ?>><?= htmlspecialchars($akun['kode_akun'] . ' - ' . $akun['nama_akun']) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" step="0.01" min="0" name="pos_persen[]" class="input input-bordered input-sm w-full" value="<?= htmlspecialchars($pos['persen'] ?? 0) ?>"></td>
+                                    <td><button type="button" class="btn btn-ghost btn-xs text-error hapus-pos-shu">&times;</button></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm mt-2" id="tambah-pos-shu">+ Tambah Pos</button>
+                    <template id="template-pos-shu">
+                        <tr>
+                            <td><input type="text" name="pos_nama[]" class="input input-bordered input-sm w-full"></td>
+                            <td>
+                                <select name="pos_akun[]" class="select select-bordered select-sm w-full">
+                                    <option value="">- pilih akun -</option>
+                                    <?php foreach ($daftar_akun_shu as $akun): ?>
+                                        <option value="<?= htmlspecialchars($akun['kode_akun']) ?>"><?= htmlspecialchars($akun['kode_akun'] . ' - ' . $akun['nama_akun']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
+                            <td><input type="number" step="0.01" min="0" name="pos_persen[]" class="input input-bordered input-sm w-full" value="0"></td>
+                            <td><button type="button" class="btn btn-ghost btn-xs text-error hapus-pos-shu">&times;</button></td>
+                        </tr>
+                    </template>
+                    <script>
+                    (function () {
+                        const tabel = document.getElementById('tabel-pos-shu');
+                        const tmpl = document.getElementById('template-pos-shu');
+                        document.getElementById('tambah-pos-shu').addEventListener('click', function () {
+                            tabel.querySelector('tbody').appendChild(tmpl.content.cloneNode(true));
+                        });
+                        tabel.addEventListener('click', function (e) {
+                            if (e.target.classList.contains('hapus-pos-shu')) {
+                                e.target.closest('tr').remove();
+                            }
+                        });
+                    })();
+                    </script>
+
                     <div class="flex justify-end mt-8">
                          <button type="submit" class="btn btn-primary" onclick="return confirm('Anda yakin ingin memproses tutup buku untuk tahun <?= $tahun_proses ?>? Proses ini tidak dapat dibatalkan.');">Proses Tutup Buku</button>
                     </div>

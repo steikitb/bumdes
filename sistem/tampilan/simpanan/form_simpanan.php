@@ -77,7 +77,7 @@ $opt_wajib = MODE_ENTITAS === 'BUMDes' ? 'Penyertaan Modal Masyarakat / Swasta' 
 
             <div class="form-control mb-4">
                 <label class="label"><span class="label-text">Keterangan (Opsional)</span></label>
-                <input type="text" name="keterangan" class="input input-bordered" placeholder="Contoh: Tanah kas desa untuk lokasi BUMDes">
+                <input type="text" name="keterangan" class="input input-bordered" placeholder="Contoh: <?= istilahEntitas('Tanah kas desa untuk lokasi BUMDes', 'Setoran anggota untuk kegiatan koperasi') ?>">
             </div>
             
             <div class="flex justify-end gap-2 mt-8">

@@ -14,6 +14,8 @@ function is_open($paths, $halaman) {
     return '';
 }
 $halaman = $_GET['halaman'] ?? 'dasbor';
+// [PERBAIKAN D-05] Menu disaring menurut matriks peran-fungsi (lihat filter di akhir berkas)
+ob_start();
 $jenis_stok = $_GET['jenis'] ?? ''; // Menangkap parameter jenis untuk persediaan/perlengkapan
 
 $lbl_anggota = MODE_ENTITAS === 'BUMDes' ? 'Penyerta Modal / Pelanggan' : 'Daftar Anggota';
@@ -25,7 +27,7 @@ $lbl_tutup = MODE_ENTITAS === 'BUMDes' ? 'Tutup Buku / Hitung Laba' : 'Tutup Buk
     <label for="my-drawer-2" aria-label="close sidebar" class="drawer-overlay lg:hidden"></label>
     <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
         <li class="menu-title text-xl mb-2 text-base-content font-bold">
-            <?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? 'BUMDes') ?>
+            <?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? labelEntitas()) ?>
         </li>
         <li>
             <details>
@@ -173,3 +175,19 @@ $lbl_tutup = MODE_ENTITAS === 'BUMDes' ? 'Tutup Buku / Hitung Laba' : 'Tutup Buk
         </li>
     </ul>
 </div>
+<?php
+// [PERBAIKAN D-05] Hapus butir menu yang halamannya tidak boleh dibuka oleh peran pengguna,
+// lalu hapus kelompok menu yang menjadi kosong. Otorisasi tetap ditegakkan di router;
+// penyaringan ini hanya agar pengguna tidak melihat menu yang akan ditolak.
+$menu_html = ob_get_clean();
+$menu_html = preg_replace_callback(
+    '#<li><a href="index\.php\?halaman=([a-z0-9_/]+)[^"]*"[^>]*>.*?</a></li>\s*#s',
+    function ($m) { return bolehAksesHalaman($m[1]) ? $m[0] : ''; },
+    $menu_html
+);
+$menu_html = preg_replace('#<!--.*?-->#s', '', $menu_html);
+// judul subkelompok yang tidak lagi diikuti butir menu
+$menu_html = preg_replace('#<li class="menu-title">(?:(?!</li>).)*</li>\s*(?=<li class="menu-title"|</ul>)#s', '', $menu_html);
+// kelompok menu yang kosong (pola summary dibatasi agar tidak melintasi kelompok lain)
+$menu_html = preg_replace('#<li>\s*<details[^>]*>\s*<summary>(?:(?!</summary>).)*</summary>\s*<ul>\s*</ul>\s*</details>\s*</li>#s', '', $menu_html);
+echo $menu_html;

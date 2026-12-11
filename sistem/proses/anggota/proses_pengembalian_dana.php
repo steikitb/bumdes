@@ -13,6 +13,17 @@ $anggota_id = (int)$_POST['id'];
 db_begin_transaction($koneksi);
 
 try {
+    // Pengembalian hanya untuk anggota berstatus Keluar yang dananya belum dikembalikan
+    $anggota_q = query("SELECT status_keanggotaan, tanggal_keluar, dana_dikembalikan FROM anggota WHERE id = ?", [$anggota_id]);
+    if (empty($anggota_q) || $anggota_q[0]['status_keanggotaan'] !== 'Keluar') {
+        throw new Exception("Pengembalian dana hanya untuk anggota yang telah keluar.");
+    }
+    if (($anggota_q[0]['dana_dikembalikan'] ?? 'Belum') === 'Sudah') {
+        throw new Exception("Dana simpanan anggota ini sudah pernah dikembalikan.");
+    }
+    // [PERBAIKAN D-09] Tanggal pengembalian diisi pengguna, tidak sebelum tanggal keluar
+    $tanggal_proses = ambilTanggalPeristiwa('tanggal_transaksi', $anggota_q[0]['tanggal_keluar'] ?? null);
+
     $pokok_q = query("SELECT COALESCE(SUM(jumlah), 0) as total FROM simpanan WHERE anggota_id = ? AND jenis_simpanan = 'Pokok'", [$anggota_id], 'i');
     $wajib_q = query("SELECT COALESCE(SUM(jumlah), 0) as total FROM simpanan WHERE anggota_id = ? AND jenis_simpanan = 'Wajib'", [$anggota_id], 'i');
 
@@ -29,7 +40,6 @@ try {
     $akun_kas = $_PENGATURAN['akun_map_kas'] ?? '1111';
     
     $nomor_bukti = 'KLR-DANA-' . $anggota_id;
-    $tanggal_proses = date('Y-m-d');
     $keterangan_jurnal = "Pengembalian Dana Simpanan Anggota Keluar ID: " . $anggota_id;
 
     $entri_jurnal = [];

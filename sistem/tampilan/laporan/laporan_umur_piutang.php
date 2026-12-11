@@ -8,36 +8,51 @@ $bucket1_hari = (int)($_PENGATURAN['piutang_aging_bucket_1_hari'] ?? 30);
 $bucket2_hari = (int)($_PENGATURAN['piutang_aging_bucket_2_hari'] ?? 90);
 $bucket3_hari = (int)($_PENGATURAN['piutang_aging_bucket_3_hari'] ?? 180);
 
+// [PERBAIKAN A-08] Laporan umur piutang memakai basis yang sama dengan penyisihan:
+// lama tunggakan angsuran tertua yang belum dibayar (angsuran pokok diasumsikan rata),
+// bukan umur sejak pinjaman diberikan.
 $sql = "
-    SELECT 
-        a.nama_lengkap,
-        SUM(p.jumlah_pokok - COALESCE(bayar.total_bayar, 0)) AS total_sisa,
-        SUM(CASE WHEN CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) <= ? THEN p.jumlah_pokok - COALESCE(bayar.total_bayar, 0) ELSE 0 END) AS lancar,
-        SUM(CASE WHEN CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) > ? AND CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) <= ? THEN p.jumlah_pokok - COALESCE(bayar.total_bayar, 0) ELSE 0 END) AS bucket2,
-        SUM(CASE WHEN CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) > ? AND CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) <= ? THEN p.jumlah_pokok - COALESCE(bayar.total_bayar, 0) ELSE 0 END) AS bucket3,
-        SUM(CASE WHEN CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) > ? THEN p.jumlah_pokok - COALESCE(bayar.total_bayar, 0) ELSE 0 END) AS bucket4
-    FROM anggota a
-    JOIN pinjaman_anggota p ON a.id = p.anggota_id
-    LEFT JOIN (
-        SELECT pinjaman_anggota_id, SUM(pokok_dibayar) as total_bayar 
-        FROM pembayaran_angsuran 
-        WHERE tanggal_bayar <= ?
-        GROUP BY pinjaman_anggota_id
-    ) bayar ON p.id = bayar.pinjaman_anggota_id
-    GROUP BY a.id, a.nama_lengkap
-    HAVING total_sisa > 0
-    ORDER BY a.nama_lengkap ASC
+    SELECT p.id, p.anggota_id, a.nama_lengkap, p.tanggal_pinjaman, p.jumlah_pokok, p.jangka_waktu_bulan,
+           COALESCE((SELECT SUM(pa.pokok_dibayar) FROM pembayaran_angsuran pa
+                     WHERE pa.pinjaman_anggota_id = p.id AND pa.tanggal_bayar <= ?), 0) AS pokok_dibayar
+    FROM pinjaman_anggota p
+    JOIN anggota a ON a.id = p.anggota_id
+    WHERE p.tanggal_pinjaman <= ?
 ";
+$piutang_rows = query($sql, [$tanggal_laporan, $tanggal_laporan]);
 
-$params = [
-    $tanggal_laporan, $bucket1_hari,
-    $tanggal_laporan, $bucket1_hari, $tanggal_laporan, $bucket2_hari,
-    $tanggal_laporan, $bucket2_hari, $tanggal_laporan, $bucket3_hari,
-    $tanggal_laporan, $bucket3_hari,
-    $tanggal_laporan
-];
+$tgl_acuan = new DateTime($tanggal_laporan);
+$agregasi = [];
+foreach ($piutang_rows as $row) {
+    $pokok = (float)$row['jumlah_pokok'];
+    $dibayar = (float)$row['pokok_dibayar'];
+    $sisa = $pokok - $dibayar;
+    if ($sisa <= 0.5) {
+        continue;
+    }
+    $tenor = max(1, (int)$row['jangka_waktu_bulan']);
+    $angsuran_pokok = $pokok / $tenor;
+    $indeks_belum_lunas = min($tenor, (int)floor(($dibayar + 0.5) / $angsuran_pokok) + 1);
+    $jatuh_tempo = (new DateTime($row['tanggal_pinjaman']))->modify('+' . $indeks_belum_lunas . ' month');
+    $hari_tunggak = ($jatuh_tempo < $tgl_acuan) ? (int)$jatuh_tempo->diff($tgl_acuan)->days : 0;
 
-$laporan = query($sql, $params);
+    $nama = $row['nama_lengkap'];
+    if (!isset($agregasi[$nama])) {
+        $agregasi[$nama] = ['nama_lengkap' => $nama, 'total_sisa' => 0, 'lancar' => 0, 'bucket2' => 0, 'bucket3' => 0, 'bucket4' => 0];
+    }
+    $agregasi[$nama]['total_sisa'] += $sisa;
+    if ($hari_tunggak <= $bucket1_hari) {
+        $agregasi[$nama]['lancar'] += $sisa;
+    } elseif ($hari_tunggak <= $bucket2_hari) {
+        $agregasi[$nama]['bucket2'] += $sisa;
+    } elseif ($hari_tunggak <= $bucket3_hari) {
+        $agregasi[$nama]['bucket3'] += $sisa;
+    } else {
+        $agregasi[$nama]['bucket4'] += $sisa;
+    }
+}
+ksort($agregasi, SORT_NATURAL | SORT_FLAG_CASE);
+$laporan = array_values($agregasi);
 
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
@@ -67,7 +82,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 <?php  ?>
 <style> @media print { .no-print { display: none !important; } .printable-area { box-shadow: none; border: none; } .hidden-print-header { display: block !important; } } .hidden-print-header { display: none; } </style>
 <h1 class="text-3xl font-bold mb-6 no-print">Laporan Analisis Umur Piutang</h1>
-<p class="mb-4 text-base-content/80 no-print">Laporan ini mengelompokkan sisa piutang anggota berdasarkan umur pinjaman untuk analisis risiko kredit.</p>
+<p class="mb-4 text-base-content/80 no-print">Laporan ini mengelompokkan sisa piutang anggota berdasarkan lama tunggakan angsuran tertua yang belum dibayar, sejalan dengan dasar perhitungan penyisihan piutang.</p>
 <div class="card bg-base-100 shadow-xl mb-6 no-print">
     <div class="card-body">
         <h2 class="card-title">Pilih Tanggal Laporan</h2>

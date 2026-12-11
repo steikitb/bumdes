@@ -50,8 +50,8 @@ $hibah_list = $paginasi['data'];
                     </td>
                     <td class="flex gap-2">
                         <?php if ($item['jenis_hibah'] == 'Bersyarat' && $item['status_syarat'] == 'Belum Terpenuhi'): ?>
-                            <button onclick="konfirmasiHapus('sistem/proses/hibah/penuhi_syarat.php', '<?= $item['id']; ?>', 'Anda yakin syarat untuk hibah ini sudah dipenuhi koperasi/BUMDes? Jurnal pengakuan pendapatan (laba) akan dibuat otomatis.')" class="btn btn-sm btn-success">Sahkan Terpenuhi</button>
-                            <button onclick="konfirmasiHapus('sistem/proses/hibah/proses_kembalikan_hibah.php', '<?= $item['id']; ?>', 'Anda yakin syarat GAGAL dipenuhi dan aset/dana ditarik kembali oleh pemberi hibah? Jurnal reversal akan dibuat.')" class="btn btn-sm btn-error">Gagal (Tarik Aset)</button>
+                            <button onclick="konfirmasiHapus('sistem/proses/hibah/penuhi_syarat.php', '<?= $item['id']; ?>', 'Anda yakin syarat untuk hibah ini sudah dipenuhi <?= htmlspecialchars(labelEntitas(), ENT_QUOTES) ?>? Jurnal pengakuan pendapatan (laba) akan dibuat otomatis.', true)" class="btn btn-sm btn-success">Sahkan Terpenuhi</button>
+                            <button onclick="konfirmasiHapus('sistem/proses/hibah/proses_kembalikan_hibah.php', '<?= $item['id']; ?>', 'Anda yakin syarat GAGAL dipenuhi dan aset/dana ditarik kembali oleh pemberi hibah? Jurnal reversal akan dibuat.', true)" class="btn btn-sm btn-error">Gagal (Tarik Aset)</button>
                         <?php else: ?>
                             -
                         <?php endif; ?>

@@ -49,16 +49,14 @@ $logs = $paginasi['data'];
         </form>
     </div>
 </div>
-<form action="<?= BASE_URL ?>sistem/proses/administrasi/proses_hapus_log_massal.php" method="POST" id="form-hapus-massal">
-    <?php csrfInput(); ?>
-    <div class="flex justify-end mb-4">
-        <button type="submit" class="btn btn-error btn-sm" id="btn-hapus-terpilih" disabled onclick="return confirm('Yakin ingin menghapus log yang dipilih secara permanen?')">Hapus Terpilih</button>
-    </div>
+<!-- [PERBAIKAN D-19] Fitur hapus log dihilangkan: log aktivitas adalah jejak audit yang hanya
+     dapat ditambah dan dibaca, tidak dapat dihapus melalui antarmuka. -->
+<div class="alert alert-info mb-4 text-sm">Log aktivitas merupakan jejak audit dan tidak dapat dihapus.</div>
+<div>
     <div class="overflow-x-auto">
         <table class="table table-compact w-full">
             <thead>
                 <tr>
-                    <th><input type="checkbox" id="check-all" class="checkbox checkbox-sm"></th>
                     <th>Waktu</th>
                     <th>Pengguna</th>
                     <th>Aksi</th>
@@ -68,10 +66,9 @@ $logs = $paginasi['data'];
             </thead>
             <tbody>
                 <?php if (empty($logs)): ?>
-                    <tr><td colspan="6" class="text-center">Data log tidak ditemukan.</td></tr>
+                    <tr><td colspan="5" class="text-center">Data log tidak ditemukan.</td></tr>
                 <?php else: foreach ($logs as $log) : ?>
                     <tr>
-                        <td><input type="checkbox" name="log_ids[]" value="<?= $log['id'] ?>" class="checkbox checkbox-sm check-item"></td>
                         <td><?= htmlspecialchars(date('d-m-Y H:i:s', strtotime($log['timestamp']))); ?></td>
                         <td><?= htmlspecialchars($log['nama_pengguna']); ?></td>
                         <td><?= htmlspecialchars($log['aksi']); ?></td>
@@ -82,7 +79,7 @@ $logs = $paginasi['data'];
             </tbody>
         </table>
     </div>
-</form>
+</div>
 <div class="flex justify-center">
     <?php render_paginasi($paginasi['total_halaman'], $paginasi['halaman_sekarang']); ?>
 </div>

@@ -18,7 +18,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $pot = (float)str_replace('.', '', $_POST['potongan']);
         $ket = $_POST['keterangan'];
 
-        $total_bersih = $gapok + $tunj - $pot;
+        // [PERBAIKAN D-11] Komponen gaji divalidasi; beban dicatat sebesar bruto.
+        if ($gapok < 0 || $tunj < 0 || $pot < 0) {
+            throw new Exception("Komponen gaji dan potongan tidak boleh negatif.");
+        }
+        $total_bruto = $gapok + $tunj;
+        $total_bersih = $total_bruto - $pot;
 
         if ($total_bersih <= 0) {
             throw new Exception("Total bersih harus lebih dari 0.");
@@ -51,10 +56,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         $ket_jurnal = "Pembayaran $jenis Periode $periode a.n $nama";
         
+        // [PERBAIKAN D-11] Jurnal bruto: beban gaji didebit sebesar gaji pokok + tunjangan;
+        // kas dikredit sebesar yang dibayarkan (neto); potongan (pelunasan kasbon) mengkredit
+        // piutang karyawan. Sebelumnya beban dan kas sama-sama dicatat neto sehingga beban gaji
+        // kurang saji dan piutang karyawan tidak pernah berkurang.
+        $akun_potongan = $_PENGATURAN['akun_map_piutang_karyawan'] ?? '1.1.03.06';
         $entri = [
-            ['kode_akun' => $akun_beban, 'debit' => $total_bersih, 'kredit' => 0],
+            ['kode_akun' => $akun_beban, 'debit' => $total_bruto, 'kredit' => 0],
             ['kode_akun' => $akun_kas, 'debit' => 0, 'kredit' => $total_bersih]
         ];
+        if ($pot > 0) {
+            $entri[] = ['kode_akun' => $akun_potongan, 'debit' => 0, 'kredit' => $pot];
+        }
         
         buatJurnal($no_bukti, $tanggal, $ket_jurnal, $entri);
         

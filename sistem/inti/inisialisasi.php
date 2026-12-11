@@ -99,7 +99,7 @@ function auto_migrate_database() {
             "CREATE TABLE IF NOT EXISTS pinjaman_diterima (id INTEGER PRIMARY KEY AUTOINCREMENT, nama_kreditur TEXT, tanggal_pinjaman TEXT, jumlah_pokok REAL, keterangan TEXT)",
             "CREATE TABLE IF NOT EXISTS pembayaran_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER, tanggal_bayar TEXT, pokok_dibayar REAL CHECK(pokok_dibayar >= 0), bunga_dibayar REAL CHECK(bunga_dibayar >= 0), keterangan TEXT)",
             "CREATE TABLE IF NOT EXISTS hibah_pemerintah (id INTEGER PRIMARY KEY AUTOINCREMENT, tanggal_terima TEXT, keterangan TEXT, jumlah REAL, jenis_hibah TEXT, status_syarat TEXT, tanggal_syarat_terpenuhi TEXT NULL, nomor_bukti_penerimaan TEXT NULL, nomor_bukti_pengakuan TEXT NULL, pemberi_hibah TEXT NULL, bentuk_hibah TEXT DEFAULT 'Tunai', kode_akun_aset TEXT NULL)",
-            "CREATE TABLE IF NOT EXISTS histori_shu (id INTEGER PRIMARY KEY AUTOINCREMENT, tahun INTEGER, total_shu REAL, alokasi_cadangan REAL, alokasi_jasa_anggota REAL, alokasi_dana_pengurus REAL, alokasi_dana_sosial REAL, tanggal_proses DATETIME DEFAULT CURRENT_TIMESTAMP)",
+            "CREATE TABLE IF NOT EXISTS histori_shu (id INTEGER PRIMARY KEY AUTOINCREMENT, tahun INTEGER, total_shu REAL, alokasi_cadangan REAL, alokasi_jasa_anggota REAL, alokasi_dana_pengurus REAL, alokasi_dana_sosial REAL, pos_tambahan TEXT NULL, tanggal_proses DATETIME DEFAULT CURRENT_TIMESTAMP)",
             "CREATE TABLE IF NOT EXISTS histori_shu_anggota (id INTEGER PRIMARY KEY AUTOINCREMENT, histori_shu_id INTEGER, anggota_id INTEGER, tahun INTEGER, jasa_modal_diterima REAL, jasa_usaha_diterima REAL, total_poin_modal INTEGER, total_poin_usaha INTEGER, nilai_per_poin_modal REAL, nilai_per_poin_usaha REAL, total_diterima REAL)",
             "CREATE TABLE IF NOT EXISTS histori_poin_ppa (id INTEGER PRIMARY KEY AUTOINCREMENT, anggota_id INTEGER, jenis_poin TEXT, jumlah_poin INTEGER, keterangan TEXT, id_transaksi_terkait INTEGER NULL, tanggal_perolehan TEXT)",
             "CREATE TABLE IF NOT EXISTS adm_surat_masuk (id INTEGER PRIMARY KEY AUTOINCREMENT, tanggal_masuk TEXT, nomor_surat TEXT, tanggal_surat TEXT, perihal TEXT, asal_surat TEXT)",
@@ -116,7 +116,11 @@ function auto_migrate_database() {
             "CREATE TABLE IF NOT EXISTS mst_jabatan (id INTEGER PRIMARY KEY AUTOINCREMENT, nama_jabatan TEXT, gaji_pokok REAL DEFAULT 0, tunjangan_jabatan REAL DEFAULT 0)",
             "CREATE TABLE IF NOT EXISTS mst_karyawan (id INTEGER PRIMARY KEY AUTOINCREMENT, anggota_id INTEGER NULL, nama_karyawan TEXT NULL, telepon TEXT NULL, alamat TEXT NULL, jabatan_id INTEGER, tanggal_masuk TEXT, status_aktif INTEGER DEFAULT 1)",
             "CREATE TABLE IF NOT EXISTS trx_penggajian (id INTEGER PRIMARY KEY AUTOINCREMENT, karyawan_id INTEGER, tanggal_pembayaran TEXT, periode_bulan TEXT, jenis_pembayaran TEXT, gaji_pokok REAL, tunjangan REAL, potongan REAL, total_bersih REAL, keterangan TEXT, nomor_bukti TEXT, status_batal INTEGER DEFAULT 0)",
-                        "CREATE TABLE IF NOT EXISTS aset_tetap_penyusutan (id INTEGER PRIMARY KEY AUTOINCREMENT, aset_id INTEGER NOT NULL, kategori_aset TEXT, kode_akun_akumulasi TEXT, beban REAL DEFAULT 0, tanggal TEXT, nomor_bukti TEXT, keterangan TEXT)"
+                        "CREATE TABLE IF NOT EXISTS aset_tetap_penyusutan (id INTEGER PRIMARY KEY AUTOINCREMENT, aset_id INTEGER NOT NULL, kategori_aset TEXT, kode_akun_akumulasi TEXT, beban REAL DEFAULT 0, tanggal TEXT, nomor_bukti TEXT, keterangan TEXT)",
+            // [PERBAIKAN D-06] Penghitung percobaan masuk per nama pengguna
+            "CREATE TABLE IF NOT EXISTS percobaan_masuk (kunci TEXT PRIMARY KEY, jumlah INTEGER NOT NULL DEFAULT 0, waktu_awal INTEGER NOT NULL, terkunci_sampai INTEGER NOT NULL DEFAULT 0)",
+            // [PERBAIKAN D-10] Penomoran bukti berurutan per jenis bukti dan per tahun
+            "CREATE TABLE IF NOT EXISTS nomor_urut (awalan TEXT NOT NULL, tahun TEXT NOT NULL, nilai INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (awalan, tahun))"
                     ];
 
         foreach ($schemas as $q) {
@@ -210,6 +214,26 @@ function auto_migrate_database() {
                     if (!in_array('barcode', $colNamesProduk)) { eksekusi("ALTER TABLE produk ADD COLUMN barcode TEXT NULL"); }
                     eksekusi("CREATE INDEX IF NOT EXISTS idx_produk_barcode ON produk(barcode)");
                 }
+                // [PERBAIKAN A-11] Rincian pos alokasi SHU tambahan (mis. dana pendidikan)
+                $colsHistoriShu = query("PRAGMA table_info(histori_shu)");
+                $colNamesHistoriShu = array_column($colsHistoriShu, 'name');
+                if (!empty($colNamesHistoriShu) && !in_array('pos_tambahan', $colNamesHistoriShu)) {
+                    eksekusi("ALTER TABLE histori_shu ADD COLUMN pos_tambahan TEXT NULL");
+                }
+
+        // [PERBAIKAN D-10] Indeks unik nomor faktur penjualan (dibuat terpisah agar basis data
+        // lama yang telanjur memuat nomor ganda tidak menggagalkan migrasi lainnya).
+        try {
+            $duplikat = $koneksi->query("SELECT COUNT(*) FROM (SELECT nomor_faktur FROM penjualan GROUP BY nomor_faktur HAVING COUNT(*) > 1)")->fetchColumn();
+            if ((int)$duplikat === 0) {
+                $koneksi->exec("CREATE UNIQUE INDEX IF NOT EXISTS ux_penjualan_nomor_faktur ON penjualan(nomor_faktur)");
+            }
+            // Bila masih ada nomor faktur ganda dari data lama, indeks tidak dipaksakan dan
+            // tidak dicatat berulang pada setiap permintaan. Nomor baru tetap unik lewat nomor_urut.
+        } catch (Exception $e) {
+            error_log("Indeks unik nomor faktur belum dapat dibuat: " . $e->getMessage());
+        }
+
         // Memasukkan Default Chart of Account (CoA) sesuai Kepmendesa 136 Tahun 2022
         $kepmendesa_coa = [
             ['1.1.01.01', 'Kas Tunai', 'Aset', 'Debit', 'Operasi'],
@@ -220,6 +244,7 @@ function auto_migrate_database() {
             ['1.1.03.01', 'Piutang Usaha', 'Aset', 'Debit', 'Operasi'],
             ['1.1.03.04', 'Piutang Kepada Masyarakat (SPP)', 'Aset', 'Debit', 'Operasi'],
             ['1.1.03.05', 'Piutang Kepada Masyarakat (UEP)', 'Aset', 'Debit', 'Operasi'], // Tambahan untuk UEP
+            ['1.1.03.06', 'Piutang Karyawan (Kasbon)', 'Aset', 'Debit', 'Operasi'], // [PERBAIKAN D-11] akun bawaan piutang karyawan untuk potongan kasbon pada penggajian
             ['1.1.04.01', 'Penyisihan Piutang Usaha Tak Tertagih', 'Aset', 'Kredit', null],
             ['1.1.05.01', 'Persediaan Barang Dagangan', 'Aset', 'Debit', 'Operasi'],
             ['1.1.06.01', 'Alat Tulis Kantor (ATK)', 'Aset', 'Debit', 'Operasi'],
@@ -272,8 +297,37 @@ function auto_migrate_database() {
             ['7.2.02.01', 'Beban Bunga', 'Beban Lain-lain', 'Debit', 'Operasi'],
             ['7.2.04.01', 'Kerugian Penjualan Aset Tetap', 'Beban Lain-lain', 'Debit', 'Operasi'],
             ['7.2.99.99', 'Beban Lain-lain lainnya', 'Beban Lain-lain', 'Debit', 'Operasi'],
-            ['7.3.01.09', 'Beban PPh 29', 'Beban Lain-lain', 'Debit', 'Operasi']
+            ['7.3.01.09', 'Beban PPh 29', 'Beban Lain-lain', 'Debit', 'Operasi'],
+            // [PERBAIKAN D-20] Akun yang dirujuk penangan penurunan nilai persediaan tetapi belum ada
+            ['1.1.05.05', 'Cadangan Penurunan Nilai Persediaan', 'Aset', 'Kredit', 'Operasi'],
+            ['7.2.05.01', 'Beban Penurunan Nilai Persediaan', 'Beban Lain-lain', 'Debit', 'Operasi']
         ];
+
+        // [PERBAIKAN D-20, D-27] Nama akun bawaan menurut mode entitas. Untuk koperasi, istilah
+        // BUM Desa (SPP, UEP, Penyertaan Modal Desa) diganti istilah perkoperasian. Kode akun
+        // tidak diubah sehingga pemetaan dan laporan tetap konsisten.
+        $mode_q = query("SELECT pengaturan_value FROM pengaturan WHERE pengaturan_key = 'mode_entitas'");
+        $mode_awal = $mode_q[0]['pengaturan_value'] ?? 'Koperasi';
+        $nama_koperasi = [
+            '1.1.03.04' => 'Piutang Pinjaman Anggota',
+            '1.1.03.05' => 'Piutang Pinjaman Anggota Lainnya',
+            '2.1.05.01' => 'Simpanan Sukarela Anggota',
+            '2.1.05.99' => 'Utang SHU Bagian Anggota',
+            '3.1.01.01' => 'Simpanan Pokok',
+            '3.1.02.01' => 'Simpanan Wajib',
+            '3.3.01.01' => 'SHU Belum Dibagi',
+            '3.3.01.02' => 'Cadangan Koperasi',
+            '3.4.01.01' => 'Hibah / Donasi',
+            '4.1.08.01' => 'Pendapatan Jasa Pinjaman Anggota',
+            '4.2.01.01' => 'Pendapatan Penjualan Barang',
+        ];
+        if ($mode_awal !== 'BUMDes') {
+            foreach ($kepmendesa_coa as $i => $acc) {
+                if (isset($nama_koperasi[$acc[0]])) {
+                    $kepmendesa_coa[$i][1] = $nama_koperasi[$acc[0]];
+                }
+            }
+        }
         
         foreach ($kepmendesa_coa as $acc) {
             $cek = query("SELECT kode_akun FROM daftar_akun WHERE kode_akun = ?", [$acc[0]]);
@@ -281,6 +335,35 @@ function auto_migrate_database() {
                 eksekusi("INSERT INTO daftar_akun (kode_akun, nama_akun, kelompok_akun, unit_usaha, saldo_normal, kategori_arus_kas) VALUES (?, ?, ?, 'Konsolidasi', ?, ?)", $acc);
             }
         }
+        // [PERBAIKAN D-27] Migrasi label akun lama pada mode koperasi. Hanya nama tampilan yang
+        // diubah; kode akun dan pemetaan tidak disentuh, sehingga laporan historis tetap valid.
+        if ($mode_awal !== 'BUMDes') {
+            $ganti_nama_akun = [
+                '1.1.03.02' => 'Piutang Pinjaman Anggota',
+                '1.1.03.04' => 'Piutang Pinjaman Anggota',
+                '1.1.03.05' => 'Piutang Pinjaman Anggota Lainnya',
+                '1.1.99.03' => 'RK Unit Usaha Minimart',
+                '3.1.01.02' => 'Modal Pendiri A',
+                '3.1.01.03' => 'Modal Pendiri B',
+                '3.1.01.04' => 'Modal Pendiri C',
+                '3.1.02.02' => 'Modal Masyarakat A',
+                '3.1.02.03' => 'Modal Masyarakat B',
+                '3.1.02.04' => 'Modal Masyarakat C',
+                '3.2.01.01' => 'Bagi Hasil Modal Pendiri',
+                '3.2.01.02' => 'Bagi Hasil Modal Pendiri A',
+                '3.2.01.03' => 'Bagi Hasil Modal Pendiri B',
+                '3.2.01.04' => 'Bagi Hasil Modal Pendiri C',
+                '3.2.02.01' => 'Bagi Hasil Modal Masyarakat',
+                '3.2.02.02' => 'Bagi Hasil Modal Masyarakat A',
+                '3.2.02.03' => 'Bagi Hasil Modal Masyarakat B',
+                '3.2.02.04' => 'Bagi Hasil Modal Masyarakat C',
+                '2.1.05.02' => 'Utang Bagi Hasil Anggota',
+            ];
+            foreach ($ganti_nama_akun as $kode => $nama_baru) {
+                eksekusi("UPDATE daftar_akun SET nama_akun = ? WHERE kode_akun = ? AND nama_akun <> ?", [$nama_baru, $kode, $nama_baru]);
+            }
+        }
+
     } catch (Exception $e) {
         error_log("Auto Migrate Warning: " . $e->getMessage());
     }
@@ -290,4 +373,7 @@ auto_migrate_database();
 generateCsrfToken();
 global $_PENGATURAN;
 $_PENGATURAN = getSemuaPengaturan();
+// [PERBAIKAN D-20] Lengkapi parameter pemetaan akun yang belum disimpan dengan nilai bawaan
+// yang valid (operator + hanya mengisi kunci yang belum ada, tidak menimpa pilihan pengguna).
+$_PENGATURAN += pemetaanAkunBawaan();
 define('MODE_ENTITAS', $_PENGATURAN['mode_entitas'] ?? 'Koperasi');

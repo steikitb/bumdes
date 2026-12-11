@@ -40,6 +40,11 @@ $produk_turunan_list = query("SELECT id, id_produk_induk, nama_produk, satuan, k
     <div class="card-body">
         <form action="<?= BASE_URL ?>sistem/proses/produk_stok/proses_pecah_barang.php" method="POST">
             <?php csrfInput(); ?>
+            <!-- [PERBAIKAN D-09] Tanggal peristiwa dipakai sebagai tanggal jurnal -->
+            <div class="form-control mb-4">
+                <label class="label"><span class="label-text font-bold">Tanggal Pemecahan Barang</span></label>
+                <input type="date" name="tanggal_transaksi" class="input input-bordered" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required>
+            </div>
             <div class="form-control mb-4">
                 <label class="label"><span class="label-text">1. Pilih Produk Induk (yang akan dibongkar)</span></label>
                 <select name="id_induk" id="pilihan-induk" required <?= empty($produk_induk_list) ? 'disabled' : '' ?>>

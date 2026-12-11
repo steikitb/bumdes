@@ -22,11 +22,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $pekerjaan = $_POST['pekerjaan'];
     }
 
+    $sebelum_perubahan = query("SELECT * FROM anggota WHERE id = ?", [$id])[0] ?? null;
     $sql = "UPDATE anggota SET nama_lengkap = ?, alamat = ?, telepon = ?, tanggal_bergabung = ?, tanggal_lahir = ?, jenis_kelamin = ?, pekerjaan = ?, jenis_entitas = ? WHERE id = ?";
     $affected_rows = eksekusi($sql, [$nama, $alamat, $telepon, $tanggal, $tanggal_lahir, $jenis_kelamin, $pekerjaan, $jenis_entitas, $id], 'ssssssssi');
 
     if ($affected_rows > 0) {
-        catatLog('Edit Anggota', 'Data entitas ID ' . $id . ' (' . $nama . ') telah diperbarui.');
+        catatLogPerubahan('Edit anggota', 'anggota', $id, $sebelum_perubahan, query("SELECT * FROM anggota WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=anggota/lihat_anggota&status=edit_sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=anggota/lihat_anggota&status=edit_tidak_ada_perubahan');

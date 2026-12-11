@@ -1,5 +1,5 @@
 <?php
-$judulHalaman = 'Pengaturan Identitas Entitas BUMDes';
+$judulHalaman = 'Pengaturan Identitas Entitas';
 cekAkses('kelola_pengaturan');
 ?>
 <h1 class="text-3xl font-bold mb-6"><?= $judulHalaman ?></h1>
@@ -22,7 +22,7 @@ cekAkses('kelola_pengaturan');
                         <label class="label"><span class="label-text-alt">Menyesuaikan istilah, COA, dan format neraca otomatis.</span></label>
                     </div>
                     <div class="form-control mb-4">
-                        <label class="label"><span class="label-text font-bold text-primary">Jenis BUMDes / Koperasi</span></label>
+                        <label class="label"><span class="label-text font-bold text-primary">Jenis Entitas</span></label>
                         <select name="jenis_bumdes" id="jenis_bumdes" class="select select-bordered" required>
                             <option value="Umum" <?= ($_PENGATURAN['jenis_bumdes'] ?? 'Umum') == 'Umum' ? 'selected' : '' ?>>Koperasi / BUM Desa (1 Desa)</option>
                             <option value="BUMDes Bersama" <?= ($_PENGATURAN['jenis_bumdes'] ?? 'Umum') == 'BUMDes Bersama' ? 'selected' : '' ?>>BUM Desa Bersama (Antar Desa)</option>
@@ -31,15 +31,15 @@ cekAkses('kelola_pengaturan');
                         <label class="label"><span class="label-text-alt">Sangat penting untuk kelengkapan administrasi.</span></label>
                     </div>
                     <div class="form-control mb-4 md:col-span-2">
-                        <label class="label"><span class="label-text">Nama Entitas / BUMDes / Koperasi</span></label>
-                        <input type="text" name="nama_koperasi" class="input input-bordered" required value="<?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? 'BUMDes Maju Bersama') ?>">
+                        <label class="label"><span class="label-text">Nama Entitas</span></label>
+                        <input type="text" name="nama_koperasi" class="input input-bordered" required value="<?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? 'Koperasi Maju Bersama') ?>">
                     </div>
                      <div class="form-control mb-4 md:col-span-2">
                         <label class="label"><span class="label-text">Alamat Lengkap</span></label>
                         <textarea name="alamat_koperasi" class="textarea textarea-bordered"><?= htmlspecialchars($_PENGATURAN['alamat_koperasi'] ?? '') ?></textarea>
                     </div>
                     <div class="form-control mb-4 md:col-span-2">
-                        <label class="label"><span class="label-text">Logo BUMDes (Opsional)</span></label>
+                        <label class="label"><span class="label-text">Logo Entitas (Opsional)</span></label>
                         <input type="file" name="logo_koperasi" class="file-input file-input-bordered w-full" accept="image/png, image/jpeg, image/jpg" />
                         <label class="label"><span class="label-text-alt">Otomatis diresize ke maks 300px agar aplikasi tetap cepat. (Format: PNG/JPG).</span></label>
                     </div>
@@ -52,7 +52,7 @@ cekAkses('kelola_pengaturan');
                         <input type="text" name="nama_kepala_desa" class="input input-bordered" value="<?= htmlspecialchars($_PENGATURAN['nama_kepala_desa'] ?? '') ?>">
                     </div>
                     <div class="form-control mb-4">
-                        <label class="label"><span class="label-text">Nama Direktur / Pimpinan BUMDes</span></label>
+                        <label class="label"><span class="label-text">Nama Direktur / Pimpinan <?= labelEntitas() ?></span></label>
                         <input type="text" name="nama_pimpinan" class="input input-bordered" value="<?= htmlspecialchars($_PENGATURAN['nama_pimpinan'] ?? '') ?>">
                     </div>
                     <div class="form-control mb-4 md:col-span-2">

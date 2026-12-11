@@ -18,6 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 if (empty($tanggal)) { throw new Exception("Tanggal perolehan wajib diisi."); }
                 cekTutupBuku($tanggal);
+                // [PERBAIKAN D-23] Validasi data aset tetap
+                $kelas_sah = ['Tanah', 'Kendaraan', 'Peralatan dan Mesin', 'Bangunan', 'Aset Tak Berwujud', 'Konstruksi Dalam Pengerjaan (KDP)'];
+                $tanpa_penyusutan = ['Tanah', 'Konstruksi Dalam Pengerjaan (KDP)'];
+                if (trim((string)$nama) === '') { throw new Exception("Nama aset wajib diisi."); }
+                if (!in_array($kategori, $kelas_sah, true)) { throw new Exception("Kelas aset tidak dikenal."); }
+                if ($harga <= 0) { throw new Exception("Harga perolehan harus lebih dari nol."); }
+                if (!in_array($kategori, $tanpa_penyusutan, true) && $masa_manfaat < 1) { throw new Exception("Masa manfaat minimal 1 tahun."); }
+                if ($nilai_residu < 0 || $nilai_residu >= $harga) { throw new Exception("Nilai residu harus di antara nol dan harga perolehan."); }
 
         $sql_aset = "INSERT INTO aset_tetap (nama_aset, kategori_aset, tanggal_perolehan, harga_perolehan, masa_manfaat_tahun, nilai_residu) VALUES (?, ?, ?, ?, ?, ?)";
         $stmt_aset = $koneksi->prepare($sql_aset);
@@ -47,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         header('Location: ' . BASE_URL . 'index.php?halaman=aset_tetap/lihat_aset&status=sukses');
     } catch (Exception $e) {
         db_rollback($koneksi);
-        header('Location: ' . BASE_URL . 'index.php?halaman=aset_tetap/lihat_aset&status=gagal');
+        header('Location: ' . BASE_URL . 'index.php?halaman=aset_tetap/lihat_aset&status=gagal&error=' . urlencode($e->getMessage()));
     }
     exit;
 }

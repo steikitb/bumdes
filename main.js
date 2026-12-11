@@ -1,11 +1,12 @@
 const { app, BrowserWindow, dialog, shell } = require('electron');
-const { spawn, exec } = require('child_process');
+const { spawn, exec, execSync, spawnSync } = require('child_process');
 const path = require('path');
 const net = require('net');
 const fs = require('fs');
 
 let mainWindow;
 let phpProcess;
+let phpPathAktif = 'php'; // [PERBAIKAN D-07] dipakai juga untuk membuat cadangan otomatis
 
 app.setAppUserModelId('com.koperasi.sistem');
 
@@ -28,8 +29,11 @@ if (!gotTheLock) {
     });
 
     app.on('will-quit', () => {
+        // [PERBAIKAN D-07] Server PHP dihentikan lebih dahulu agar tidak ada penulisan yang
+        // sedang berjalan, lalu cadangan dibuat dengan VACUUM INTO melalui PHP CLI sehingga
+        // isi berkas WAL ikut tersimpan.
+        stopPhp(true);
         backupDatabaseOnExit();
-        stopPhp();
     });
 }
 
@@ -54,21 +58,52 @@ function backupDatabaseOnExit() {
         if (fs.existsSync(dbPath)) {
             const dateStr = new Date().toISOString().replace(/:/g, '-').split('.')[0];
             const destPath = path.join(backupDir, `koperasi_auto_${dateStr}.sqlite`);
-            fs.copyFileSync(dbPath, destPath);
-            console.log(`Auto backup berhasil: ${destPath}`);
+            const kodeCadangan =
+                "$s=new PDO('sqlite:'.$argv[1]);$s->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);" +
+                "$st=$s->prepare('VACUUM INTO ?');$st->execute([$argv[2]]);" +
+                "$u=new PDO('sqlite:'.$argv[2]);echo $u->query('PRAGMA integrity_check')->fetchColumn();";
+            const hasil = spawnSync(phpPathAktif, ['-r', kodeCadangan, '--', dbPath, destPath],
+                                    { timeout: 120000, encoding: 'utf8' });
+            if (hasil.status === 0 && String(hasil.stdout).trim() === 'ok') {
+                console.log(`Auto backup berhasil: ${destPath}`);
+                rotasiCadangan(backupDir, 30);
+            } else {
+                // Cadangan darurat: salin berkas utama beserta berkas -wal/-shm bila ada
+                fs.copyFileSync(dbPath, destPath);
+                ['-wal', '-shm'].forEach((ext) => {
+                    if (fs.existsSync(dbPath + ext)) fs.copyFileSync(dbPath + ext, destPath + ext);
+                });
+                console.error('Auto backup memakai salinan darurat:', hasil.stderr || hasil.error);
+            }
         }
     } catch (e) {
         console.error('Auto backup gagal:', e);
     }
 }
 
-function stopPhp() {
+// [PERBAIKAN D-07] Menghentikan server PHP; bila sinkron=true, menunggu hingga proses selesai.
+function stopPhp(sinkron = false) {
     if (!phpProcess) return;
-    if (process.platform === 'win32') {
-        exec(`taskkill /pid ${phpProcess.pid} /t /f`, () => {});
-    } else {
-        try { process.kill(-phpProcess.pid); } catch (e) { try { phpProcess.kill(); } catch (e2) {} }
-    }
+    try {
+        if (process.platform === 'win32') {
+            const perintah = `taskkill /pid ${phpProcess.pid} /t /f`;
+            if (sinkron) { execSync(perintah, { stdio: 'ignore' }); } else { exec(perintah, () => {}); }
+        } else {
+            try { process.kill(-phpProcess.pid); } catch (e) { try { phpProcess.kill(); } catch (e2) {} }
+        }
+    } catch (e) {}
+    phpProcess = null;
+}
+
+// [PERBAIKAN D-07] Menyimpan sejumlah cadangan otomatis terbaru dan menghapus yang lebih lama.
+function rotasiCadangan(folder, jumlahSimpan) {
+    try {
+        const berkas = fs.readdirSync(folder)
+            .filter((n) => /^koperasi_auto_.*\.sqlite$/.test(n))
+            .map((n) => ({ n, t: fs.statSync(path.join(folder, n)).mtimeMs }))
+            .sort((a, b) => b.t - a.t);
+        berkas.slice(jumlahSimpan).forEach((b) => fs.unlinkSync(path.join(folder, b.n)));
+    } catch (e) {}
 }
 
 function getFreePort() {
@@ -136,6 +171,7 @@ async function createWindow() {
         }
         phpPath = phpExe; // dev: pakai php dari PATH
     }
+    phpPathAktif = phpPath;
 
     const publikPath = path.join(baseDir, 'publik');
     const routerPath = path.join(publikPath, 'router.php');

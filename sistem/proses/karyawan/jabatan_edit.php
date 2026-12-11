@@ -8,9 +8,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $gapok = (float)str_replace('.', '', $_POST['gaji_pokok']);
     $tunj = (float)str_replace('.', '', $_POST['tunjangan_jabatan']);
     
+    $sebelum_perubahan = query("SELECT * FROM mst_jabatan WHERE id = ?", [$id])[0] ?? null;
     $affected = eksekusi("UPDATE mst_jabatan SET nama_jabatan=?, gaji_pokok=?, tunjangan_jabatan=? WHERE id=?", [$nama, $gapok, $tunj, $id]);
     if ($affected > 0) {
-        catatLog('Edit Jabatan', "Mengubah jabatan $nama");
+    catatLogPerubahan('Edit mst_jabatan', 'mst_jabatan', $id, $sebelum_perubahan, query("SELECT * FROM mst_jabatan WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=karyawan/lihat_jabatan&status=edit_sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=karyawan/lihat_jabatan&status=edit_tidak_ada_perubahan');

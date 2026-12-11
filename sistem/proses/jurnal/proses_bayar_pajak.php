@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $akun_utang_pajak = $_PENGATURAN['akun_map_utang_pajak'] ?? '2141';
         $akun_kas = $_PENGATURAN['akun_map_kas'] ?? '1111';
 
-        $nomor_bukti = 'BYR-PPH-' . time();
+        $nomor_bukti = nomorBuktiBaru('BYR-PPH', $tanggal_bayar, '-'); // [PERBAIKAN D-10]
         $entri_jurnal = [
             ['kode_akun' => $akun_utang_pajak, 'debit' => $jumlah_bayar, 'kredit' => 0],
             ['kode_akun' => $akun_kas, 'debit' => 0, 'kredit' => $jumlah_bayar]

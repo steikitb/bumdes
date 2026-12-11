@@ -20,7 +20,7 @@ $pendapatan_usaha = []; $hpp = []; $beban_usaha = []; $pendapatan_lain = []; $be
 $total_pendapatan_usaha = 0; $total_hpp = 0; $total_beban_usaha = 0; $total_pendapatan_lain = 0; $total_beban_lain = 0; $beban_pajak = 0;
 
 foreach ($semua_akun as $akun) {
-    $saldo = getSaldoAkun($akun['kode_akun'], $tanggal_selesai, $tanggal_mulai, $unit_usaha);
+    $saldo = getSaldoAkun($akun['kode_akun'], $tanggal_selesai, $tanggal_mulai, $unit_usaha, true); // [PERBAIKAN D-14] abaikan jurnal penutup
     if ($saldo != 0) {
         $kode_prefix = substr($akun['kode_akun'], 0, 1);
         $item = ['nama' => $akun['nama_akun'], 'jumlah' => abs($saldo), 'is_minus' => false];
@@ -209,7 +209,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 
         <div class="mt-16 flex justify-end text-center">
             <div>
-                <p>Disahkan Oleh,<br><strong>Direktur / Pimpinan BUMDes</strong></p>
+                <p>Disahkan Oleh,<br><strong>Direktur / Pimpinan <?= labelEntitas() ?></strong></p>
                 <br><br><br>
                 <p class="font-bold underline"><?= htmlspecialchars($_PENGATURAN['nama_pimpinan'] ?? '...........................') ?></p>
             </div>

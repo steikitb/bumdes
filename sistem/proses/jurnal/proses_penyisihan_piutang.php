@@ -31,32 +31,43 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $bucket4_persen = (float)($_PENGATURAN['piutang_aging_bucket_4_persen'] ?? 50);
         }
 
+        // [PERBAIKAN D-12] Penggolongan piutang memakai lama TUNGGAKAN angsuran (hari lewat
+        // jatuh tempo angsuran tertua yang belum dibayar), bukan umur sejak pinjaman diberikan.
+        // Jadwal angsuran pokok diasumsikan rata (flat) sesuai jangka waktu pinjaman.
         $sql = "
-            SELECT 
-                p.anggota_id, 
-                p.jumlah_pokok - COALESCE(SUM(pa.pokok_dibayar), 0) AS sisa_pokok,
-                CAST(julianday(?) - julianday(p.tanggal_pinjaman) AS INTEGER) as umur_hari
+            SELECT p.id, p.tanggal_pinjaman, p.jumlah_pokok, p.jangka_waktu_bulan,
+                   COALESCE((SELECT SUM(pa.pokok_dibayar) FROM pembayaran_angsuran pa
+                             WHERE pa.pinjaman_anggota_id = p.id AND pa.tanggal_bayar <= ?), 0) AS pokok_dibayar
             FROM pinjaman_anggota p
-            LEFT JOIN pembayaran_angsuran pa ON p.id = pa.pinjaman_anggota_id
-            GROUP BY p.id
-            HAVING sisa_pokok > 0
+            WHERE p.tanggal_pinjaman <= ?
         ";
-
-        $piutang_list = query($sql, [$tanggal_jurnal]);
+        $piutang_list = query($sql, [$tanggal_jurnal, $tanggal_jurnal]);
 
         $total_lancar = 0;
         $total_bucket2 = 0;
         $total_bucket3 = 0;
         $total_bucket4 = 0;
+        $tgl_acuan = new DateTime($tanggal_jurnal);
 
-        foreach($piutang_list as $piutang) {
-            $sisa = $piutang['sisa_pokok'];
-            $umur = $piutang['umur_hari'];
-            if ($umur <= $bucket1_hari) {
+        foreach ($piutang_list as $piutang) {
+            $pokok = (float)$piutang['jumlah_pokok'];
+            $dibayar = (float)$piutang['pokok_dibayar'];
+            $sisa = $pokok - $dibayar;
+            if ($sisa <= 0.5) {
+                continue;
+            }
+            $tenor = max(1, (int)$piutang['jangka_waktu_bulan']);
+            $angsuran_pokok = $pokok / $tenor;
+            // Indeks angsuran tertua yang belum lunas (1..tenor)
+            $indeks_belum_lunas = min($tenor, (int)floor(($dibayar + 0.5) / $angsuran_pokok) + 1);
+            $jatuh_tempo = (new DateTime($piutang['tanggal_pinjaman']))->modify('+' . $indeks_belum_lunas . ' month');
+            $hari_tunggak = ($jatuh_tempo < $tgl_acuan) ? (int)$jatuh_tempo->diff($tgl_acuan)->days : 0;
+
+            if ($hari_tunggak <= $bucket1_hari) {
                 $total_lancar += $sisa;
-            } elseif ($umur <= $bucket2_hari) {
+            } elseif ($hari_tunggak <= $bucket2_hari) {
                 $total_bucket2 += $sisa;
-            } elseif ($umur <= $bucket3_hari) {
+            } elseif ($hari_tunggak <= $bucket3_hari) {
                 $total_bucket3 += $sisa;
             } else {
                 $total_bucket4 += $sisa;

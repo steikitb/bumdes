@@ -10,7 +10,7 @@ $ph_kebijakan = MODE_ENTITAS == 'BUMDes' ? 'Pernyataan Laporan Keuangan Disusun 
             <?php csrfInput(); ?>
             <div class="form-control mb-4">
                 <label class="label"><span class="label-text font-bold">1. Informasi Umum</span></label>
-                <textarea name="calk_info_umum" class="textarea textarea-bordered h-32" placeholder="Jelaskan tentang pendirian, alamat, dan bidang usaha koperasi/BUMDes..."><?= htmlspecialchars($_PENGATURAN['calk_info_umum'] ?? '') ?></textarea>
+                <textarea name="calk_info_umum" class="textarea textarea-bordered h-32" placeholder="Jelaskan tentang pendirian, alamat, dan bidang usaha <?= labelEntitas() ?>..."><?= htmlspecialchars($_PENGATURAN['calk_info_umum'] ?? '') ?></textarea>
             </div>
             <div class="form-control mb-4">
                 <label class="label"><span class="label-text font-bold">2. Dasar Penyusunan Laporan Keuangan</span></label>

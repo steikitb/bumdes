@@ -20,7 +20,7 @@ $pinjaman = $paginasi['data'];
         Beri Pinjaman Baru
     </a>
 </div>
-<p class="mb-4 text-base-content/80">Halaman ini berisi daftar pinjaman (kredit) yang diberikan oleh koperasi/BUMDes kepada pihak lain. Secara akuntansi, ini adalah piutang (aset) bagi entitas.</p>
+<p class="mb-4 text-base-content/80">Halaman ini berisi daftar pinjaman (kredit) yang diberikan oleh <?= labelEntitas() ?> kepada pihak lain. Secara akuntansi, ini adalah piutang (aset) bagi entitas.</p>
 <div class="card bg-base-100 shadow mb-6">
     <div class="card-body p-4">
         <form method="GET" action="">

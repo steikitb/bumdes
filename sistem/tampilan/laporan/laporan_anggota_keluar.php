@@ -50,7 +50,7 @@ $anggota_keluar = query("
                     <td class="text-right font-bold">Rp <?= number_format($total_dana, 0, ',', '.'); ?></td>
                     <td>
                         <?php if ($total_dana > 0): ?>
-                        <button onclick="konfirmasiHapus('sistem/proses/anggota/proses_pengembalian_dana.php', '<?= $item['id']; ?>', 'Anda yakin ingin memproses pengembalian dana untuk anggota ini? Jurnal pengeluaran kas akan dibuat otomatis.')" class="btn btn-sm btn-success">Proses Pengembalian</button>
+                        <button onclick="konfirmasiHapus('sistem/proses/anggota/proses_pengembalian_dana.php', '<?= $item['id']; ?>', 'Anda yakin ingin memproses pengembalian dana untuk anggota ini? Jurnal pengeluaran kas akan dibuat otomatis.', true)" class="btn btn-sm btn-success">Proses Pengembalian</button>
                         <?php else: ?>
                         <span class="badge badge-ghost">Tidak ada dana</span>
                         <?php endif; ?>

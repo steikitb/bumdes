@@ -3,25 +3,10 @@ require_once dirname(dirname(__DIR__)) . '/inti/inisialisasi.php';
 cekLogin();
 cekAkses('admin');
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && !empty($_POST['log_ids'])) {
-    verifyCsrfToken();
-    $koneksi = getKoneksi();
-    
-    $ids = $_POST['log_ids'];
-    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    
-    try {
-        $sql = "DELETE FROM log_aktivitas WHERE id IN ($placeholders)";
-        eksekusi($sql, $ids);
-        
-        // Log that mass deletion occurred (if admin hasn't deleted all logs)
-        catatLog('Hapus Log Massal', 'Menghapus ' . count($ids) . ' baris log aktivitas.');
-        header('Location: ' . BASE_URL . 'index.php?halaman=administrasi/lihat_log_aktivitas&status=hapus_sukses');
-    } catch (Exception $e) {
-        header('Location: ' . BASE_URL . 'index.php?halaman=administrasi/lihat_log_aktivitas&status=hapus_gagal');
-    }
-    exit;
-} else {
-    header('Location: ' . BASE_URL . 'index.php?halaman=administrasi/lihat_log_aktivitas');
-    exit;
-}
+// [PERBAIKAN D-19] Penghapusan log aktivitas dinonaktifkan. Log aktivitas adalah jejak audit
+// (akuntabilitas, ISO/IEC 25010) yang hanya boleh ditambah dan dibaca. Setiap upaya memanggil
+// aksi ini dicatat sebagai peristiwa keamanan dan ditolak. Pengarsipan log lama, bila diperlukan,
+// dilakukan dengan mengekspor log tanpa menghapusnya dari basis data.
+catatLog('Hapus Log Ditolak', 'Upaya menghapus log aktivitas ditolak oleh sistem.');
+header('Location: ' . BASE_URL . 'index.php?halaman=administrasi/lihat_log_aktivitas&status=gagal&error=' . urlencode('Log aktivitas tidak dapat dihapus.'));
+exit;

@@ -31,8 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
             ];
         }
         
-        $nomor_bukti_batal = 'BATAL-SIMP-' . $id . '-' . time();
-        $tanggal = date('Y-m-d');
+        // [PERBAIKAN D-09] Pembatalan adalah koreksi salah input: jurnal balik diberi tanggal
+        // setoran semula sehingga register simpanan dan buku besar tetap sejalan.
+        // [PERBAIKAN D-10] Nomor bukti dari penomoran berurutan.
+        $tanggal = $simpanan['tanggal_setor'];
+        $nomor_bukti_batal = nomorBuktiBaru('BATAL-SIMP', $tanggal);
         buatJurnal($nomor_bukti_batal, $tanggal, "Pembatalan Setoran Modal ID: " . $id, $entri_reversal);
 
         $deleted_rows = eksekusi("DELETE FROM simpanan WHERE id = ?", [$id]);

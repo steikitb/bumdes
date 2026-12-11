@@ -13,12 +13,15 @@ if (isset($_SESSION['wajib_ganti_sandi']) && $_SESSION['wajib_ganti_sandi']) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $judulHalaman ?? 'Sistem Akuntansi Koperasi' ?> - <?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? 'Koperasi') ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.1/dist/full.css" rel="stylesheet" type="text/css" />
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- [PERBAIKAN D-04] Seluruh pustaka antarmuka dikemas lokal di publik/aset sehingga
+         aplikasi tetap tampil dan berfungsi tanpa koneksi internet. Tailwind disertakan
+         sebagai CSS hasil kompilasi (bukan skrip CDN yang mengompilasi di peramban). -->
+    <link href="<?= BASE_URL ?>aset/css/daisyui-4.10.1.full.css" rel="stylesheet" type="text/css" />
+    <link href="<?= BASE_URL ?>aset/css/tailwind.min.css" rel="stylesheet" type="text/css" />
+    <link href="<?= BASE_URL ?>aset/css/tom-select-2.3.1.default.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>aset/fontawesome/css/all.min.css" rel="stylesheet">
+    <script src="<?= BASE_URL ?>aset/js/tom-select-2.3.1.complete.min.js"></script>
+    <script src="<?= BASE_URL ?>aset/js/chart-4.4.7.umd.js"></script>
     <script>
         const storedTheme = localStorage.getItem('theme');
         if (storedTheme) {

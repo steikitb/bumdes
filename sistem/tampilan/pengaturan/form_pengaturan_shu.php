@@ -36,6 +36,16 @@ cekAkses('kelola_pengaturan');
                     <div class="join"><span class="join-item inline-flex items-center justify-center bg-base-200 px-3 font-bold text-base-content">Rp</span><input type="number" step="1" name="shu_poin_per_rupiah_usaha" class="input input-bordered join-item w-full" required value="<?= htmlspecialchars($_PENGATURAN['shu_poin_per_rupiah_usaha'] ?? '10000') ?>"></div>
                     <label class="label"><span class="label-text-alt">Jumlah belanja/bayar angsuran untuk mendapatkan 1 poin.</span></label>
                 </div>
+                <!-- [PERBAIKAN D-15] Basis poin jasa usaha simpan pinjam sebagai parameter kebijakan -->
+                <div class="form-control md:col-span-2">
+                    <label class="label"><span class="label-text">Basis Poin Jasa Usaha Simpan Pinjam</span></label>
+                    <?php $basis_usp = $_PENGATURAN['shu_basis_jasa_pinjaman'] ?? 'jasa'; ?>
+                    <select name="shu_basis_jasa_pinjaman" class="select select-bordered" required>
+                        <option value="jasa" <?= $basis_usp === 'jasa' ? 'selected' : '' ?>>Jasa (bunga) pinjaman yang dibayar anggota</option>
+                        <option value="angsuran" <?= $basis_usp === 'angsuran' ? 'selected' : '' ?>>Seluruh angsuran (pokok + jasa)</option>
+                    </select>
+                    <label class="label"><span class="label-text-alt">Tetapkan sesuai keputusan Rapat Anggota/AD-ART. Pokok pinjaman yang dikembalikan bukan pendapatan koperasi.</span></label>
+                </div>
             </div>
 
             <div class="divider my-6"></div>

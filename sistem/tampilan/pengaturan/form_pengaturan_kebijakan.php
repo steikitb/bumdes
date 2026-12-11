@@ -61,6 +61,21 @@ function renderAkunSelect($name, $label, $default, $daftar_akun) {
                 sistem hanya <b>menolak</b> pengajuan bila skor anggota di bawah batas minimum yang Anda tetapkan.
             </p>
 
+            <!-- [PERBAIKAN D-18] Batas suku bunga pinjaman dan imbalan simpanan (dapat diperbarui bila regulasi berubah) -->
+            <div class="divider my-1 text-sm font-bold text-primary">Batas Regulasi Simpan Pinjam</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                <div class="form-control">
+                    <label class="label"><span class="label-text">Batas Bunga Pinjaman Anggota (% per tahun)</span></label>
+                    <input type="number" step="0.01" min="0" name="batas_bunga_pinjaman_persen" class="input input-bordered" value="<?= htmlspecialchars($_PENGATURAN['batas_bunga_pinjaman_persen'] ?? '24') ?>">
+                    <span class="label-text-alt opacity-70">Bawaan 24% (Permenkop UKM 8/2023 Pasal 27 ayat 3).</span>
+                </div>
+                <div class="form-control">
+                    <label class="label"><span class="label-text">Batas Imbalan Simpanan (% per tahun)</span></label>
+                    <input type="number" step="0.01" min="0" name="batas_imbalan_simpanan_persen" class="input input-bordered" value="<?= htmlspecialchars($_PENGATURAN['batas_imbalan_simpanan_persen'] ?? '9') ?>">
+                    <span class="label-text-alt opacity-70">Bawaan 9% (Permenkop UKM 8/2023 Pasal 26 ayat 4).</span>
+                </div>
+            </div>
+
             <div class="divider my-1 text-sm font-bold text-primary">Sumber Poin</div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                 <div class="form-control">
@@ -141,7 +156,8 @@ function renderAkunSelect($name, $label, $default, $daftar_akun) {
                 <?= renderAkunSelect('akun_map_kas', 'Kas Tunai Utama', '1.1.01.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_bank', 'Rekening Bank (Transfer)', '1.1.01.02', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_piutang_usaha_anggota', 'Piutang Usaha (Toko)', '1.1.03.01', $daftar_akun) ?>
-                <?= renderAkunSelect('akun_map_piutang_pinjaman_anggota', 'Piutang Anggota (SPP)', '1.1.03.04', $daftar_akun) ?>
+                <?= renderAkunSelect('akun_map_piutang_pinjaman_anggota', istilahEntitas('Piutang Anggota (SPP)', 'Piutang Pinjaman Anggota'), '1.1.03.04', $daftar_akun) ?>
+                <?= renderAkunSelect('akun_map_piutang_karyawan', 'Piutang Karyawan (Kasbon)', '1.1.03.06', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_penyisihan_piutang', 'Akumulasi Penyisihan Piutang', '1.1.04.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_persediaan', 'Persediaan Barang Dagang', '1.1.05.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_perlengkapan', 'Perlengkapan / ATK', '1.1.06.01', $daftar_akun) ?>
@@ -156,7 +172,7 @@ function renderAkunSelect($name, $label, $default, $daftar_akun) {
                 <div class="font-bold text-lg text-primary md:col-span-2 lg:col-span-3 mt-4 border-b pb-2">C. Liabilitas (Utang)</div>
                 <?= renderAkunSelect('akun_map_utang_usaha', 'Utang Usaha (Pemasok)', '2.1.01.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_simpanan_sukarela', 'Tabungan / Simpanan Sukarela', '2.1.05.01', $daftar_akun) ?>
-                <?= renderAkunSelect('akun_map_utang_jasa_anggota', 'Utang Bagi Hasil (Jasa/PADes)', '2.1.05.99', $daftar_akun) ?>
+                <?= renderAkunSelect('akun_map_utang_jasa_anggota', istilahEntitas('Utang Bagi Hasil (Jasa/PADes)', 'Utang Jasa Anggota'), '2.1.05.99', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_utang_dana_pengurus', 'Utang Dana Pengurus', '2.1.03.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_utang_dana_sosial', 'Utang Dana Sosial', '2.1.09.99', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_utang_pajak', 'Utang Pajak (PPh/PPN)', '2.1.02.04', $daftar_akun) ?>
@@ -173,7 +189,7 @@ function renderAkunSelect($name, $label, $default, $daftar_akun) {
                 <div class="font-bold text-lg text-primary md:col-span-2 lg:col-span-3 mt-4 border-b pb-2">E. Pendapatan</div>
                 <?= renderAkunSelect('akun_map_pendapatan_penjualan_anggota', 'Pendapatan Penjualan Barang', '4.2.01.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_potongan_penjualan', 'Potongan / Retur Penjualan', '4.2.01.99', $daftar_akun) ?>
-                <?= renderAkunSelect('akun_map_pendapatan_bunga_pinjaman', 'Pendapatan Bunga Pinjaman (SPP)', '4.1.08.01', $daftar_akun) ?>
+                <?= renderAkunSelect('akun_map_pendapatan_bunga_pinjaman', istilahEntitas('Pendapatan Bunga Pinjaman (SPP)', 'Pendapatan Jasa Pinjaman Anggota'), '4.1.08.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_pendapatan_hibah', 'Pendapatan Hibah (Tanpa Syarat)', '7.1.99.99', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_pendapatan_stok_lebih', 'Pendapatan Penyesuaian Stok (Lebih)', '7.1.99.99', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_laba_pelepasan_aset', 'Laba Pelepasan Aset Tetap', '7.1.05.01', $daftar_akun) ?>
@@ -184,7 +200,7 @@ function renderAkunSelect($name, $label, $default, $daftar_akun) {
                 <?= renderAkunSelect('akun_map_beban_penyusutan', 'Beban Penyusutan Aset', '6.1.07.03', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_beban_amortisasi', 'Beban Amortisasi', '6.1.07.06', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_beban_kerugian_piutang', 'Beban Kerugian Piutang', '6.1.07.01', $daftar_akun) ?>
-                <?= renderAkunSelect('akun_map_beban_pajak_kini', 'Beban Pajak Penghasilan (PPh Badan)', '7.3.01.06', $daftar_akun) ?>
+                <?= renderAkunSelect('akun_map_beban_pajak_kini', 'Beban Pajak Penghasilan (PPh Badan)', '7.3.01.09', $daftar_akun) /* [PERBAIKAN D-20] semula 7.3.01.06 (tidak ada di bagan akun) */ ?>
                 <?= renderAkunSelect('akun_map_beban_stok_kurang', 'Beban Penyesuaian Stok (Kurang)', '7.2.99.99', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_rugi_pelepasan_aset', 'Rugi Pelepasan Aset Tetap', '7.2.04.01', $daftar_akun) ?>
                 <?= renderAkunSelect('akun_map_beban_bunga_simpanan', 'Beban Bunga Simpanan/Tabungan', '7.2.02.01', $daftar_akun) ?>

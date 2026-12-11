@@ -16,6 +16,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 if (empty($tanggal)) { throw new Exception("Tanggal transaksi wajib diisi."); }
                 cekTutupBuku($tanggal);
+                // [PERBAIKAN D-17] Nominal dan jenis transaksi divalidasi
+                if ($jumlah <= 0) { throw new Exception("Jumlah transaksi harus lebih dari nol."); }
+                if (!in_array($jenis, ['Setor', 'Tarik'], true)) { throw new Exception("Jenis transaksi tidak dikenal."); }
+                // [PERBAIKAN D-18] Setoran hanya dari anggota aktif (penarikan sisa saldo tetap dilayani)
+                $agt = query("SELECT status_keanggotaan FROM anggota WHERE id = ?", [$anggota_id]);
+                if (empty($agt)) { throw new Exception("Anggota tidak ditemukan."); }
+                if ($jenis === 'Setor' && ($agt[0]['status_keanggotaan'] ?? '') !== 'Aktif') {
+                    throw new Exception("Setoran simpanan hanya dapat diterima dari anggota aktif.");
+                }
         
         if ($jenis === 'Tarik') {
             $saldo_q = query("SELECT (SUM(CASE WHEN jenis_transaksi = 'Setor' THEN jumlah ELSE 0 END) - SUM(CASE WHEN jenis_transaksi = 'Tarik' THEN jumlah ELSE 0 END)) as saldo FROM simpanan_sukarela_transaksi WHERE anggota_id = ?", [$anggota_id]);

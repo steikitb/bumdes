@@ -21,7 +21,7 @@ $nama_pelanggan = $penjualan['nama_lengkap'] ?? ($penjualan['nama_pelanggan_umum
     <div class="flex gap-2">
         <a href="<?= BASE_URL ?>index.php?halaman=penjualan/cetak_struk&id=<?= $idPenjualan ?>" target="_blank" class="btn btn-secondary shadow-md"><i class="fas fa-print mr-2"></i>Cetak Struk Kasir</a>
         <?php if ($penjualan['status_batal'] == 0): ?>
-            <button onclick="konfirmasiHapus('sistem/proses/transaksi/proses_retur_penjualan.php', '<?= $idPenjualan ?>', 'Yakin ingin meretur/membatalkan seluruh transaksi penjualan ini? Stok akan dikembalikan dan jurnal penjualan akan dibalik (di-reverse).')" class="btn btn-error"><i class="fas fa-undo mr-2"></i>Batalkan & Retur</button>
+            <button onclick="konfirmasiHapus('sistem/proses/transaksi/proses_retur_penjualan.php', '<?= $idPenjualan ?>', 'Yakin ingin meretur/membatalkan seluruh transaksi penjualan ini? Stok akan dikembalikan dan jurnal penjualan akan dibalik (di-reverse).', true)" class="btn btn-error"><i class="fas fa-undo mr-2"></i>Batalkan & Retur</button>
         <?php endif; ?>
         <a href="index.php?halaman=penjualan/lihat_penjualan" class="btn btn-ghost">← Kembali</a>
     </div>

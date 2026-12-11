@@ -1,6 +1,6 @@
-# Laporan: Penilaian Tingkat Kesehatan BUMDes
+# Laporan: Penilaian Tingkat Kesehatan Entitas
 
-Laporan ini menyajikan **Ringkasan Informasi Eksekutif** mengenai tingkat kesehatan BUMDes dari aspek keuangan, yang dihitung secara otomatis berdasarkan standar rasio-rasio akuntansi keuangan (sesuai Kepmendesa).
+Laporan ini menyajikan **Ringkasan Informasi Eksekutif** mengenai tingkat kesehatan Entitas dari aspek keuangan, yang dihitung secara otomatis berdasarkan standar rasio-rasio akuntansi keuangan (sesuai Kepmendesa).
 
 ## Indikator Penilaian
 Sistem akan menganalisis data jurnal Anda sepanjang tahun dan menghitung 8 indikator utama:

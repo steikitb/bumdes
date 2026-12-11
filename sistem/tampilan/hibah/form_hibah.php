@@ -39,6 +39,9 @@ $daftar_akun_aset = query("SELECT kode_akun, nama_akun FROM daftar_akun WHERE ke
                             <option value="<?= $akun['kode_akun'] ?>"><?= $akun['kode_akun'] ?> - <?= htmlspecialchars($akun['nama_akun']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <!-- [PERBAIKAN D-13] Masa manfaat untuk register aset tetap hasil hibah -->
+                    <label class="label"><span class="label-text">Masa Manfaat (tahun, kosongkan untuk tanah)</span></label>
+                    <input type="number" name="masa_manfaat_tahun" min="0" max="50" class="input input-bordered" placeholder="Contoh: 20">
                 </div>
             </div>
 
@@ -58,7 +61,7 @@ $daftar_akun_aset = query("SELECT kode_akun, nama_akun FROM daftar_akun WHERE ke
                     <option value="Tanpa Syarat">Tanpa Syarat (Langsung diakui sebagai pendapatan)</option>
                     <option value="Bersyarat">Bersyarat (Dicatat sebagai utang/liabilitas ditangguhkan)</option>
                 </select>
-                 <label class="label"><p class="label-text-alt">Pilih "Bersyarat" jika ada kewajiban kinerja atau target yang harus dicapai koperasi/BUMDes sebelum hibah ini boleh diakui sebagai pendapatan utuh.</p></label>
+                 <label class="label"><p class="label-text-alt">Pilih "Bersyarat" jika ada kewajiban kinerja atau target yang harus dicapai <?= labelEntitas() ?> sebelum hibah ini boleh diakui sebagai pendapatan utuh.</p></label>
             </div>
             
             <div class="flex justify-end gap-2 mt-8">

@@ -42,9 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $akun_pendapatan_pemulihan = !empty($cocok) ? $cocok[0]['kode_akun'] : '7.1.99.99';
         } 
 
-        $tanggal = date('Y-m-d');
-                // Validasi periode: jangan izinkan penurunan/pemulihan nilai (jurnal persediaan) pada periode ditutup/dikunci
-                cekTutupBuku($tanggal);
+        // [PERBAIKAN D-09] Tanggal penilaian diisi pengguna dan divalidasi terhadap kunci periode
+        $tanggal = ambilTanggalPeristiwa('tanggal_transaksi');
                 $entri_jurnal = [];
 
         if ($jenis_penyesuaian === 'penurunan') {

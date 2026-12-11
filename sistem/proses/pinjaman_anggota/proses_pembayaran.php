@@ -82,7 +82,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $anggota_id = $pinjaman_data[0]['anggota_id'];
             $poin_per_rupiah_usaha = (int)($_PENGATURAN['shu_poin_per_rupiah_usaha'] ?? 10000);
             if ($poin_per_rupiah_usaha > 0) {
-                $poin_usaha = floor($total_pembayaran / $poin_per_rupiah_usaha);
+                // [PERBAIKAN D-15] Basis poin jasa usaha simpan pinjam menjadi parameter kebijakan.
+                // Nilai bawaan 'jasa': hanya jasa (bunga) yang dibayar, karena pengembalian pokok
+                // bukan transaksi yang menghasilkan pendapatan bagi koperasi. Pilihan 'angsuran'
+                // (pokok + jasa) dipertahankan bila Rapat Anggota memutuskan demikian.
+                $basis_poin_usp = $_PENGATURAN['shu_basis_jasa_pinjaman'] ?? 'jasa';
+                $nilai_basis = ($basis_poin_usp === 'angsuran') ? $total_pembayaran : $bunga_dibayar;
+                $poin_usaha = floor($nilai_basis / $poin_per_rupiah_usaha);
                 tambahPoinPPA($anggota_id, 'usaha', $poin_usaha, 'Bayar Angsuran Pinjaman ID: ' . $pinjaman_id, $pembayaran_id, $tanggal_bayar);
             }
         }

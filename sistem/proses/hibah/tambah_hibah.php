@@ -20,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 if (empty($tanggal_terima)) { throw new Exception("Tanggal penerimaan wajib diisi."); }
                 cekTutupBuku($tanggal_terima);
+                // [PERBAIKAN D-17] Nilai hibah wajib lebih dari nol
+                if ($jumlah <= 0) { throw new Exception("Nilai hibah harus lebih dari nol."); }
 
         $akun_debit = '';
         if ($bentuk_hibah === 'Tunai') {
@@ -31,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if (empty($akun_debit)) throw new Exception("Akun Aset belum dipilih.");
         }
 
-        $nomor_bukti = 'HBH-IN-' . time();
+        $nomor_bukti = nomorBuktiBaru('HBH-IN', $tanggal_terima); // [PERBAIKAN D-10]
         $entri_jurnal = [];
         $akun_kredit = '';
         $status_syarat = 'Tidak Relevan';
@@ -56,6 +58,25 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // 2. Simpan ke tabel hibah_pemerintah
         $sql = "INSERT INTO hibah_pemerintah (tanggal_terima, keterangan, jumlah, jenis_hibah, status_syarat, nomor_bukti_penerimaan, pemberi_hibah, bentuk_hibah, kode_akun_aset) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         eksekusi($sql, [$tanggal_terima, $keterangan, $jumlah, $jenis_hibah, $status_syarat, $nomor_bukti, $pemberi_hibah, $bentuk_hibah, $kode_akun_aset]);
+
+        // [PERBAIKAN D-13] Hibah berbentuk aset tetap dicatat juga pada register aset
+        // agar disusutkan. Kelas aset ditentukan dari akun aset yang dipilih.
+        if ($bentuk_hibah === 'Aset') {
+            $kelas_per_akun = [
+                ($_PENGATURAN['akun_map_aset_bangunan'] ?? '1.3.05.01')  => 'Bangunan',
+                ($_PENGATURAN['akun_map_aset_peralatan'] ?? '1.3.03.01') => 'Peralatan dan Mesin',
+                '1.3.01.01' => 'Tanah', '1.3.02.01' => 'Kendaraan', '1.4.01.01' => 'Aset Tak Berwujud',
+            ];
+            if (isset($kelas_per_akun[$kode_akun_aset])) {
+                $kelas = $kelas_per_akun[$kode_akun_aset];
+                $masa_manfaat = (int)($_POST['masa_manfaat_tahun'] ?? 0);
+                if ($kelas !== 'Tanah' && $masa_manfaat < 1) {
+                    throw new Exception("Masa manfaat aset hibah wajib diisi (minimal 1 tahun).");
+                }
+                eksekusi("INSERT INTO aset_tetap (nama_aset, kategori_aset, tanggal_perolehan, harga_perolehan, masa_manfaat_tahun, nilai_residu) VALUES (?, ?, ?, ?, ?, 0)",
+                         ['Hibah: ' . $keterangan, $kelas, $tanggal_terima, $jumlah, $masa_manfaat]);
+            }
+        }
 
         db_commit($koneksi);
         catatLog('Tambah Hibah', 'Mencatat penerimaan hibah: ' . $keterangan . ' sejumlah Rp ' . number_format($jumlah));

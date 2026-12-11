@@ -14,6 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $jumlah_induk_dipecah = (int)$_POST['jumlah_dipecah'];
 
         if ($jumlah_induk_dipecah <= 0) throw new Exception("Jumlah dipecah harus lebih besar dari 0.");
+        // [PERBAIKAN D-09] Tanggal pemecahan diisi pengguna dan divalidasi terhadap kunci periode
+        $tanggal = ambilTanggalPeristiwa('tanggal_transaksi');
 
         $induk_q = query("SELECT nama_produk, stok, satuan, harga_rata_rata FROM produk WHERE id = ?", [$id_induk], 'i');
         if (empty($induk_q)) throw new Exception("Produk induk tidak ditemukan.");
@@ -45,16 +47,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // Jurnal Akuntansi Konversi (Memindahkan nilai dalam akun persediaan yang sama, dicatat sebagai jejak)
         $akun_persediaan = $_PENGATURAN['akun_map_persediaan'] ?? '1.1.05.01';
-        $nomor_bukti = 'KONV-' . time();
+        $nomor_bukti = nomorBuktiBaru('KONV', $tanggal); // [PERBAIKAN D-10]
         $keterangan_jurnal = "Konversi (Pecah) {$jumlah_induk_dipecah} {$induk['satuan']} {$induk['nama_produk']} menjadi {$stok_turunan_bertambah} {$turunan['satuan']} {$turunan['nama_produk']}";
         
         $entri_jurnal = [
                     ['kode_akun' => $akun_persediaan, 'debit' => $nilai_konversi_dari_induk, 'kredit' => 0], 
                     ['kode_akun' => $akun_persediaan, 'debit' => 0, 'kredit' => $nilai_konversi_dari_induk]
                 ];
-                // Validasi periode: jangan izinkan pecah barang (jurnal persediaan) pada periode yang sudah ditutup/dikunci
-                cekTutupBuku(date('Y-m-d'));
-                buatJurnal($nomor_bukti, date('Y-m-d'), $keterangan_jurnal, $entri_jurnal);
+                buatJurnal($nomor_bukti, $tanggal, $keterangan_jurnal, $entri_jurnal);
 
         db_commit($koneksi);
         catatLog('Konversi Produk', "Pecah barang {$induk['nama_produk']} sebanyak {$jumlah_induk_dipecah}.");

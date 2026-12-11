@@ -1,0 +1,4 @@
+/* [PERBAIKAN D-04] Sumber CSS Tailwind; hasil kompilasi: publik/aset/css/tailwind.min.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

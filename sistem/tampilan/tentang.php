@@ -62,7 +62,7 @@ $judulHalaman = 'Tentang Aplikasi & Pengembang';
                     Aplikasi ini dirancang dan dikembangkan sebagai wujud nyata penerapan ilmu Manajemen Aset Publik dan Akuntansi dalam rangka penyusunan Tugas Akhir / Skripsi di Politeknik Keuangan Negara STAN.
                 </p>
                 <p>
-                    Tujuan utama dari sistem ini adalah untuk mempermudah digitalisasi, pencatatan transaksi, dan penyusunan pelaporan keuangan Badan Usaha Milik Desa (BUMDes) maupun Koperasi secara luring (offline) yang aman, akurat, dan akuntabel sesuai dengan kebijakan perundang-undangan (Kepmendesa) dan standar akuntansi (SAK EP).
+                    Tujuan utama dari sistem ini adalah untuk mempermudah digitalisasi, pencatatan transaksi, dan penyusunan pelaporan keuangan <?= istilahEntitas('Badan Usaha Milik Desa (BUMDes) maupun Koperasi', 'Koperasi') ?> secara luring (offline) yang aman, akurat, dan akuntabel sesuai dengan peraturan yang berlaku dan standar akuntansi (SAK EP).
                 </p>
             </div>
             

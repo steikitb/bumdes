@@ -1,6 +1,12 @@
 <?php
-function getKoneksi() {
+// [PERBAIKAN D-03] Parameter $tutup menutup koneksi aktif (dipakai sebelum berkas basis data
+// diganti saat pemulihan) agar tidak ada pegangan berkas yang tertinggal.
+function getKoneksi($tutup = false) {
     static $koneksi = null;
+    if ($tutup) {
+        $koneksi = null;
+        return null;
+    }
     if ($koneksi === null) {
         try {
             $db_path = defined('DB_PATH') ? DB_PATH : SISTEM_PATH . '/database/koperasi.sqlite';
@@ -73,15 +79,35 @@ function cekTutupBuku($tanggal) {
     }
 }
 
-function buatJurnal($nomor_bukti, $tanggal, $keterangan, $entri_jurnal) {
+// [PERBAIKAN D-08] Pemeriksaan kunci periode dipindahkan ke dalam buatJurnal() sehingga
+// berlaku untuk SEMUA penangan yang membentuk jurnal. Parameter $abaikan_kunci hanya
+// dipakai oleh proses tutup buku yang memang membentuk jurnal penutup pada periode itu.
+// [PERBAIKAN D-17] Nilai debit/kredit negatif ditolak di tingkat jurnal.
+function buatJurnal($nomor_bukti, $tanggal, $keterangan, $entri_jurnal, $abaikan_kunci = false) {
     $koneksi = getKoneksi();
     $total_debit = 0;
     $total_kredit = 0;
     $akuns = [];
-    
+
+    $dt = DateTime::createFromFormat('Y-m-d', (string)$tanggal);
+    if (!$dt || $dt->format('Y-m-d') !== $tanggal) {
+        throw new Exception("Tanggal jurnal tidak valid: " . $tanggal);
+    }
+    if (!$abaikan_kunci) {
+        cekTutupBuku($tanggal);
+    }
+    if (trim((string)$nomor_bukti) === '') {
+        throw new Exception("Nomor bukti jurnal wajib diisi.");
+    }
+
     foreach ($entri_jurnal as $entri) {
-        $total_debit += $entri['debit'] ?? 0;
-        $total_kredit += $entri['kredit'] ?? 0;
+        $d = (float)($entri['debit'] ?? 0);
+        $k = (float)($entri['kredit'] ?? 0);
+        if ($d < 0 || $k < 0) {
+            throw new Exception("Nilai debit/kredit jurnal tidak boleh negatif.");
+        }
+        $total_debit += $d;
+        $total_kredit += $k;
         $akuns[] = $entri['kode_akun'];
     }
     
@@ -91,7 +117,7 @@ function buatJurnal($nomor_bukti, $tanggal, $keterangan, $entri_jurnal) {
 
     $akuns = array_unique($akuns);
     $placeholders = implode(',', array_fill(0, count($akuns), '?'));
-    $cek_akun = query("SELECT kode_akun FROM daftar_akun WHERE kode_akun IN ($placeholders)", $akuns);
+    $cek_akun = query("SELECT kode_akun FROM daftar_akun WHERE kode_akun IN ($placeholders)", array_values($akuns));
     if (count($cek_akun) !== count($akuns)) {
         throw new Exception("Validasi Gagal: Terdapat Kode Akun yang tidak terdaftar di Master Data Akun.");
     }
@@ -109,7 +135,96 @@ function buatJurnal($nomor_bukti, $tanggal, $keterangan, $entri_jurnal) {
     return true;
 }
 
-function getSaldoAkun($kode_akun, $tanggal_akhir, $tanggal_mulai = null, $unit_usaha = null) {
+// [PERBAIKAN D-10] Nomor bukti berurutan per jenis (awalan) dan per tahun, dijamin unik
+// oleh kunci primer tabel nomor_urut. Menggantikan pola 'XXX/' . date() . '/' . time()
+// yang menghasilkan nomor ganda bila dua transaksi terjadi pada detik yang sama.
+// Parameter $pemisah memungkinkan format lama berbasis tanda hubung tetap dikenali
+// laporan yang mencari pola nomor bukti (misalnya 'INC-%' dan 'BYR-UTANG-{id}-%').
+function nomorBuktiBaru($awalan, $tanggal = null, $pemisah = '/') {
+    $tahun = date('Y', strtotime($tanggal ?: date('Y-m-d')));
+    $hasil = query("INSERT INTO nomor_urut (awalan, tahun, nilai) VALUES (?, ?, 1)
+                    ON CONFLICT(awalan, tahun) DO UPDATE SET nilai = nilai + 1
+                    RETURNING nilai", [$awalan, $tahun]);
+    if (empty($hasil)) {
+        throw new Exception("Gagal membentuk nomor bukti.");
+    }
+    return $awalan . $pemisah . $tahun . $pemisah . sprintf('%06d', (int)$hasil[0]['nilai']);
+}
+
+// [PERBAIKAN D-09] Mengambil tanggal peristiwa yang diisi pengguna (bukan tanggal komputer).
+// Tanggal wajib berformat Y-m-d, tidak melewati hari ini, tidak sebelum tanggal transaksi
+// asal (bila diberikan), dan berada pada periode yang belum dikunci/ditutup.
+function ambilTanggalPeristiwa($nama_field = 'tanggal_transaksi', $paling_awal = null) {
+    $t = trim((string)($_POST[$nama_field] ?? ''));
+    $dt = DateTime::createFromFormat('Y-m-d', $t);
+    if (!$dt || $dt->format('Y-m-d') !== $t) {
+        throw new Exception("Tanggal peristiwa wajib diisi (format tahun-bulan-tanggal).");
+    }
+    if ($t > date('Y-m-d')) {
+        throw new Exception("Tanggal peristiwa tidak boleh melewati tanggal hari ini.");
+    }
+    if ($paling_awal && $t < substr($paling_awal, 0, 10)) {
+        throw new Exception("Tanggal peristiwa tidak boleh sebelum tanggal transaksi asal (" . substr($paling_awal, 0, 10) . ").");
+    }
+    cekTutupBuku($t);
+    return $t;
+}
+
+// [PERBAIKAN D-25] Memeriksa apakah nomor bukti sudah dipakai pada jurnal.
+function nomorBuktiTerpakai($nomor_bukti) {
+    return !empty(query("SELECT 1 FROM jurnal_umum WHERE nomor_bukti = ? LIMIT 1", [$nomor_bukti]));
+}
+
+// [PERBAIKAN D-20] Pemetaan akun bawaan yang seluruhnya menunjuk akun pada bagan akun bawaan.
+// Dipakai untuk mengisi parameter akun_map_* yang belum disimpan sehingga nilai cadangan
+// lama berpola '1111', '2121', dan seterusnya (tidak ada di bagan akun) tidak pernah terpakai.
+function pemetaanAkunBawaan() {
+    return [
+        'akun_map_kas' => '1.1.01.01', 'akun_map_bank' => '1.1.01.02',
+        'akun_map_piutang_usaha_anggota' => '1.1.03.01', 'akun_map_piutang_pinjaman_anggota' => '1.1.03.04',
+        'akun_map_piutang_karyawan' => '1.1.03.06', // [PERBAIKAN D-11] akun piutang karyawan untuk potongan kasbon pada jurnal penggajian bruto
+        'akun_map_penyisihan_piutang' => '1.1.04.01', 'akun_map_persediaan' => '1.1.05.01',
+        'akun_map_cadangan_penurunan_nilai_persediaan' => '1.1.05.05', 'akun_map_perlengkapan' => '1.1.06.01',
+        'akun_map_aset_bangunan' => '1.3.05.01', 'akun_map_akumulasi_bangunan' => '1.3.07.04',
+        'akun_map_aset_peralatan' => '1.3.03.01', 'akun_map_akumulasi_peralatan' => '1.3.07.02',
+        'akun_map_akumulasi_kendaraan' => '1.3.07.01', 'akun_map_akumulasi_amortisasi' => '1.4.02.01',
+        'akun_map_utang_usaha' => '2.1.01.01', 'akun_map_simpanan_sukarela' => '2.1.05.01',
+        'akun_map_utang_jasa_anggota' => '2.1.05.99', 'akun_map_utang_dana_pengurus' => '2.1.03.01',
+        'akun_map_utang_dana_sosial' => '2.1.09.99', 'akun_map_utang_pajak' => '2.1.02.04',
+        'akun_map_utang_bank' => '2.2.01.01', 'akun_map_hibah_diterima_dimuka' => '2.2.99.99',
+        'akun_map_utang_pades' => '2.2.99.99',
+        'akun_map_simpanan_pokok' => '3.1.01.01', 'akun_map_simpanan_wajib' => '3.1.02.01',
+        'akun_map_cadangan' => '3.3.01.02', 'akun_map_shu_belum_dibagi' => '3.3.01.01',
+        'akun_map_ikhtisar_lr' => '3.9.01.01',
+        'akun_map_pendapatan_penjualan_anggota' => '4.2.01.01', 'akun_map_potongan_penjualan' => '4.2.01.99',
+        'akun_map_pendapatan_bunga_pinjaman' => '4.1.08.01', 'akun_map_pendapatan_admin_pinjaman' => '4.1.08.02',
+        'akun_map_pendapatan_hibah' => '7.1.99.99', 'akun_map_pendapatan_stok_lebih' => '7.1.99.99',
+        'akun_map_laba_pelepasan_aset' => '7.1.05.01',
+        'akun_map_hpp' => '5.1.01.01', 'akun_map_beban_gaji' => '6.1.01.01', 'akun_map_beban_atk' => '6.1.02.01',
+        'akun_map_beban_penyusutan' => '6.1.07.03', 'akun_map_beban_penyusutan_kendaraan' => '6.1.07.02',
+        'akun_map_beban_penyusutan_gedung' => '6.1.07.05', 'akun_map_beban_amortisasi' => '6.1.07.06',
+        'akun_map_beban_kerugian_piutang' => '6.1.07.01', 'akun_map_beban_pajak_kini' => '7.3.01.09',
+        'akun_map_beban_stok_kurang' => '7.2.99.99', 'akun_map_rugi_pelepasan_aset' => '7.2.04.01',
+        'akun_map_beban_bunga_simpanan' => '7.2.02.01', 'akun_map_beban_bunga_pinjaman' => '7.2.02.01',
+        'akun_map_beban_penurunan_nilai_persediaan' => '7.2.05.01',
+    ];
+}
+
+// [PERBAIKAN D-20] Daftar parameter pemetaan yang menunjuk akun tidak terdaftar.
+function validasiPemetaanAkun($pengaturan) {
+    $ada = array_column(query("SELECT kode_akun FROM daftar_akun"), 'kode_akun');
+    $salah = [];
+    foreach ($pengaturan as $kunci => $nilai) {
+        if (strpos($kunci, 'akun_map_') === 0 && $nilai !== '' && !in_array($nilai, $ada, true)) {
+            $salah[$kunci] = $nilai;
+        }
+    }
+    return $salah;
+}
+
+// [PERBAIKAN D-14] Parameter $kecualikan_penutup dipakai laporan hasil usaha agar jurnal
+// penutup (nomor bukti JT-tahun) tidak menihilkan pendapatan dan beban periode yang ditutup.
+function getSaldoAkun($kode_akun, $tanggal_akhir, $tanggal_mulai = null, $unit_usaha = null, $kecualikan_penutup = false) {
     $info_akun_q = query("SELECT saldo_normal FROM daftar_akun WHERE kode_akun = ?", [$kode_akun]);
     if (empty($info_akun_q)) { return 0; }
     $saldo_normal = $info_akun_q[0]['saldo_normal'];
@@ -126,6 +241,9 @@ function getSaldoAkun($kode_akun, $tanggal_akhir, $tanggal_mulai = null, $unit_u
     if ($unit_usaha && $unit_usaha !== 'Konsolidasi') {
         $sql_jurnal .= " AND (da.unit_usaha = ? OR da.unit_usaha = 'Konsolidasi')";
         $params[] = $unit_usaha;
+    }
+    if ($kecualikan_penutup) {
+        $sql_jurnal .= " AND ju.nomor_bukti NOT LIKE 'JT-%'";
     }
     $data_q = query($sql_jurnal, $params);
     $data = $data_q[0] ?? ['total_debit' => 0, 'total_kredit' => 0];
@@ -288,6 +406,7 @@ function db_insert_id($koneksi) { return $koneksi->lastInsertId(); }
 function db_query_raw($koneksi, $sql) { return $koneksi->query($sql); }
 
 // 3. Solusi N+1 Query: Hitung SHU/Laba Bersih menggunakan 1 query agregasi langsung ke SQLite
+// [PERBAIKAN D-14] Jurnal penutup dikecualikan sehingga SHU periode yang telah ditutup tetap benar.
 function hitungSHU($tanggal_mulai, $tanggal_selesai, $unit_usaha = 'Konsolidasi') {
     $params = [$tanggal_mulai, $tanggal_selesai];
     $where_unit = "";
@@ -302,8 +421,34 @@ function hitungSHU($tanggal_mulai, $tanggal_selesai, $unit_usaha = 'Konsolidasi'
         JOIN daftar_akun da ON ju.kode_akun = da.kode_akun
         WHERE (da.kelompok_akun LIKE 'Pendapatan%' OR da.kelompok_akun LIKE 'Beban%')
           AND ju.tanggal BETWEEN ? AND ? $where_unit
+          AND ju.nomor_bukti NOT LIKE 'JT-%'  -- [PERBAIKAN D-14] abaikan jurnal penutup
     ";
     
     $result = query($sql, $params);
     return (float)($result[0]['shu'] ?? 0);
+}
+
+// [PERBAIKAN D-27] Kamus istilah entitas: label mode koperasi tidak boleh memakai
+// istilah BUM Desa (BUMDes, SPP, UEP, PADes, Penyertaan Modal Desa).
+function labelEntitas() {
+    return (defined('MODE_ENTITAS') && MODE_ENTITAS === 'BUMDes') ? 'BUMDes' : 'Koperasi';
+}
+
+function istilahEntitas($untuk_bumdes, $untuk_koperasi) {
+    return (defined('MODE_ENTITAS') && MODE_ENTITAS === 'BUMDes') ? $untuk_bumdes : $untuk_koperasi;
+}
+
+// [PERBAIKAN A-15] Mencatat nilai sebelum/sesudah pada perubahan data master.
+// Nilai sensitif (kata sandi/token) tidak disimpan ke jejak audit.
+function catatLogPerubahan($aksi, $tabel, $id, $sebelum, $sesudah) {
+    $saring = function ($baris) {
+        if (!is_array($baris)) { return $baris; }
+        foreach (['kata_sandi', 'password', 'csrf_token'] as $kunci) {
+            if (array_key_exists($kunci, $baris)) { $baris[$kunci] = '[disembunyikan]'; }
+        }
+        return $baris;
+    };
+    catatLog($aksi, 'Perubahan ' . $tabel . ' ID ' . $id
+        . ': sebelum=' . json_encode($saring($sebelum), JSON_UNESCAPED_UNICODE)
+        . '; sesudah=' . json_encode($saring($sesudah), JSON_UNESCAPED_UNICODE));
 }

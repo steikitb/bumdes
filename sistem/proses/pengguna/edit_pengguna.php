@@ -57,6 +57,8 @@ if (!empty($cek)) {
     exit;
 }
 
+$sebelum_perubahan = query("SELECT * FROM pengguna WHERE id = ?", [$id])[0] ?? null;
+
 if ($kata_sandi !== '' || $konfirmasi !== '') {
     if ($kata_sandi !== $konfirmasi) {
         header('Location: ' . $balik . '&status=password_mismatch');
@@ -84,7 +86,7 @@ if ($affected > 0 || true) {
     if ($id === $self_id) {
         $_SESSION['user_data']['nama_lengkap'] = $nama;
     }
-    catatLog('Edit Pengguna', 'Data pengguna ID ' . $id . ' (' . $username . ') diperbarui.');
+    catatLogPerubahan('Edit pengguna', 'pengguna', $id, $sebelum_perubahan, query("SELECT * FROM pengguna WHERE id = ?", [$id])[0] ?? null);
     header('Location: ' . BASE_URL . 'index.php?halaman=pengguna/lihat_pengguna&status=edit_sukses');
 } else {
     header('Location: ' . $balik . '&status=edit_gagal');

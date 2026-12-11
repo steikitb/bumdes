@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 // Validasi periode: jangan izinkan mengedit/reversal ke periode yang sudah ditutup/dikunci
                 cekTutupBuku($beban_lama['tanggal_beban']);
                 cekTutupBuku($tanggal_baru);
+                if ($jumlah_baru <= 0) { throw new Exception("Jumlah beban harus lebih dari nol."); } // [PERBAIKAN D-17]
 
                 $akun_kas = $_PENGATURAN['akun_map_kas'] ?? '1.1.01.01';
         $nomor_bukti_balik = 'REV-BBN-' . $id;
@@ -33,8 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             ['kode_akun' => $akun_kas, 'debit' => $beban_lama['jumlah'], 'kredit' => 0],
             ['kode_akun' => $beban_lama['kode_akun_terkait'], 'debit' => 0, 'kredit' => $beban_lama['jumlah']]
         ];
-        buatJurnal($nomor_bukti_balik, date('Y-m-d'), $keterangan_jurnal_balik, $entri_jurnal_balik);
+        // [PERBAIKAN D-09] Jurnal balik diberi tanggal beban semula (periodenya sudah dipastikan
+        // terbuka), sehingga koreksi tidak berpindah ke tanggal komputer saat pengeditan.
+        buatJurnal($nomor_bukti_balik, $beban_lama['tanggal_beban'], $keterangan_jurnal_balik, $entri_jurnal_balik);
         
+        $sebelum_perubahan = query("SELECT * FROM beban_operasional WHERE id = ?", [$id])[0] ?? null;
         $sql_update = "UPDATE beban_operasional SET tanggal_beban = ?, keterangan = ?, kategori_beban_id = ?, jumlah = ? WHERE id = ?";
         $affected_rows = eksekusi($sql_update, [$tanggal_baru, $keterangan_baru, $kategori_id_baru, $jumlah_baru, $id]);
 
@@ -54,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         buatJurnal($nomor_bukti_baru, $tanggal_baru, $keterangan_baru, $entri_jurnal_baru);
 
         db_commit($koneksi);
-        catatLog('Edit Beban', 'Beban ID ' . $id . ' (' . $keterangan_baru . ') berhasil diubah. Jurnal dikoreksi.');
+        catatLogPerubahan('Edit beban', 'beban_operasional', $id, $sebelum_perubahan, query("SELECT * FROM beban_operasional WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=beban/lihat_beban&status=edit_sukses');
 
     } catch (Exception $e) {

@@ -8,6 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     try {
         $produk_id = (int)$_POST['produk_id'];
         $stok_sebenarnya = (int)$_POST['stok_sebenarnya'];
+        // [PERBAIKAN D-09] Tanggal opname diisi pengguna dan divalidasi terhadap kunci periode
+        $tanggal = ambilTanggalPeristiwa('tanggal_transaksi');
 
         if ($produk_id <= 0 || $stok_sebenarnya < 0) { throw new Exception('Data tidak valid: jumlah stok riil tidak boleh negatif.'); }
 
@@ -28,11 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if ($affected_rows <= 0) { throw new Exception("Gagal update stok."); }
         
         $nilai_penyesuaian = abs($penyesuaian) * $produk[0]['harga_rata_rata'];
-        $nomor_bukti = 'ADJ-STOK-' . $produk_id . '-' . time();
+        $nomor_bukti = nomorBuktiBaru('ADJ-STOK', $tanggal); // [PERBAIKAN D-10]
                 $keterangan_jurnal = "Penyesuaian Stok Produk ID: " . $produk_id . " dari " . $stok_saat_ini . " menjadi " . $stok_sebenarnya;
-                $tanggal = date('Y-m-d');
-                // Validasi periode: jangan izinkan menyesuaikan stok pada periode yang sudah ditutup/dikunci
-                cekTutupBuku($tanggal);
         
                 $akun_persediaan = $_PENGATURAN['akun_map_persediaan'] ?? '1.1.05.01';
                 $akun_pendapatan_stok = $_PENGATURAN['akun_map_pendapatan_stok_lebih'] ?? '7.1.99.99';
@@ -57,8 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         header('Location: ' . BASE_URL . 'index.php?halaman=produk_stok/lihat_stok&status=penyesuaian_sukses');
     } catch (Exception $e) {
         db_rollback($koneksi);
-        $status = $e->getMessage() ?: 'penyesuaian_gagal';
-        header('Location: ' . BASE_URL . 'index.php?halaman=produk_stok/lihat_stok&status=' . $status);
+        header('Location: ' . BASE_URL . 'index.php?halaman=produk_stok/lihat_stok&status=gagal&error=' . urlencode($e->getMessage() ?: 'penyesuaian_gagal'));
     }
     exit;
 }

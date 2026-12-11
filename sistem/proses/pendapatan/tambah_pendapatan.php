@@ -1,7 +1,7 @@
 <?php
 require_once dirname(dirname(__DIR__)) . '/inti/inisialisasi.php';
 cekLogin();
-cekAkses();
+cekAkses('transaksi_beban'); // [PERBAIKAN D-05] sebelumnya tanpa parameter peran
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     verifyCsrfToken();
@@ -13,7 +13,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $nomor_bukti = trim($_POST['nomor_bukti'] ?? '');
         if (empty($nomor_bukti)) {
-            $nomor_bukti = 'INC-' . time();
+            $nomor_bukti = nomorBuktiBaru('INC', $tanggal, '-'); // [PERBAIKAN D-10]
+        } elseif (nomorBuktiTerpakai($nomor_bukti)) {
+            // [PERBAIKAN D-25] Nomor bukti manual tidak boleh sama dengan bukti yang sudah ada
+            throw new Exception("Nomor bukti " . $nomor_bukti . " sudah dipakai. Gunakan nomor lain.");
         }
 
         $keterangan = trim($_POST['keterangan']);
@@ -23,6 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         if ($nominal <= 0) {
             throw new Exception("Nominal penerimaan harus lebih besar dari 0.");
+        }
+        // Akun lawan wajib akun pendapatan
+        $akun_q = query("SELECT kelompok_akun FROM daftar_akun WHERE kode_akun = ?", [$kode_akun_pendapatan]);
+        if (empty($akun_q) || stripos($akun_q[0]['kelompok_akun'], 'Pendapatan') !== 0) {
+            throw new Exception("Akun yang dipilih bukan akun pendapatan.");
         }
 
         $akun_kas = $_PENGATURAN['akun_map_kas'] ?? '1111';

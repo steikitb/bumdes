@@ -34,6 +34,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 if ($bunga < 0) { throw new Exception("Suku bunga tidak boleh negatif."); }
                 cekTutupBuku($tanggal);
 
+                // [PERBAIKAN D-18] Pinjaman hanya untuk anggota aktif; suku bunga dibatasi parameter
+                // yang dapat diperbarui (bawaan 24% per tahun, Permenkop UKM 8/2023 Pasal 27 ayat 3).
+                $agt = query("SELECT status_keanggotaan, tanggal_bergabung FROM anggota WHERE id = ?", [$anggota_id]);
+                if (empty($agt)) { throw new Exception("Anggota tidak ditemukan."); }
+                if (($agt[0]['status_keanggotaan'] ?? '') !== 'Aktif') {
+                    throw new Exception("Pinjaman hanya dapat diberikan kepada anggota berstatus aktif.");
+                }
+                if (MODE_ENTITAS !== 'BUMDes') {
+                    $batas_bunga = (float)($_PENGATURAN['batas_bunga_pinjaman_persen'] ?? 24);
+                    if ($bunga > $batas_bunga) {
+                        throw new Exception("Suku bunga pinjaman ($bunga% per tahun) melebihi batas $batas_bunga% per tahun.");
+                    }
+                }
+
                 if ($jumlah_pokok <= 0) {
             throw new Exception("Jumlah pokok pinjaman harus lebih dari 0.");
         }

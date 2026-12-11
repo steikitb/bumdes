@@ -35,7 +35,7 @@
   * [Laporan Perubahan Modal](laporan/09-perubahan-modal.md)
   * [Laporan Arus Kas](laporan/10-arus-kas.md)
   * [Buku Kas Umum (BKU)](laporan/13-buku-kas-umum.md)
-  * [Tingkat Kesehatan BUMDes](laporan/12-tingkat-kesehatan.md)
+  * [Tingkat Kesehatan Entitas](laporan/12-tingkat-kesehatan.md)
   * [Analisis Umur Piutang](laporan/11-umur-piutang.md)
   * [Laporan Kebutuhan Stok](laporan/03-kebutuhan-stok.md)
   * [Laporan Barang Terlaris](laporan/04-barang-terlaris.md)

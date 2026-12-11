@@ -32,8 +32,8 @@ $rekening_bank = query("SELECT kode_akun, nama_akun FROM daftar_akun WHERE kode_
                     <label class="label"><span class="label-text text-primary font-bold">Jenis Pinjaman (Sesuai COA SAK)</span></label>
                     <select name="jenis_pinjaman" class="select select-bordered font-bold" required>
                         <?php if (MODE_ENTITAS === 'BUMDes'): ?>
-                            <option value="SPP">Pinjaman Simpan Pinjam Perempuan (SPP)</option>
-                            <option value="UEP">Pinjaman Usaha Ekonomi Produktif (UEP)</option>
+                            <option value="SPP"><?= istilahEntitas('Pinjaman Simpan Pinjam Perempuan (SPP)', 'Pinjaman Anggota') ?></option>
+                            <option value="UEP"><?= istilahEntitas('Pinjaman Usaha Ekonomi Produktif (UEP)', 'Pinjaman Usaha Produktif') ?></option>
                         <?php endif; ?>
                         <option value="Umum">Pinjaman / Piutang Umum</option>
                     </select>

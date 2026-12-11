@@ -1,6 +1,22 @@
 <?php
 $judulHalaman = 'Dasbor Utama';
 
+// [PERBAIKAN D-05] Ringkasan keuangan (kas, SHU, utang, piutang) hanya ditampilkan kepada peran
+// yang berwenang melihat laporan. Peran operasional (mis. kasir) memperoleh dasbor ringkas.
+if (!punyaPeran(['lihat_laporan', 'proses_tutup_buku'])) {
+    $peran_label = daftarRolePengguna()[$_SESSION['user_data']['role'] ?? ''] ?? '-';
+    ?>
+    <h1 class="text-3xl font-bold mb-6">Dasbor</h1>
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <p>Selamat datang, <b><?= htmlspecialchars($_SESSION['user_data']['nama_lengkap'] ?? '') ?></b>.</p>
+            <p>Peran Anda: <b><?= htmlspecialchars($peran_label) ?></b>. Gunakan menu di samping untuk membuka fungsi sesuai peran Anda.</p>
+        </div>
+    </div>
+    <?php
+    return;
+}
+
 $kas_terkini = 0;
 $akun_kas_q = query("SELECT kode_akun FROM daftar_akun WHERE kode_akun LIKE '1.1.01%' AND kelompok_akun = 'Aset'");
 foreach ($akun_kas_q as $ak_kas) {
@@ -98,6 +114,13 @@ $deadline_quarterly = (clone $end_of_quarter)->modify('first day of next month')
 $deadline_annual = new DateTime(($now->format('Y') + 1) . '-04-30');
 $days_to_quarterly = $now->diff($deadline_quarterly)->format('%R%a');
 $days_to_annual = $now->diff($deadline_annual)->format('%R%a');
+// [PERBAIKAN D-26] Pengingat laporan semesteran Unit Simpan Pinjam: semester I (Januari-Juni)
+// paling lambat 20 Juli; semester II (Juli-Desember) paling lambat 20 Januari tahun berikutnya.
+$current_semester = ((int)$now->format('n') <= 6) ? 1 : 2;
+$deadline_semester = ($current_semester === 1)
+    ? new DateTime($now->format('Y') . '-07-20')
+    : new DateTime(($now->format('Y') + 1) . '-01-20');
+$days_to_semester = $now->diff($deadline_semester)->format('%R%a');
 
 $surat_masuk_baru = query("SELECT COUNT(id) as total FROM adm_surat_masuk WHERE tanggal_masuk >= date('now', '-7 days')")[0]['total'] ?? 0;
 $saran_anggota_baru = query("SELECT COUNT(id) as total FROM adm_saran_anggota WHERE tanggal >= date('now', '-7 days')")[0]['total'] ?? 0;
@@ -221,6 +244,12 @@ document.addEventListener("DOMContentLoaded", function() {
                     <span class="font-semibold">Laporan Triwulan <?= $current_quarter ?></span> 
                     <span class="badge <?= (int)$days_to_quarterly < 0 ? 'badge-error' : 'badge-info' ?> font-bold"><?= (int)$days_to_quarterly < 0 ? 'Terlambat ' . abs((int)$days_to_quarterly) : $days_to_quarterly ?> hari</span>
                 </div>
+                <?php if (MODE_ENTITAS !== 'BUMDes'): ?>
+                <div class="flex justify-between items-center bg-base-200 p-2 rounded">
+                    <span class="font-semibold">Laporan Semester <?= $current_semester ?> USP</span>
+                    <span class="badge <?= (int)$days_to_semester < 0 ? 'badge-error' : 'badge-info' ?> font-bold"><?= (int)$days_to_semester < 0 ? 'Terlambat ' . abs((int)$days_to_semester) : $days_to_semester ?> hari</span>
+                </div>
+                <?php endif; ?>
                 <div class="flex justify-between items-center bg-base-200 p-2 rounded">
                     <span class="font-semibold">Laporan Tahunan <?= $now->format('Y') ?></span> 
                     <span class="badge <?= (int)$days_to_annual < 0 ? 'badge-error' : 'badge-warning' ?> font-bold"><?= (int)$days_to_annual < 0 ? 'Terlambat ' . abs((int)$days_to_annual) : $days_to_annual ?> hari</span>

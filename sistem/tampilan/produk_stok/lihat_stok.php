@@ -124,6 +124,11 @@ $produk = $paginasi['data'];
         <?php csrfInput(); ?>
         <input type="hidden" name="produk_id" id="modal_produk_id">
         <input type="hidden" name="redirect_jenis" value="<?= htmlspecialchars($jenis_filter) ?>">
+            <!-- [PERBAIKAN D-09] Tanggal peristiwa dipakai sebagai tanggal jurnal -->
+            <div class="form-control mb-4">
+                <label class="label"><span class="label-text font-bold">Tanggal Stok Opname</span></label>
+                <input type="date" name="tanggal_transaksi" class="input input-bordered" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required>
+            </div>
         <div class="form-control mb-4">
             <label class="label"><span class="label-text opacity-70">Stok Terdaftar di Sistem (Buku)</span></label>
             <input type="number" id="modal_stok_sistem" class="input input-bordered font-bold text-lg" readonly>

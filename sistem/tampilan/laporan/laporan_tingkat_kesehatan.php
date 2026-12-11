@@ -1,5 +1,5 @@
 <?php
-$judulHalaman = 'Penilaian Tingkat Kesehatan BUMDes';
+$judulHalaman = 'Penilaian Tingkat Kesehatan ' . labelEntitas();
 cekAkses('lihat_laporan');
 
 $tahun = $_REQUEST['tahun'] ?? date('Y');
@@ -59,7 +59,7 @@ if (empty($cek_tutup_buku)) {
     $total_ekuitas += $laba_bersih;
 }
 
-// --- PERHITUNGAN SKOR KESEHATAN (Standar BUMDes) ---
+// --- PERHITUNGAN SKOR KESEHATAN (standar internal BUMDes; mode koperasi hanya analisis rasio) ---
 
 // 1. ROE (Return on Equity)
 $roe = $total_ekuitas != 0 ? ($laba_bersih / $total_ekuitas) * 100 : 0;
@@ -156,10 +156,10 @@ if ($total_skor >= 65) {
 
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename=Tingkat_Kesehatan_BUMDes_' . $tahun . '.csv');
+    header('Content-Disposition: attachment; filename=' . istilahEntitas('Tingkat_Kesehatan_BUMDes', 'Analisis_Rasio_Keuangan') . '_' . $tahun . '.csv');
     $output = fopen('php://output', 'w');
     
-    fputcsv($output, ['HASIL PENILAIAN TINGKAT KESEHATAN ASPEK KEUANGAN']);
+    fputcsv($output, [istilahEntitas('HASIL PENILAIAN TINGKAT KESEHATAN ASPEK KEUANGAN', 'HASIL ANALISIS RASIO KEUANGAN INTERNAL')]);
     fputcsv($output, ['Tahun Buku', $tahun]);
     fputcsv($output, ['Hasil Kategori', $kategori_kesehatan]);
     fputcsv($output, ['Skor Total', $total_skor]);
@@ -213,7 +213,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 </style>
 
 <div class="flex flex-wrap justify-between items-center gap-4 mb-6 no-print">
-    <h1 class="text-3xl font-bold">Penilaian Tingkat Kesehatan</h1>
+    <h1 class="text-3xl font-bold"><?= istilahEntitas('Penilaian Tingkat Kesehatan BUMDes', 'Analisis Rasio Keuangan Internal') ?></h1>
     <div class="flex gap-2">
         <button onclick="window.print()" class="btn btn-secondary">Cetak Laporan</button>
         <form method="GET" action="" style="display: inline;">
@@ -247,7 +247,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 <div class="card bg-base-100 shadow-xl printable-area">
     <div class="card-body p-8">
         <div class="text-center mb-8">
-            <h2 class="text-2xl font-bold uppercase"><?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? 'BUMDes') ?></h2>
+            <h2 class="text-2xl font-bold uppercase"><?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? labelEntitas()) ?></h2>
             <h3 class="text-xl font-bold uppercase mt-1">HASIL PENILAIAN TINGKAT KESEHATAN ASPEK KEUANGAN</h3>
             <p class="mt-2">Tahun Buku 1 Januari - 31 Desember <?= $tahun ?></p>
         </div>
@@ -340,7 +340,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
             <p class="font-bold mb-4 text-lg">Keterangan Laporan:</p>
             <ol class="list-decimal list-inside space-y-2 mb-6">
                 <li>Informasi tingkat kesehatan ini dihasilkan secara otomatis berdasarkan data saldo akun dari Jurnal Umum pada tahun berjalan.</li>
-                <li>Rasio-rasio ini dirancang khusus mengikuti standar evaluasi kesehatan Badan Usaha Milik Desa.</li>
+                <li><?= istilahEntitas('Rasio-rasio ini dirancang mengikuti standar evaluasi kesehatan Badan Usaha Milik Desa.', 'Rasio-rasio ini merupakan alat analisis internal; bukan penilaian resmi tingkat kesehatan koperasi menurut pedoman otoritas.') ?></li>
             </ol>
             
             <p class="font-bold mb-2">Tabel Referensi Kategori Tingkat Kesehatan:</p>
@@ -363,7 +363,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 
         <div class="mt-16 flex justify-end text-center">
             <div>
-                <p>Disahkan Oleh,<br><strong>Direktur / Pimpinan BUMDes</strong></p>
+                <p>Disahkan Oleh,<br><strong>Direktur / Pimpinan <?= labelEntitas() ?></strong></p>
                 <br><br><br>
                 <p class="font-bold underline"><?= htmlspecialchars($_PENGATURAN['nama_pimpinan'] ?? '...........................') ?></p>
             </div>

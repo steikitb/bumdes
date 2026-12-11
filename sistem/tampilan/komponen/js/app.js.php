@@ -103,8 +103,22 @@
         setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s ease-out'; setTimeout(() => { toast.remove(); }, 500); }, 3000);
     }
 
-    function konfirmasiHapus(actionUrl, id, pesan = 'Yakin ingin menghapus data ini? Aksi ini tidak dapat dibatalkan.') {
+    // [PERBAIKAN D-09] Parameter mintaTanggal menampilkan isian tanggal peristiwa pada dialog.
+    function konfirmasiHapus(actionUrl, id, pesan = 'Yakin ingin menghapus data ini? Aksi ini tidak dapat dibatalkan.', mintaTanggal = false) {
         const modal = document.getElementById('modal_konfirmasi');
+        const wrapTanggal = document.getElementById('konfirmasi_tanggal_wrap');
+        const isianTanggal = document.getElementById('konfirmasi_tanggal');
+        if (wrapTanggal && isianTanggal) {
+            wrapTanggal.classList.toggle('hidden', !mintaTanggal);
+            isianTanggal.disabled = !mintaTanggal;
+            isianTanggal.required = mintaTanggal;
+            if (mintaTanggal) {
+                const kini = new Date();
+                kini.setMinutes(kini.getMinutes() - kini.getTimezoneOffset());
+                isianTanggal.value = kini.toISOString().slice(0, 10);
+                isianTanggal.max = isianTanggal.value;
+            }
+        }
         document.getElementById('konfirmasi_pesan').innerText = pesan;
         document.getElementById('form_lanjutkan').action = '<?= BASE_URL ?>' + actionUrl;
         document.getElementById('konfirmasi_id_input').value = id;

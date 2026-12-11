@@ -12,6 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $tanggal = $_POST['tanggal_pinjaman'];
         $jumlah = (float)str_replace('.', '', $_POST['jumlah_pokok']);
         $keterangan = $_POST['keterangan'];
+
+        // [PERBAIKAN D-17] Validasi data pinjaman dari pihak luar
+        if (trim((string)$nama) === '') { throw new Exception("Nama kreditur wajib diisi."); }
+        if ($jumlah <= 0) { throw new Exception("Jumlah pokok pinjaman harus lebih dari nol."); }
+        $dt = DateTime::createFromFormat('Y-m-d', (string)$tanggal);
+        if (!$dt || $dt->format('Y-m-d') !== $tanggal) { throw new Exception("Tanggal pinjaman tidak valid."); }
         
         $sql = "INSERT INTO pinjaman_diterima (nama_kreditur, tanggal_pinjaman, jumlah_pokok, keterangan) VALUES (?, ?, ?, ?)";
         $stmt = $koneksi->prepare($sql);

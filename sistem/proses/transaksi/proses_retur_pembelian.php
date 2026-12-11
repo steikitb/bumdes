@@ -20,9 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         $nomor_faktur = $pembelian_q[0]['nomor_faktur_pemasok'];
         $tanggal_pembelian = $pembelian_q[0]['tanggal_pembelian'];
 
-        cekTutupBuku($tanggal_pembelian);
+        // [PERBAIKAN D-09] Tanggal retur diisi pengguna dan divalidasi terhadap periode terbuka.
+        $tanggal_retur = ambilTanggalPeristiwa('tanggal_transaksi', $tanggal_pembelian);
 
-        $jurnal_lama = query("SELECT * FROM jurnal_umum WHERE nomor_bukti = ?", [$nomor_faktur]);
+        // [PERBAIKAN D-10] Jurnal asal dicari menurut nomor faktur DAN tanggal pembelian.
+        $jurnal_lama = query("SELECT * FROM jurnal_umum WHERE nomor_bukti = ? AND tanggal = ?", [$nomor_faktur, $tanggal_pembelian]);
         if (empty($jurnal_lama)) {
             throw new Exception("Jurnal pembelian asli tidak ditemukan, tidak bisa di-reverse.");
         }
@@ -35,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
                 'kredit' => $j['debit']
             ];
         }
-        $nomor_faktur_retur = 'RET-PEMB-' . $idPembelian . '-' . time();
-        buatJurnal($nomor_faktur_retur, date('Y-m-d'), 'Pembatalan/Retur Pembelian: ' . $nomor_faktur, $entri_reversal);
+        $nomor_faktur_retur = nomorBuktiBaru('RET-PEMB', $tanggal_retur);
+        buatJurnal($nomor_faktur_retur, $tanggal_retur, 'Pembatalan/Retur Pembelian: ' . $nomor_faktur, $entri_reversal);
 
         $details = query("SELECT * FROM detail_pembelian WHERE pembelian_id = ?", [$idPembelian]);
         foreach ($details as $d) {

@@ -150,3 +150,12 @@ Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar si
 | Integritas | `PRAGMA integrity_check` menjawab `ok` |
 | Kesehatan | Halaman login 200; tidak ada galat baru pada `php_error.log` |
 | Catatan | Perubahan kontrak hanya menyentuh angsuran yang belum dibayar; angsuran lama dan pembayaran tetap utuh |
+
+## 15. Deploy dan verifikasi live (12 Desember 2026) — jejak audit A-15
+
+| Langkah | Hasil |
+|---|---|
+| Backup basis data | `sistem/database/pre_audit_20261212_005523.sqlite` (`.backup`) |
+| Kode terpasang | commit `d5853b8`, rsync tanpa menyentuh basis data/unggahan |
+| Perubahan | Tambah/hapus data master mencatat nilai sebelum/sesudah; kata sandi disamarkan |
+| Kesehatan | Halaman login 200; tabel `log_aktivitas` tetap utuh (485 baris); tidak ada galat baru |

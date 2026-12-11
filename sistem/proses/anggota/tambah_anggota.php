@@ -26,7 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $affected_rows = eksekusi($sql, [$nama, $alamat, $telepon, $tanggal, $tanggal_lahir, $jenis_kelamin, $pekerjaan, $jenis_entitas], 'ssssssss');
 
     if ($affected_rows > 0) {
-        catatLog('Tambah Anggota', 'Entitas baru ditambahkan: ' . $nama);
+        $anggota_id = (int)db_insert_id(getKoneksi());
+catatLogPerubahan('Tambah anggota', 'anggota', $anggota_id, null, query("SELECT * FROM anggota WHERE id = ?", [$anggota_id])[0] ?? null);
         if ($submit_action === 'save_and_new') {
             header('Location: ' . BASE_URL . 'index.php?halaman=anggota/form_anggota&status=sukses_tambah_lagi');
         } else {

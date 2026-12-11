@@ -50,7 +50,8 @@ $sql = "INSERT INTO pengguna (nama_pengguna, kata_sandi, nama_lengkap, role, waj
 $affected = eksekusi($sql, [$username, $hash, $nama, $role], 'ssss');
 
 if ($affected > 0) {
-    catatLog('Tambah Pengguna', 'Pengguna baru ditambahkan: ' . $username . ' (' . $role . ')');
+    $pengguna_id = (int)db_insert_id(getKoneksi());
+catatLogPerubahan('Tambah pengguna', 'pengguna', $pengguna_id, null, query("SELECT * FROM pengguna WHERE id = ?", [$pengguna_id])[0] ?? null);
     header('Location: ' . BASE_URL . 'index.php?halaman=pengguna/lihat_pengguna&status=sukses');
 } else {
     header('Location: ' . $balik . '&status=gagal&error=' . urlencode('Gagal menyimpan pengguna baru.'));

@@ -52,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $affected_rows = eksekusi($sql, [$kode, $barcode, $nama, $satuan, $harga_beli, $harga_beli, $harga_jual, $stok, $stok_minimum, $id_produk_induk, $kuantitas_konversi, $jenis_barang], 'ssssdddiiiis');
     
     if ($affected_rows > 0) {
-        catatLog('Tambah Barang', 'Barang baru ditambahkan: ' . $nama . ' (' . $kode . ')');
+        $produk_id = (int)db_insert_id(getKoneksi());
+catatLogPerubahan('Tambah barang', 'produk', $produk_id, null, query("SELECT * FROM produk WHERE id = ?", [$produk_id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=produk_stok/lihat_stok&jenis=' . urlencode($jenis_barang) . '&status=sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=produk_stok/lihat_stok&jenis=' . urlencode($jenis_barang) . '&status=gagal');

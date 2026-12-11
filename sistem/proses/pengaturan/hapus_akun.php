@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
     verifyCsrfToken();
     $kode_akun = $_POST['id'];
 
+    $sebelum_akun = query("SELECT * FROM daftar_akun WHERE kode_akun = ?", [$kode_akun])[0] ?? null;
     $cek_transaksi = query("SELECT id FROM jurnal_umum WHERE kode_akun = ? LIMIT 1", [$kode_akun], 's');
     if (!empty($cek_transaksi)) {
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/lihat_akun&status=hapus_gagal_terkait');
@@ -29,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
     $affected_rows = eksekusi($sql, [$kode_akun], 's');
 
     if ($affected_rows > 0) {
-        catatLog('Hapus Daftar Akun', 'Akun dengan kode ' . $kode_akun . ' telah dihapus.');
+        catatLogPerubahan('Hapus daftar akun', 'daftar_akun', $kode_akun, $sebelum_akun, null);
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/lihat_akun&status=hapus_sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/lihat_akun&status=hapus_gagal');

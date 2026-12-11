@@ -44,6 +44,7 @@ Laporan status tercetak: `docs/Laporan-Status-Revisi-1-2026-12-11.pdf`.
 | `tests/uji_integritas.sh` | A-04: deteksi dan pembersihan baris yatim | `bash tests/uji_integritas.sh` |
 | `tests/uji_parameter_bunga.sh` | A-06: tarif berlaku per tanggal, akses, simpan | `bash tests/uji_parameter_bunga.sh` |
 | `tests/uji_pinjaman_pihak_luar.sh` | A-07: jadwal flat/efektif/tenggang, jurnal, reklasifikasi, ubah kontrak, pelunasan | `bash tests/uji_pinjaman_pihak_luar.sh` |
+| `tests/uji_jejak_audit.sh` | A-15: before/after pada tambah/hapus data master, sandi tersamar | `bash tests/uji_jejak_audit.sh` |
 
 Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar dengan kode 1 bila ada kegagalan.
 
@@ -62,6 +63,8 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 - **A-07:** `pinjaman_diterima` menyimpan nomor kontrak, bunga, jangka waktu, metode (flat/efektif), masa tenggang, dan biaya administrasi; tabel `jadwal_angsuran_pinjaman` menyimpan jadwal per angsuran. Halaman detail menampilkan jadwal, sisa per angsuran, dan reklasifikasi bagian lancar ≤12 bulan. Pinjaman lama tanpa kontrak dapat dilengkapi dari halaman detail selama belum ada pembayaran. Perubahan kontrak menghitung ulang jadwal dari sisa pokok pada angsuran berikutnya dan mengarsipkan ketentuan lama di `riwayat_kontrak_pinjaman`; pelunasan dipercepat memakai formulir pembayaran dengan sisa pokok. Angsuran yang sudah dibayar sebagian harus diselesaikan lebih dulu agar alokasi FIFO tetap konsisten.
 - Uji baru: `tests/uji_pinjaman_pihak_luar.sh` (jadwal flat/efektif/tenggang, jurnal biaya admin, alokasi FIFO, reklasifikasi, ubah kontrak, pelunasan).
 - **Konsistensi akses:** halaman dan penangan jurnal pajak kini memakai izin `proses_penyesuaian_jurnal` sesuai matriks peran, bukan `admin` langsung.
+- **A-15:** tambah dan hapus data master (anggota, produk, pemasok, pengguna, jabatan, karyawan, akun, kategori beban, aset tetap) kini mencatat nilai sebelum/sesudah melalui `catatLogPerubahan`; kata sandi disamarkan.
+- Uji baru: `tests/uji_jejak_audit.sh` (before/after tambah/hapus dan penyamaran kata sandi).
 
 ## 7. Sisa pekerjaan yang memerlukan keputusan atau spesifikasi
 
@@ -75,7 +78,7 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 | A-12 | Dimensi dan laporan per unit usaha | Desain data |
 | A-13 | Format SIMKOPDES dan laporan perkembangan triwulanan | Format resmi |
 | A-14 | Indikator kesehatan koperasi resmi | Pedoman dinas |
-| A-15 | Perluasan before/after dan kebijakan retensi log | Keputusan audit |
+| A-15 | Kebijakan retensi log dan perluasan ke transaksi (master data sudah before/after) | Keputusan audit |
 | A-16 | UAT, uji perangkat mitra, dan validasi luring | Validasi lapangan |
 | D-10 | Pembersihan nomor faktur lama bila ingin indeks unik penuh | Keputusan data |
 

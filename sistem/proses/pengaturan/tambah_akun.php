@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $affected_rows = eksekusi($sql, [$kode_akun, $nama_akun, $kelompok_akun, $unit_usaha, $saldo_normal, $kategori_arus_kas, $urutan_laporan]);
 
     if ($affected_rows > 0) {
-        catatLog('Tambah Daftar Akun', 'Akun baru ditambahkan: ' . $kode_akun . ' - ' . $nama_akun);
+        catatLogPerubahan('Tambah daftar akun', 'daftar_akun', $kode_akun, null, query("SELECT * FROM daftar_akun WHERE kode_akun = ?", [$kode_akun])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/lihat_akun&status=sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/form_akun&status=gagal');

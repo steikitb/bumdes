@@ -19,11 +19,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         exit;
     }
 
+    $sebelum_anggota = query("SELECT * FROM anggota WHERE id = ?", [$id])[0] ?? null;
     $sql = "UPDATE anggota SET status_keanggotaan = 'Keluar', tanggal_keluar = ? WHERE id = ?";
     $affected_rows = eksekusi($sql, [date('Y-m-d'), $id], 'si');
 
     if ($affected_rows > 0) {
-        catatLog('Proses Anggota Keluar', 'Anggota dengan ID ' . $id . ' telah diproses keluar.');
+        catatLogPerubahan('Proses anggota keluar', 'anggota', $id, $sebelum_anggota, query("SELECT * FROM anggota WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=anggota/lihat_anggota&status=edit_sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=anggota/lihat_anggota&status=edit_gagal');

@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $affected_rows = eksekusi($sql, [$nama, $keterangan, $alamat, $telepon, $email], 'sssss');
 
     if ($affected_rows > 0) {
-        catatLog('Tambah Pemasok', 'Pemasok baru ditambahkan: ' . $nama);
+        $pemasok_id = (int)db_insert_id(getKoneksi());
+catatLogPerubahan('Tambah pemasok', 'pemasok', $pemasok_id, null, query("SELECT * FROM pemasok WHERE id = ?", [$pemasok_id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=pemasok/lihat_pemasok&status=sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=pemasok/form_pemasok&status=gagal');

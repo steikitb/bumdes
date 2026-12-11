@@ -51,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             catatLog('Migrasi Aset Tetap', 'Data master Aset Lama ditambahkan: ' . $nama . ' (ID: ' . $aset_id . ') senilai Rp ' . number_format($harga));
         }
 
+        catatLogPerubahan('Tambah aset tetap', 'aset_tetap', $aset_id, null, query("SELECT * FROM aset_tetap WHERE id = ?", [$aset_id])[0] ?? null);
         db_commit($koneksi);
         header('Location: ' . BASE_URL . 'index.php?halaman=aset_tetap/lihat_aset&status=sukses');
     } catch (Exception $e) {

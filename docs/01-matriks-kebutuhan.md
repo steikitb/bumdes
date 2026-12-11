@@ -17,7 +17,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 | G-09 | Pelaporan per unit usaha | Laporan §I A-12 | — | — | Belum (desain data) |
 | G-10 | Alokasi SHU | Laporan §I A-11 | `tutup_buku/proses.php`, `form_tutup_buku.php` | SHU-04, uji lokal pos tambahan | Selesai (pos fleksibel) |
 | G-11 | Peran pengurus/pengawas | Laporan §I A-03 | `fungsi/autentikasi_fungsi.php`, menu | Uji akses baca & tolak tulis | Selesai (mandat default) |
-| G-12 | Jejak audit perubahan | Laporan §I A-15 | `fungsi/database_fungsi.php`, 9 penangan edit | Uji log before/after | Selesai (master data) |
+| G-12 | Jejak audit perubahan | Laporan §I A-15 | `fungsi/database_fungsi.php`, penangan tambah/edit/hapus data master | `tests/uji_jejak_audit.sh` | Selesai (master data) |
 | G-13 | Konsistensi antarartefak | `docs/04-konsistensi-artefak.md` | Dokumentasi | Audit klaim vs kode | Selesai |
 | G-14 | Cakupan otorisasi | `docs/03-matriks-peran.md` | RBAC | TS-06, TS-07 | Selesai |
 | G-15 | Ketergantungan internet | Laporan §I A-16 | `komponen/header.php`, `publik/aset` | TK-05 | Selesai teknis |
@@ -40,7 +40,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 | A-12 | Pelaporan per unit usaha | — | Belum (desain data) |
 | A-13 | Laporan periodik & SIMKOPDES | `dasbor.php` | Sebagian (pengingat selesai) |
 | A-14 | Penilaian kesehatan koperasi | `laporan_tingkat_kesehatan.php` | Selesai |
-| A-15 | Jejak audit perubahan | `catatLogPerubahan()` | Selesai (master data) |
+| A-15 | Jejak audit perubahan | `catatLogPerubahan()` pada tambah/edit/hapus data master | Selesai (master data); perluasan transaksi & retensi belum |
 | A-16 | Arsitektur luring & pemulihan | `header.php`, backup/restore | Selesai teknis |
 
 ## 3. Cacat implementasi (D)

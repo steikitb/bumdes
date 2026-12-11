@@ -31,7 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
     
     if ($affected > 0) {
-        catatLog('Tambah Karyawan', $pesan_log);
+        $karyawan_id = (int)db_insert_id(getKoneksi());
+catatLogPerubahan('Tambah karyawan', 'mst_karyawan', $karyawan_id, null, query("SELECT * FROM mst_karyawan WHERE id = ?", [$karyawan_id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=karyawan/lihat_karyawan&status=sukses');
     } else {
         header('Location: ' . BASE_URL . 'index.php?halaman=karyawan/form_karyawan&status=gagal');

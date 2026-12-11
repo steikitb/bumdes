@@ -24,6 +24,7 @@ if (empty($target)) {
     exit;
 }
 $target = $target[0];
+$sebelum_pengguna = query("SELECT * FROM pengguna WHERE id = ?", [$id])[0] ?? $target;
 
 if ($target['role'] === 'admin') {
     $adm = query("SELECT COUNT(*) AS n FROM pengguna WHERE role = 'admin'");
@@ -35,7 +36,7 @@ if ($target['role'] === 'admin') {
 
 $affected = eksekusi("DELETE FROM pengguna WHERE id = ?", [$id], 'i');
 if ($affected > 0) {
-    catatLog('Hapus Pengguna', 'Pengguna dihapus: ' . $target['nama_pengguna'] . ' (ID ' . $id . ')');
+    catatLogPerubahan('Hapus pengguna', 'pengguna', $id, $sebelum_pengguna, null);
     header('Location: ' . $balik . '&status=hapus_sukses');
 } else {
     header('Location: ' . $balik . '&status=hapus_gagal&error=' . urlencode('Gagal menghapus pengguna.'));

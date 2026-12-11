@@ -7,7 +7,7 @@ $judulHalaman = 'Tentang Aplikasi & Pengembang';
         <div class="card-body">
             <div class="text-center mb-8">
                 <h1 class="text-4xl font-bold text-base-content mb-2">Sistem Informasi Akuntansi</h1>
-                <p class="text-xl text-base-content/70">BUMDes & Koperasi Berbasis Standar Akuntansi Keuangan Entitas Privat (SAK EP)</p>
+                <p class="text-xl text-base-content/70"><?= labelEntitas() ?> Berbasis Standar Akuntansi Keuangan Entitas Privat (SAK EP)</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">

@@ -31,7 +31,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 | A-03 | Peran & pemisahan tugas | `docs/03-matriks-peran.md`, matriks RBAC | Selesai (mandat default) |
 | A-04 | Model data & integritas referensial | `docs/02-kamus-data.md` | Selesai dokumentasi; FK fisik belum |
 | A-05 | COA koperasi | `inti/inisialisasi.php` | Selesai teknis; validasi ahli belum |
-| A-06 | Aturan simpan pinjam | D-18 | Selesai teknis; keputusan produk belum |
+| A-06 | Aturan simpan pinjam | D-18, `parameter_bunga_fungsi.php`, halaman Parameter Bunga | Selesai teknis (tarif bertanggal efektif); keputusan produk simpanan wajib pinjaman belum |
 | A-07 | Kontrak pinjaman pihak luar | — | Belum (skema & fitur baru) |
 | A-08 | Penyisihan & umur piutang | `laporan_umur_piutang.php` | Selesai |
 | A-09 | Perpajakan | — | Belum (kebijakan pajak) |

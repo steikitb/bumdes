@@ -59,6 +59,7 @@ Implikasi: relasi di ERD bersifat **logis**, bukan constraint fisik. Integritas 
 |---|---|---|
 | `jurnal_umum` | Baris debit/kredit, nomor bukti, tanggal, keterangan | `kode_akun` → `daftar_akun.kode_akun` |
 | `nomor_urut` | Penomoran bukti berurutan per awalan dan tahun (D-10) | – |
+| `parameter_bunga` | Tarif pinjaman/imbalan bertanggal efektif (A-06) | – |
 | `histori_shu` | Total SHU dan alokasi pos utama per tahun; `pos_tambahan` JSON (A-11) | – |
 | `histori_shu_anggota` | Distribusi SHU per anggota | `histori_shu_id` → `histori_shu.id`, `anggota_id` → `anggota.id` |
 | `histori_poin_ppa` | Poin partisipasi anggota | `anggota_id` → `anggota.id` |

@@ -76,6 +76,10 @@ function renderAkunSelect($name, $label, $default, $daftar_akun) {
                 </div>
             </div>
 
+            <div class="mt-2 text-right">
+                <a class="btn btn-xs btn-outline" href="<?= BASE_URL ?>index.php?halaman=pengaturan/parameter_bunga"><i class="fas fa-history mr-1"></i> Riwayat & jadwal tarif bunga</a>
+            </div>
+
             <div class="divider my-1 text-sm font-bold text-primary">Sumber Poin</div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                 <div class="form-control">

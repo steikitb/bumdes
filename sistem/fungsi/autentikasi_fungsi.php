@@ -119,6 +119,7 @@ function matriksAksesAksi() {
         'pengaturan/hapus_akun.php'           => ['kelola_daftar_akun'],
         'pengaturan/import_akun_csv.php'      => ['kelola_daftar_akun'],
         'pengaturan/'                         => ['kelola_pengaturan'],
+        'pengaturan/simpan_parameter_bunga.php' => ['kelola_pengaturan'],
         'pengaturan/backup_database.php'      => [],
         'pengaturan/restore_database.php'     => [],
         'pengaturan/reset_database.php'       => [],

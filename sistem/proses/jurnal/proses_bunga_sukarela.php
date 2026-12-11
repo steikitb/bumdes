@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // [PERBAIKAN D-18] Imbalan simpanan dibatasi parameter yang dapat diperbarui
         // (bawaan 9% per tahun, Permenkop UKM 8/2023 Pasal 26 ayat 4).
-        $batas_imbalan = (float)($_PENGATURAN['batas_imbalan_simpanan_persen'] ?? 9);
+        $batas_imbalan = parameterBungaBerlaku('imbalan_simpanan', $tanggal_jurnal);
         if (MODE_ENTITAS !== 'BUMDes' && $bunga_persen > $batas_imbalan) {
             throw new Exception("Imbalan simpanan ($bunga_persen% per tahun) melebihi batas $batas_imbalan% per tahun.");
         }

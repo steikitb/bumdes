@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     throw new Exception("Pinjaman hanya dapat diberikan kepada anggota berstatus aktif.");
                 }
                 if (MODE_ENTITAS !== 'BUMDes') {
-                    $batas_bunga = (float)($_PENGATURAN['batas_bunga_pinjaman_persen'] ?? 24);
+                    $batas_bunga = parameterBungaBerlaku('bunga_pinjaman_anggota', $tanggal);
                     if ($bunga > $batas_bunga) {
                         throw new Exception("Suku bunga pinjaman ($bunga% per tahun) melebihi batas $batas_bunga% per tahun.");
                     }

@@ -71,6 +71,7 @@ define('SISTEM_PATH', dirname(__DIR__));
 require_once SISTEM_PATH . '/../vendor/autoload.php';
 require_once SISTEM_PATH . '/konfigurasi/database.php';
 require_once SISTEM_PATH . '/fungsi/database_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/parameter_bunga_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/autentikasi_fungsi.php';
 
 function auto_migrate_database() {
@@ -120,7 +121,9 @@ function auto_migrate_database() {
             // [PERBAIKAN D-06] Penghitung percobaan masuk per nama pengguna
             "CREATE TABLE IF NOT EXISTS percobaan_masuk (kunci TEXT PRIMARY KEY, jumlah INTEGER NOT NULL DEFAULT 0, waktu_awal INTEGER NOT NULL, terkunci_sampai INTEGER NOT NULL DEFAULT 0)",
             // [PERBAIKAN D-10] Penomoran bukti berurutan per jenis bukti dan per tahun
-            "CREATE TABLE IF NOT EXISTS nomor_urut (awalan TEXT NOT NULL, tahun TEXT NOT NULL, nilai INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (awalan, tahun))"
+            "CREATE TABLE IF NOT EXISTS nomor_urut (awalan TEXT NOT NULL, tahun TEXT NOT NULL, nilai INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (awalan, tahun))",
+            // [PERBAIKAN A-06] Parameter bunga/imbalan bertanggal efektif
+            "CREATE TABLE IF NOT EXISTS parameter_bunga (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))"
                     ];
 
         foreach ($schemas as $q) {
@@ -131,6 +134,18 @@ function auto_migrate_database() {
         if (empty($cekAdmin)) {
             $defaultPass = password_hash('admin', PASSWORD_DEFAULT);
             eksekusi("INSERT INTO pengguna (nama_pengguna, kata_sandi, nama_lengkap, role, wajib_ganti_sandi) VALUES ('admin', ?, 'Administrator', 'admin', 0)", [$defaultPass]);
+        }
+
+
+        // [PERBAIKAN A-06] Nilai awal parameter bunga memakai pengaturan yang ada agar
+        // perilaku lama tidak berubah; perubahan berikutnya disimpan bertanggal efektif.
+        $cekParameter = (int)$koneksi->query("SELECT COUNT(*) FROM parameter_bunga")->fetchColumn();
+        if ($cekParameter === 0) {
+            $nilaiBunga = $koneksi->query("SELECT pengaturan_value FROM pengaturan WHERE pengaturan_key = 'batas_bunga_pinjaman_persen'")->fetchColumn();
+            $nilaiImbalan = $koneksi->query("SELECT pengaturan_value FROM pengaturan WHERE pengaturan_key = 'batas_imbalan_simpanan_persen'")->fetchColumn();
+            $stmtPar = $koneksi->prepare("INSERT OR IGNORE INTO parameter_bunga (jenis, nilai_persen, tanggal_efektif, keterangan) VALUES (?, ?, '2000-01-01', ?)");
+            $stmtPar->execute(['bunga_pinjaman_anggota', $nilaiBunga !== false && $nilaiBunga !== '' ? (float)$nilaiBunga : 24.0, 'Nilai awal']);
+            $stmtPar->execute(['imbalan_simpanan', $nilaiImbalan !== false && $nilaiImbalan !== '' ? (float)$nilaiImbalan : 9.0, 'Nilai awal']);
         }
 
         // Alter tabel Pinjaman Anggota

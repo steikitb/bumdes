@@ -59,6 +59,26 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     }
 
+
+    // [PERBAIKAN A-06] Perubahan batas bunga dari formulir kebijakan disimpan bertanggal
+    // efektif hari ini agar riwayat tarif dan validasi transaksi historis tetap konsisten.
+    foreach ([
+        ['batas_bunga_pinjaman_persen', 'bunga_pinjaman_anggota'],
+        ['batas_imbalan_simpanan_persen', 'imbalan_simpanan'],
+    ] as $pasangan) {
+        if (isset($_POST[$pasangan[0]]) && $_POST[$pasangan[0]] !== '') {
+            try {
+                $nilai_baru = (float)$_POST[$pasangan[0]];
+                $nilai_kini = parameterBungaBerlaku($pasangan[1], date('Y-m-d'));
+                if (abs($nilai_kini - $nilai_baru) > 0.0001) {
+                    simpanParameterBunga($pasangan[1], $nilai_baru, date('Y-m-d'), 'Diperbarui dari pengaturan kebijakan');
+                }
+            } catch (Exception $e) {
+                error_log('Sinkronisasi parameter bunga gagal: ' . $e->getMessage());
+            }
+        }
+    }
+
     catatLog('Simpan Pengaturan', 'Pengaturan profil Entitas / BUMDes telah diperbarui.');
     
     $referer = $_SERVER['HTTP_REFERER'] ?? '';

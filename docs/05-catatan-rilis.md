@@ -42,6 +42,7 @@ Laporan status tercetak: `docs/Laporan-Status-Revisi-1-2026-12-11.pdf`.
 | `tests/uji_nomor_faktur.sh` | Data lama utuh, indeks bertahap, trigger, indeks penuh pada basis data bersih | `bash tests/uji_nomor_faktur.sh` |
 | `tests/uji_perlengkapan.sh` | RK-02: stok berkurang, jurnal seimbang, selisih lebih ditolak | `bash tests/uji_perlengkapan.sh` |
 | `tests/uji_integritas.sh` | A-04: deteksi dan pembersihan baris yatim | `bash tests/uji_integritas.sh` |
+| `tests/uji_parameter_bunga.sh` | A-06: tarif berlaku per tanggal, akses, simpan | `bash tests/uji_parameter_bunga.sh` |
 
 Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar dengan kode 1 bila ada kegagalan.
 
@@ -50,11 +51,13 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 - Akses baca pengurus/pengawas ke laporan, jurnal, log, dan catatan pengawas diterapkan beserta pembatasan tulis catatan pengawas.
 - Artefak `docs/` dan koreksi README/panduan ikut di commit ini.
 
-## 6. Tahap 1: integritas data dan kesiapan luring
+## 6. Tahap 1–2: integritas data, kesiapan luring, dan parameter bunga
 
 - **A-04:** `sistem/fungsi/integritas_fungsi.php` memeriksa 23 relasi logis dan menampilkan baris yatim di Pemeliharaan Data. Constraint FK fisik tetap menunggu keputusan.
 - **A-16:** kartu **Kesiapan Luring** memeriksa quick_check SQLite, izin tulis basis data, kelengkapan aset lokal, rujukan CDN, cadangan otomatis terakhir, dan PDO SQLite. Ini bukan pengganti UAT/perangkat mitra.
 - Uji baru: `tests/uji_integritas.sh` (deteksi dan pembersihan baris yatim).
+- **A-06:** tabel `parameter_bunga` menyimpan tarif pinjaman/imbalan bertanggal efektif; validasi pinjaman dan pembagian imbalan memakai tarif pada tanggal transaksi, bukan nilai terkini. Halaman **Parameter Bunga & Imbalan** menampilkan riwayat dan formulir tarif baru; perubahan dari formulir kebijakan ikut dicatat bertanggal hari ini (A-06).
+- Uji baru: `tests/uji_parameter_bunga.sh` (tarif historis, akses admin/kasir, simpan parameter).
 
 ## 7. Sisa pekerjaan yang memerlukan keputusan atau spesifikasi
 
@@ -62,7 +65,7 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 |---|---|---|
 | A-04 | Constraint foreign key fisik (audit orphan sudah tersedia) | Keputusan skema/migrasi |
 | A-05 | Pengesahan ahli atas COA dan matriks posting | Validasi eksternal |
-| A-06 | Produk simpanan wajib pinjaman, tarif dengan tanggal efektif | Keputusan produk |
+| A-06 | Produk simpanan wajib pinjaman; validasi kebijakan tarif (mekanisme bertanggal sudah ada) | Keputusan produk |
 | A-07 | Kontrak pinjaman pihak luar (jadwal, grace period, reklasifikasi) | Fitur baru |
 | A-09 | PPh final/potongan dan jurnal utang pajak | Kebijakan pajak |
 | A-12 | Dimensi dan laporan per unit usaha | Desain data |

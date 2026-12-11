@@ -1,6 +1,6 @@
 <?php
 $judulHalaman = 'Jurnal Pajak Penghasilan Badan';
-cekAkses('admin');
+cekAkses('proses_penyesuaian_jurnal');
 
 $akun_utang_pajak = $_PENGATURAN['akun_map_utang_pajak'] ?? '2141';
 $saldo_utang_pajak = getSaldoAkun($akun_utang_pajak, date('Y-m-d'));

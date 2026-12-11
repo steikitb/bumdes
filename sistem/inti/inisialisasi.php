@@ -126,7 +126,9 @@ function auto_migrate_database() {
             // [PERBAIKAN A-06] Parameter bunga/imbalan bertanggal efektif
             "CREATE TABLE IF NOT EXISTS parameter_bunga (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))",
             // [PERBAIKAN A-07] Jadwal angsuran kontrak pinjaman pihak luar
-            "CREATE TABLE IF NOT EXISTS jadwal_angsuran_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER NOT NULL, angsuran_ke INTEGER NOT NULL, tanggal_jatuh_tempo TEXT NOT NULL, pokok REAL NOT NULL, bunga REAL NOT NULL, total REAL NOT NULL, UNIQUE(pinjaman_id, angsuran_ke))"
+            "CREATE TABLE IF NOT EXISTS jadwal_angsuran_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER NOT NULL, angsuran_ke INTEGER NOT NULL, tanggal_jatuh_tempo TEXT NOT NULL, pokok REAL NOT NULL, bunga REAL NOT NULL, total REAL NOT NULL, UNIQUE(pinjaman_id, angsuran_ke))",
+            // [PERBAIKAN A-07] Arsip perubahan kontrak (tarif/tenor) untuk jejak audit
+            "CREATE TABLE IF NOT EXISTS riwayat_kontrak_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER NOT NULL, tanggal_perubahan TEXT NOT NULL, keterangan TEXT NULL, kontrak_lama TEXT NULL, jadwal_lama TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP)"
                     ];
 
         foreach ($schemas as $q) {

@@ -61,6 +61,7 @@ Implikasi: relasi di ERD bersifat **logis**, bukan constraint fisik. Integritas 
 | `nomor_urut` | Penomoran bukti berurutan per awalan dan tahun (D-10) | – |
 | `parameter_bunga` | Tarif pinjaman/imbalan bertanggal efektif (A-06) | – |
 | `jadwal_angsuran_pinjaman` | Jadwal pokok/bunga per angsuran kontrak pihak luar (A-07) | `pinjaman_id` → `pinjaman_diterima.id` |
+| `riwayat_kontrak_pinjaman` | Arsip ketentuan dan jadwal lama saat kontrak diubah (A-07) | `pinjaman_id` → `pinjaman_diterima.id` |
 | `histori_shu` | Total SHU dan alokasi pos utama per tahun; `pos_tambahan` JSON (A-11) | – |
 | `histori_shu_anggota` | Distribusi SHU per anggota | `histori_shu_id` → `histori_shu.id`, `anggota_id` → `anggota.id` |
 | `histori_poin_ppa` | Poin partisipasi anggota | `anggota_id` → `anggota.id` |

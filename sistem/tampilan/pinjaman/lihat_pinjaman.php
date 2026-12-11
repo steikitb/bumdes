@@ -52,7 +52,7 @@ $pinjaman = $paginasi['data'];
             <?php else: ?>
                 <?php $no = (($paginasi['halaman_sekarang'] - 1) * 15) + 1; ?>
                 <?php foreach ($pinjaman as $item) : 
-                    $sisa_pokok = $item['jumlah_pokok'] - $item['total_dibayar'];
+                    $sisa_pokok = max(0, $item['jumlah_pokok'] - $item['total_dibayar']);
                 ?>
                 <tr>
                     <th><?= $no++; ?></th>

@@ -116,6 +116,68 @@ tujuan=$(curl -s -b "$JA" -o /dev/null -w '%{redirect_url}' -X POST \
 cek "tolak jangka nol" "${tujuan##*status=}" "gagal&error=Jangka+waktu+kontrak+harus+1+sampai+600+bulan."
 cek "tidak ada baris tersisa" "$(sqlite3 "$DB" "SELECT count(*) FROM pinjaman_diterima WHERE nama_kreditur='Bank Tolak';")" "0"
 
+# 6. Perubahan kontrak: sisa pokok dihitung ulang, jadwal lama diarsipkan, angsuran lama tetap.
+tok=$(curl -s -b "$JA" "$BASE/index.php?halaman=pinjaman/detail_pinjaman&id=$PID" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' | head -1)
+tujuan=$(curl -s -b "$JA" -o /dev/null -w '%{redirect_url}' -X POST \
+    --data-urlencode "csrf_token=$tok" --data-urlencode "pinjaman_id=$PID" \
+    --data-urlencode "tanggal_perubahan=2026-03-01" --data-urlencode "bunga_persen_tahun=18" \
+    --data-urlencode "jangka_waktu_bulan=18" --data-urlencode "metode_bunga=flat" \
+    --data-urlencode "grace_periode_bulan=0" --data-urlencode "alasan=addendum uji" \
+    "$BASE/sistem/proses/pinjaman/ubah_kontrak_pinjaman.php")
+cek "ubah kontrak" "${tujuan##*status=}" "ubah_sukses"
+cek "jadwal setelah ubah" "$(sqlite3 "$DB" "SELECT count(*)||'/'||printf('%.2f',SUM(pokok)) FROM jadwal_angsuran_pinjaman WHERE pinjaman_id=$PID;")" "20/12000000.00"
+cek "angsuran lama utuh" "$(sqlite3 "$DB" "SELECT printf('%.2f',SUM(pokok)) FROM jadwal_angsuran_pinjaman WHERE pinjaman_id=$PID AND angsuran_ke<=2;")" "1000000.00"
+cek "header kontrak" "$(sqlite3 "$DB" "SELECT jangka_waktu_bulan||'/'||printf('%.2f',bunga_persen_tahun) FROM pinjaman_diterima WHERE id=$PID;")" "20/18.00"
+cek "arsip kontrak" "$(sqlite3 "$DB" "SELECT count(*) FROM riwayat_kontrak_pinjaman WHERE pinjaman_id=$PID;")" "1"
+reklas=$(DATABASE_DIR="$TMP/database" APP_ENV=development php -r '
+require $argv[1] . "/sistem/inti/inisialisasi.php";
+$r = ringkasanReklasifikasiPinjaman((int)$argv[2], "2026-01-15");
+$b = alokasiPokokJadwal((int)$argv[2]);
+printf("%.2f/%.2f/%.2f/%d", $r["bagian_lancar"], $r["bagian_jangka_panjang"], $r["total"], $b[2]["angsuran_ke"]);
+' "$ROOT" "$PID")
+cek "reklasifikasi setelah ubah" "$reklas" "6111111.10/4888888.90/11000000.00/3"
+
+# 7. Pembayaran sebagian menghalangi perubahan kontrak; pelunasan dipercepat menutup jadwal.
+sqlite3 "$DB" "INSERT INTO pinjaman_diterima (nama_kreditur,tanggal_pinjaman,jumlah_pokok,keterangan,bunga_persen_tahun,jangka_waktu_bulan,metode_bunga,grace_periode_bulan,biaya_admin) VALUES ('Bank Sebagian','2026-01-15',500000,'uji',0,6,'flat',0,0);"
+SID=$(sqlite3 "$DB" "SELECT id FROM pinjaman_diterima WHERE nama_kreditur='Bank Sebagian';")
+DATABASE_DIR="$TMP/database" APP_ENV=development php -r '
+require $argv[1] . "/sistem/inti/inisialisasi.php";
+buatJadwalPinjaman((int)$argv[2], ["jumlah_pokok"=>500000,"tanggal_pinjaman"=>"2026-01-15","bunga_persen_tahun"=>0,"jangka_waktu_bulan"=>6,"metode_bunga"=>"flat","grace_periode_bulan"=>0,"biaya_admin"=>0]);
+' "$ROOT" "$SID"
+sqlite3 "$DB" "INSERT INTO pembayaran_pinjaman (pinjaman_id,tanggal_bayar,pokok_dibayar,bunga_dibayar,keterangan) VALUES ($SID,'2026-02-01',100000,0,'sebagian');"
+tok=$(curl -s -b "$JA" "$BASE/index.php?halaman=pinjaman/detail_pinjaman&id=$SID" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' | head -1)
+tujuan=$(curl -s -b "$JA" -o /dev/null -w '%{redirect_url}' -X POST \
+    --data-urlencode "csrf_token=$tok" --data-urlencode "pinjaman_id=$SID" \
+    --data-urlencode "tanggal_perubahan=2026-03-01" --data-urlencode "bunga_persen_tahun=10" \
+    --data-urlencode "jangka_waktu_bulan=6" --data-urlencode "metode_bunga=flat" \
+    --data-urlencode "grace_periode_bulan=0" --data-urlencode "alasan=uji blokir" \
+    "$BASE/sistem/proses/pinjaman/ubah_kontrak_pinjaman.php")
+case "$tujuan" in *status=ubah_gagal*) hasil_blokir="gagal";; *) hasil_blokir="$tujuan";; esac
+cek "blokir angsuran sebagian" "$hasil_blokir" "gagal"
+case "$tujuan" in *sebagian*) pesan_blokir="sebagian";; *) pesan_blokir="lain";; esac
+cek "pesan angsuran sebagian" "$pesan_blokir" "sebagian"
+cek "jadwal tidak berubah" "$(sqlite3 "$DB" "SELECT count(*) FROM jadwal_angsuran_pinjaman WHERE pinjaman_id=$SID;")" "6"
+
+tok=$(curl -s -b "$JA" "$BASE/index.php?halaman=pinjaman/detail_pinjaman&id=$SID" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' | head -1)
+curl -s -b "$JA" -o /dev/null -X POST \
+    --data-urlencode "csrf_token=$tok" --data-urlencode "pinjaman_id=$SID" \
+    --data-urlencode "tanggal_bayar=2026-03-01" --data-urlencode "pokok_dibayar=400000" \
+    --data-urlencode "bunga_dibayar=0" --data-urlencode "keterangan=Pelunasan dipercepat" \
+    "$BASE/sistem/proses/pinjaman/proses_pembayaran.php"
+sisa=$(DATABASE_DIR="$TMP/database" APP_ENV=development php -r '
+require $argv[1] . "/sistem/inti/inisialisasi.php";
+$t = 0.0;
+foreach (alokasiPokokJadwal((int)$argv[2]) as $r) { $t += $r["sisa_pokok"]; }
+printf("%.2f", $t);
+' "$ROOT" "$SID")
+cek "pelunasan dipercepat" "$sisa" "0.00"
+reklas=$(DATABASE_DIR="$TMP/database" APP_ENV=development php -r '
+require $argv[1] . "/sistem/inti/inisialisasi.php";
+$r = ringkasanReklasifikasiPinjaman((int)$argv[2], "2026-01-15");
+printf("%.2f", $r["total"]);
+' "$ROOT" "$SID")
+cek "reklasifikasi nol setelah lunas" "$reklas" "0.00"
+
 if grep -qiE "fatal error|uncaught" "$TMP/server.log"; then echo "GAGAL: fatal error pada log"; gagal=$((gagal+1)); fi
 if [ "$gagal" -eq 0 ]; then echo "LULUS: kontrak dan jadwal pinjaman pihak luar (A-07)."; exit 0; fi
 echo "GAGAL: $gagal pemeriksaan."; exit 1

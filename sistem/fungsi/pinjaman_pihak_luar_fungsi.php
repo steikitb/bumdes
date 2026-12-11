@@ -67,7 +67,7 @@ function validasiKontrakPinjaman(array $data) {
     ];
 }
 
-function susunJadwalPinjaman($pokok, $bungaPersenTahun, $jangka, $metode, $grace, $tanggalMulai) {
+function susunJadwalPinjaman($pokok, $bungaPersenTahun, $jangka, $metode, $grace, $tanggalMulai, $tanggalPertama = null) {
     $pokok = round((float)$pokok, 2);
     $rate = (float)$bungaPersenTahun / 100 / 12;
     $sisa = $pokok;
@@ -105,7 +105,9 @@ function susunJadwalPinjaman($pokok, $bungaPersenTahun, $jangka, $metode, $grace
         $sisa = round($sisa - $pokokBulan, 2);
         $baris[] = [
             'angsuran_ke' => $i,
-            'tanggal_jatuh_tempo' => tanggalJadwalBulanan($tanggalMulai, $i),
+            'tanggal_jatuh_tempo' => $tanggalPertama
+                ? tanggalJadwalBulanan($tanggalPertama, $i - 1)
+                : tanggalJadwalBulanan($tanggalMulai, $i),
             'pokok' => round($pokokBulan, 2),
             'bunga' => $bunga,
             'total' => round($pokokBulan + $bunga, 2),
@@ -219,4 +221,130 @@ function angsuranBerikutnya($pinjamanId) {
         }
     }
     return null;
+}
+
+// [PERBAIKAN A-07] Perubahan kontrak: tarif/metode/tenor baru dihitung dari sisa pokok,
+// dimulai pada angsuran berikutnya yang belum dibayar. Jadwal dan kontrak lama diarsipkan.
+function ubahKontrakPinjaman($pinjamanId, array $kontrakBaru, $tanggalPerubahan, $alasan = '') {
+    $pinjamanId = (int)$pinjamanId;
+    $pinjaman = query("SELECT * FROM pinjaman_diterima WHERE id = ?", [$pinjamanId]);
+    if (empty($pinjaman)) {
+        throw new Exception('Data pinjaman tidak ditemukan.');
+    }
+    $pinjaman = $pinjaman[0];
+
+    $tanggalPerubahan = trim((string)$tanggalPerubahan);
+    $dt = DateTime::createFromFormat('Y-m-d', $tanggalPerubahan);
+    if (!$dt || $dt->format('Y-m-d') !== $tanggalPerubahan) {
+        throw new Exception('Tanggal perubahan kontrak tidak valid.');
+    }
+
+    $jadwalLama = alokasiPokokJadwal($pinjamanId);
+    if (empty($jadwalLama)) {
+        throw new Exception('Pinjaman ini belum memiliki jadwal kontrak.');
+    }
+
+    $sisaTotal = 0.0;
+    $mulaiBaru = null;
+    foreach ($jadwalLama as $r) {
+        $sisa = (float)$r['sisa_pokok'];
+        $sisaTotal += $sisa;
+        if ($sisa <= 0.005 || $mulaiBaru !== null) {
+            continue;
+        }
+        if ($sisa < (float)$r['pokok'] - 0.005) {
+            throw new Exception('Angsuran ke-' . $r['angsuran_ke'] . ' sudah dibayar sebagian. Selesaikan angsuran itu atau lakukan pelunasan dipercepat sebelum mengubah kontrak.');
+        }
+        $mulaiBaru = $r;
+    }
+    if (!$mulaiBaru) {
+        throw new Exception('Pinjaman sudah lunas; kontrak tidak dapat diubah.');
+    }
+    $sisaTotal = round($sisaTotal, 2);
+    if ($sisaTotal <= 0) {
+        throw new Exception('Sisa pokok kosong; kontrak tidak dapat diubah.');
+    }
+
+    $kontrak = validasiKontrakPinjaman([
+        'jumlah_pokok' => $sisaTotal,
+        'tanggal_pinjaman' => $tanggalPerubahan,
+        'bunga_persen_tahun' => $kontrakBaru['bunga_persen_tahun'] ?? 0,
+        'jangka_waktu_bulan' => $kontrakBaru['jangka_waktu_bulan'] ?? 0,
+        'metode_bunga' => $kontrakBaru['metode_bunga'] ?? 'flat',
+        'grace_periode_bulan' => $kontrakBaru['grace_periode_bulan'] ?? 0,
+        'biaya_admin' => 0,
+    ]);
+
+    $angsuranAwal = (int)$mulaiBaru['angsuran_ke'];
+    $tanggalMulai = $mulaiBaru['tanggal_jatuh_tempo'];
+    $barisBaru = susunJadwalPinjaman(
+        $sisaTotal,
+        $kontrak['bunga_persen_tahun'],
+        $kontrak['jangka_waktu_bulan'],
+        $kontrak['metode_bunga'],
+        $kontrak['grace_periode_bulan'],
+        $tanggalMulai,
+        $tanggalMulai
+    );
+
+    eksekusi(
+        "INSERT INTO riwayat_kontrak_pinjaman (pinjaman_id, tanggal_perubahan, keterangan, kontrak_lama, jadwal_lama)
+         VALUES (?, ?, ?, ?, ?)",
+        [
+            $pinjamanId,
+            $tanggalPerubahan,
+            trim((string)$alasan),
+            json_encode([
+                'bunga_persen_tahun' => $pinjaman['bunga_persen_tahun'],
+                'jangka_waktu_bulan' => $pinjaman['jangka_waktu_bulan'],
+                'metode_bunga' => $pinjaman['metode_bunga'],
+                'grace_periode_bulan' => $pinjaman['grace_periode_bulan'],
+                'nomor_kontrak' => $pinjaman['nomor_kontrak'],
+                'sisa_pokok' => $sisaTotal,
+                'angsuran_awal' => $angsuranAwal,
+            ], JSON_UNESCAPED_UNICODE),
+            json_encode($jadwalLama, JSON_UNESCAPED_UNICODE),
+        ]
+    );
+
+    eksekusi(
+        "DELETE FROM jadwal_angsuran_pinjaman WHERE pinjaman_id = ? AND angsuran_ke >= ?",
+        [$pinjamanId, $angsuranAwal]
+    );
+    $stmt = getKoneksi()->prepare(
+        "INSERT INTO jadwal_angsuran_pinjaman (pinjaman_id, angsuran_ke, tanggal_jatuh_tempo, pokok, bunga, total)
+         VALUES (?, ?, ?, ?, ?, ?)"
+    );
+    foreach ($barisBaru as $i => $r) {
+        $stmt->execute([
+            $pinjamanId,
+            $angsuranAwal + $i,
+            $r['tanggal_jatuh_tempo'],
+            $r['pokok'],
+            $r['bunga'],
+            $r['total'],
+        ]);
+    }
+
+    $nomorKontrak = trim((string)($kontrakBaru['nomor_kontrak'] ?? ''));
+    eksekusi(
+        "UPDATE pinjaman_diterima
+            SET bunga_persen_tahun = ?, jangka_waktu_bulan = ?, metode_bunga = ?,
+                grace_periode_bulan = ?, nomor_kontrak = ?
+          WHERE id = ?",
+        [
+            $kontrak['bunga_persen_tahun'],
+            $angsuranAwal - 1 + $kontrak['jangka_waktu_bulan'],
+            $kontrak['metode_bunga'],
+            $kontrak['grace_periode_bulan'],
+            $nomorKontrak !== '' ? $nomorKontrak : ($pinjaman['nomor_kontrak'] ?? null),
+            $pinjamanId,
+        ]
+    );
+
+    return [
+        'angsuran_awal' => $angsuranAwal,
+        'sisa_pokok' => $sisaTotal,
+        'baris' => $barisBaru,
+    ];
 }

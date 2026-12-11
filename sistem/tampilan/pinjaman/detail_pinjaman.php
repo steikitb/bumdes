@@ -13,7 +13,7 @@ $pinjaman = $pinjaman[0];
 $pembayaran = query("SELECT * FROM pembayaran_pinjaman WHERE pinjaman_id = ? ORDER BY tanggal_bayar DESC", [$id]);
 
 $total_dibayar = query("SELECT SUM(pokok_dibayar) as total FROM pembayaran_pinjaman WHERE pinjaman_id = ?", [$id])[0]['total'] ?? 0;
-$sisa_pokok = $pinjaman['jumlah_pokok'] - $total_dibayar;
+$sisa_pokok = max(0, $pinjaman['jumlah_pokok'] - $total_dibayar);
 $judulHalaman = 'Detail Pinjaman';
 
 // [PERBAIKAN A-07] Jadwal kontrak, sisa per angsuran, dan reklasifikasi bagian lancar.
@@ -21,6 +21,11 @@ $alokasi_jadwal = alokasiPokokJadwal($id);
 $reklasifikasi = empty($alokasi_jadwal) ? null : ringkasanReklasifikasiPinjaman($id);
 $angsuran_berikut = angsuranBerikutnya($id);
 $metode_bunga = daftarMetodeBungaPinjaman();
+$riwayat_kontrak = query("SELECT tanggal_perubahan, keterangan FROM riwayat_kontrak_pinjaman WHERE pinjaman_id = ? ORDER BY tanggal_perubahan DESC, id DESC", [$id]);
+$sisa_angsuran = 0;
+foreach ($alokasi_jadwal as $baris_jadwal) {
+    if ((float)$baris_jadwal['sisa_pokok'] > 0) { $sisa_angsuran++; }
+}
 $status = $_GET['status'] ?? '';
 $error = $_GET['error'] ?? '';
 ?>
@@ -35,6 +40,10 @@ $error = $_GET['error'] ?? '';
 <div class="alert alert-success mb-4"><span>Kontrak dan jadwal angsuran berhasil disimpan.</span></div>
 <?php elseif ($status === 'kontrak_gagal'): ?>
 <div class="alert alert-error mb-4"><span><?= htmlspecialchars($error ?: 'Gagal menyimpan kontrak.') ?></span></div>
+<?php elseif ($status === 'ubah_sukses'): ?>
+<div class="alert alert-success mb-4"><span>Perubahan kontrak tersimpan dan jadwal angsuran disusun ulang dari sisa pokok.</span></div>
+<?php elseif ($status === 'ubah_gagal'): ?>
+<div class="alert alert-error mb-4"><span><?= htmlspecialchars($error ?: 'Gagal mengubah kontrak.') ?></span></div>
 <?php endif; ?>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -109,9 +118,53 @@ $error = $_GET['error'] ?? '';
                             </tbody>
                         </table>
                     </div>
+                    <?php if ($sisa_angsuran > 0): ?>
+                    <details class="collapse collapse-arrow bg-base-200 mt-4">
+                        <summary class="collapse-title text-sm font-medium">Ubah Kontrak (tarif/tenor) — sisa <?= $sisa_angsuran ?> angsuran, pokok Rp <?= number_format(array_sum(array_column($alokasi_jadwal, 'sisa_pokok')), 0, ',', '.') ?></summary>
+                        <div class="collapse-content">
+                            <p class="text-xs opacity-70 mb-2">Jadwal baru dihitung dari sisa pokok dan dimulai pada angsuran ke-<?= (int)$angsuran_berikut['angsuran_ke'] ?>. Jadwal dan ketentuan lama diarsipkan.</p>
+                            <form action="<?= BASE_URL ?>sistem/proses/pinjaman/ubah_kontrak_pinjaman.php" method="POST">
+                                <?php csrfInput(); ?>
+                                <input type="hidden" name="pinjaman_id" value="<?= $id ?>">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <div class="form-control"><label class="label"><span class="label-text">Tanggal perubahan</span></label><input type="date" name="tanggal_perubahan" class="input input-bordered input-sm" value="<?= date('Y-m-d') ?>" required></div>
+                                    <div class="form-control"><label class="label"><span class="label-text">Bunga baru (% / tahun)</span></label><input type="number" step="0.01" min="0" max="100" name="bunga_persen_tahun" class="input input-bordered input-sm" value="<?= htmlspecialchars((string)$pinjaman['bunga_persen_tahun']) ?>" required></div>
+                                    <div class="form-control"><label class="label"><span class="label-text">Sisa jangka (bulan)</span></label><input type="number" min="1" max="600" name="jangka_waktu_bulan" class="input input-bordered input-sm" value="<?= max(1, $sisa_angsuran) ?>" required></div>
+                                    <div class="form-control"><label class="label"><span class="label-text">Metode bunga</span></label>
+                                        <select name="metode_bunga" class="select select-bordered select-sm">
+                                            <?php foreach ($metode_bunga as $kunci => $label): ?>
+                                                <option value="<?= htmlspecialchars($kunci) ?>" <?= $pinjaman['metode_bunga'] === $kunci ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="form-control"><label class="label"><span class="label-text">Masa tenggang baru (bulan)</span></label><input type="number" min="0" max="599" name="grace_periode_bulan" class="input input-bordered input-sm" value="0" required></div>
+                                    <div class="form-control"><label class="label"><span class="label-text">Nomor kontrak</span></label><input type="text" name="nomor_kontrak" class="input input-bordered input-sm" value="<?= htmlspecialchars((string)($pinjaman['nomor_kontrak'] ?? '')) ?>"></div>
+                                </div>
+                                <div class="form-control mt-3"><label class="label"><span class="label-text">Alasan perubahan (wajib)</span></label><input type="text" name="alasan" class="input input-bordered input-sm" placeholder="Contoh: addendum restrukturisasi 2026" required></div>
+                                <div class="card-actions justify-end mt-3"><button type="submit" class="btn btn-warning btn-sm">Simpan Perubahan Kontrak</button></div>
+                            </form>
+                        </div>
+                    </details>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>
+
+        <?php if (!empty($riwayat_kontrak)): ?>
+        <div class="card bg-base-100 shadow-xl mb-6">
+            <div class="card-body">
+                <h2 class="card-title">Riwayat Perubahan Kontrak</h2>
+                <table class="table table-xs">
+                    <thead><tr><th>Tanggal</th><th>Alasan</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($riwayat_kontrak as $rk): ?>
+                        <tr><td class="font-mono"><?= htmlspecialchars($rk['tanggal_perubahan']) ?></td><td><?= htmlspecialchars((string)$rk['keterangan']) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
@@ -183,6 +236,18 @@ $error = $_GET['error'] ?? '';
                      <div class="form-control mb-2"><label class="label"><span class="label-text">Keterangan</span></label><input type="text" name="keterangan" placeholder="Angsuran ke-X" class="input input-sm input-bordered"></div>
                      <button type="submit" class="btn btn-primary btn-block mt-4" <?= ($sisa_pokok <= 0) ? 'disabled' : '' ?>>Simpan Pembayaran</button>
                 </form>
+                <?php if ($sisa_pokok > 0): ?>
+                <div class="divider my-3 text-xs">atau</div>
+                <form action="<?= BASE_URL ?>sistem/proses/pinjaman/proses_pembayaran.php" method="POST" onsubmit="return confirm('Lunasi seluruh sisa pokok Rp <?= number_format($sisa_pokok, 0, ',', '.') ?>?');">
+                    <?php csrfInput(); ?>
+                    <input type="hidden" name="pinjaman_id" value="<?= $id ?>">
+                    <input type="hidden" name="tanggal_bayar" value="<?= date('Y-m-d') ?>">
+                    <input type="hidden" name="pokok_dibayar" value="<?= (int)round($sisa_pokok) ?>">
+                    <input type="hidden" name="keterangan" value="Pelunasan dipercepat">
+                    <div class="form-control mb-2"><label class="label"><span class="label-text">Bunga pelunasan (opsional)</span></label><input type="text" name="bunga_dibayar" class="input input-sm input-bordered format-rupiah" value="0"></div>
+                    <button type="submit" class="btn btn-warning btn-sm btn-block">Pelunasan Dipercepat (sisa pokok)</button>
+                </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>

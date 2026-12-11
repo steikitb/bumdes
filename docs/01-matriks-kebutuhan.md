@@ -32,7 +32,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 | A-04 | Model data & integritas referensial | `docs/02-kamus-data.md` | Selesai dokumentasi; FK fisik belum |
 | A-05 | COA koperasi | `inti/inisialisasi.php` | Selesai teknis; validasi ahli belum |
 | A-06 | Aturan simpan pinjam | D-18, `parameter_bunga_fungsi.php`, halaman Parameter Bunga | Selesai teknis (tarif bertanggal efektif); keputusan produk simpanan wajib pinjaman belum |
-| A-07 | Kontrak pinjaman pihak luar | `pinjaman_pihak_luar_fungsi.php`, halaman detail pinjaman | Selesai teknis dengan asumsi default; contoh kontrak nyata belum |
+| A-07 | Kontrak pinjaman pihak luar | `pinjaman_pihak_luar_fungsi.php`, halaman detail pinjaman | Selesai teknis: jadwal, perubahan kontrak, pelunasan dipercepat; asumsi default & contoh kontrak nyata belum |
 | A-08 | Penyisihan & umur piutang | `laporan_umur_piutang.php` | Selesai |
 | A-09 | Perpajakan | — | Belum (kebijakan pajak) |
 | A-10 | Register perlengkapan | D-22 | Selesai |

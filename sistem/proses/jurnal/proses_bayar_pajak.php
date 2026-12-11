@@ -1,7 +1,7 @@
 <?php
 require_once dirname(dirname(__DIR__)) . '/inti/inisialisasi.php';
 cekLogin();
-cekAkses('admin');
+cekAkses('proses_penyesuaian_jurnal');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     verifyCsrfToken();

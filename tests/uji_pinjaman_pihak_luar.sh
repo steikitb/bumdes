@@ -75,6 +75,10 @@ cek "detail pinjaman" "$kode" "200"
 curl -s -b "$JA" "$BASE/index.php?halaman=pinjaman/detail_pinjaman&id=$PID" | grep -q "Reklasifikasi Bagian Lancar"
 cek "kartu reklasifikasi tampil" "$?" "0"
 
+halaman=$(curl -s -b "$JA" "$BASE/index.php?halaman=dasbor")
+case "$halaman" in *"Angsuran Pinjaman Jatuh Tempo"*) punya_ingat="ada";; *) punya_ingat="tidak";; esac
+cek "pengingat angsuran dasbor" "$punya_ingat" "ada"
+
 # 3. Reklasifikasi: 24 bulan -> 12 bulan lancar, 12 bulan panjang; pembayaran 1.000.000 dialokasikan FIFO.
 reklas=$(DATABASE_DIR="$TMP/database" APP_ENV=development php -r '
 require $argv[1] . "/sistem/inti/inisialisasi.php";

@@ -106,6 +106,29 @@ $utang_pemasok_jatuh_tempo = query("
     ORDER BY p.tanggal_jatuh_tempo ASC LIMIT 5
 ");
 
+// Pengingat Angsuran Pinjaman Pihak Luar (A-07)
+$angsuran_pihak_luar = [];
+$batas_ingat_angsuran = date('Y-m-d', strtotime('+7 days'));
+$pinjaman_berjalan = query("SELECT p.id, p.nama_kreditur FROM pinjaman_diterima p WHERE p.jumlah_pokok > COALESCE((SELECT SUM(b.pokok_dibayar) FROM pembayaran_pinjaman b WHERE b.pinjaman_id = p.id), 0)");
+foreach ($pinjaman_berjalan as $pinjaman_aktif) {
+    foreach (alokasiPokokJadwal($pinjaman_aktif['id']) as $angsuran) {
+        if ((float)$angsuran['sisa_pokok'] > 0) {
+            if ($angsuran['tanggal_jatuh_tempo'] <= $batas_ingat_angsuran) {
+                $angsuran_pihak_luar[] = [
+                    'id' => $pinjaman_aktif['id'],
+                    'nama' => $pinjaman_aktif['nama_kreditur'],
+                    'ke' => $angsuran['angsuran_ke'],
+                    'tanggal' => $angsuran['tanggal_jatuh_tempo'],
+                    'nilai' => $angsuran['total'],
+                ];
+            }
+            break;
+        }
+    }
+}
+usort($angsuran_pihak_luar, function ($a, $b) { return strcmp($a['tanggal'], $b['tanggal']); });
+$angsuran_pihak_luar = array_slice($angsuran_pihak_luar, 0, 5);
+
 // Pengingat Laporan
 $now = new DateTime();
 $current_quarter = ceil($now->format('n') / 3);
@@ -177,6 +200,24 @@ document.addEventListener("DOMContentLoaded", function() {
                     <?php endforeach; ?>
                 </ul>
                 <div class="mt-2 text-xs italic opacity-70"><a href="index.php?halaman=laporan/laporan_utang_usaha" class="link font-bold text-primary">Buka Buku Utang</a> untuk melunasi.</div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if (!empty($angsuran_pihak_luar)): ?>
+    <div class="alert shadow-lg bg-info/10 border-l-4 border-info text-base-content items-start">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-info shrink-0 h-6 w-6 mt-1" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        <div class="w-full">
+            <strong class="font-bold text-info block">Angsuran Pinjaman Jatuh Tempo</strong>
+            <div class="text-sm mt-1">
+                Angsuran pinjaman pihak luar yang jatuh tempo dalam 7 hari atau sudah terlambat:
+                <ul class="list-disc list-inside mt-1 font-mono text-xs">
+                    <?php foreach ($angsuran_pihak_luar as $angsuran): ?>
+                        <li><?= htmlspecialchars($angsuran['nama']) ?> — angsuran ke-<?= (int)$angsuran['ke'] ?> — Rp <?= number_format((float)$angsuran['nilai'], 0, ',', '.') ?> — <b class="<?= $angsuran['tanggal'] < date('Y-m-d') ? 'text-error' : '' ?>"><?= date('d/m/Y', strtotime($angsuran['tanggal'])) ?></b></li>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="mt-2 text-xs italic opacity-70"><a href="index.php?halaman=pinjaman/lihat_pinjaman" class="link font-bold text-primary">Buka Data Pinjaman</a> untuk mencatat pembayaran.</div>
             </div>
         </div>
     </div>

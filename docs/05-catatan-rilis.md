@@ -160,3 +160,12 @@ Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar si
 | Kode terpasang | commit `d5853b8`, rsync tanpa menyentuh basis data/unggahan |
 | Perubahan | Tambah/hapus data master mencatat nilai sebelum/sesudah; kata sandi disamarkan |
 | Kesehatan | Halaman login 200; tabel `log_aktivitas` tetap utuh (485 baris); tidak ada galat baru |
+
+## 16. Deploy dan verifikasi live (12 Desember 2026) — pengingat angsuran A-07
+
+| Langkah | Hasil |
+|---|---|
+| Kode terpasang | commit `8953443`, rsync dari ekspor `git archive` (hanya berkas ter-commit) |
+| Perubahan | Dasbor menampilkan angsuran pinjaman pihak luar yang jatuh tempo ≤7 hari atau terlambat |
+| Kesehatan | Halaman login 200; tidak ada galat baru pada `php_error.log` |
+| Catatan | Berkas kerja agen lain yang belum di-commit tidak disertakan dalam deploy |

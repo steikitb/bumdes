@@ -27,12 +27,28 @@ Laporan status tercetak: `docs/Laporan-Status-Revisi-1-2026-12-11.pdf`.
 - `docs/04-konsistensi-artefak.md`: audit klaim dan koreksi.
 - `panduan/`: pajak, beban, peran, perlengkapan, SHU, audit, terminologi.
 
-## 3. Tindak lanjut pasca-laporan
+## 3. Pengamanan nomor faktur (D-10)
+
+- Data lama tidak diubah agar jejak audit tetap utuh.
+- Transaksi baru dilindungi `nomor_urut`, trigger penolak duplikat, dan indeks unik.
+- Bila basis data lama masih memuat nomor ganda, dibuat indeks unik bertahap dengan titik potong `nomor_faktur_cutover_id`; bila bersih, indeks unik penuh dibuat otomatis.
+- Pemeliharaan Data menampilkan statistik nomor ganda dan menyediakan ekspor CSV untuk bukti audit.
+
+## 4. Uji regresi
+
+| Berkas | Cakupan | Cara menjalankan |
+|---|---|---|
+| `tests/uji_akses_peran.sh` | 36 pemeriksaan matriks akses admin/pengurus/pengawas/kasir, sesi, AJAX, ekspor audit | `bash tests/uji_akses_peran.sh` |
+| `tests/uji_nomor_faktur.sh` | Data lama utuh, indeks bertahap, trigger, indeks penuh pada basis data bersih | `bash tests/uji_nomor_faktur.sh` |
+
+Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar dengan kode 1 bila ada kegagalan.
+
+## 5. Tindak lanjut pasca-laporan
 
 - Akses baca pengurus/pengawas ke laporan, jurnal, log, dan catatan pengawas diterapkan beserta pembatasan tulis catatan pengawas.
 - Artefak `docs/` dan koreksi README/panduan ikut di commit ini.
 
-## 4. Catatan operasional
+## 6. Catatan operasional
 
 1. Indeks unik nomor faktur belum dibuat karena data lama memuat nomor ganda; nomor baru tetap unik.
 2. Migrasi label akun mengubah nama tampilan pada mode koperasi, bukan kode akun.

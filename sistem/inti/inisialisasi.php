@@ -223,13 +223,30 @@ function auto_migrate_database() {
 
         // [PERBAIKAN D-10] Indeks unik nomor faktur penjualan (dibuat terpisah agar basis data
         // lama yang telanjur memuat nomor ganda tidak menggagalkan migrasi lainnya).
+        // Bila data lama masih memuat nomor ganda, nomor historis TIDAK diubah (jejak audit
+        // dipertahankan), tetapi transaksi baru dilindungi indeks unik bertahap: hanya baris
+        // dengan id di atas titik potong yang diwajibkan unik. Titik potong disimpan pada
+        // pengaturan agar stabil antarpermintaan dan tidak dihitung ulang.
         try {
-            $duplikat = $koneksi->query("SELECT COUNT(*) FROM (SELECT nomor_faktur FROM penjualan GROUP BY nomor_faktur HAVING COUNT(*) > 1)")->fetchColumn();
-            if ((int)$duplikat === 0) {
+            $duplikat = (int)$koneksi->query("SELECT COUNT(*) FROM (SELECT nomor_faktur FROM penjualan WHERE COALESCE(nomor_faktur, '') <> '' GROUP BY nomor_faktur HAVING COUNT(*) > 1)")->fetchColumn();
+            if ($duplikat === 0) {
                 $koneksi->exec("CREATE UNIQUE INDEX IF NOT EXISTS ux_penjualan_nomor_faktur ON penjualan(nomor_faktur)");
+            } else {
+                $baris_cutover = query("SELECT pengaturan_value FROM pengaturan WHERE pengaturan_key = 'nomor_faktur_cutover_id'");
+                if (empty($baris_cutover)) {
+                    $cutover = (int)($koneksi->query("SELECT COALESCE(MAX(id), 0) FROM penjualan")->fetchColumn());
+                    eksekusi("INSERT OR IGNORE INTO pengaturan (pengaturan_key, pengaturan_value) VALUES ('nomor_faktur_cutover_id', ?)", [(string)$cutover]);
+                } else {
+                    $cutover = (int)$baris_cutover[0]['pengaturan_value'];
+                }
+                if ($cutover > 0) {
+                    $koneksi->exec("CREATE UNIQUE INDEX IF NOT EXISTS ux_penjualan_nomor_faktur_baru ON penjualan(nomor_faktur) WHERE id > " . $cutover . " AND COALESCE(nomor_faktur, '') <> ''");
+                }
             }
-            // Bila masih ada nomor faktur ganda dari data lama, indeks tidak dipaksakan dan
-            // tidak dicatat berulang pada setiap permintaan. Nomor baru tetap unik lewat nomor_urut.
+            // Penjaga tambahan: nomor faktur baru tidak boleh memakai ulang nomor lama, termasuk
+            // nomor ganda warisan. Data lama tetap utuh; hanya penulisan baru yang divalidasi.
+            $koneksi->exec("CREATE TRIGGER IF NOT EXISTS trg_penjualan_nomor_unik_ins BEFORE INSERT ON penjualan WHEN COALESCE(NEW.nomor_faktur, '') <> '' BEGIN SELECT RAISE(ABORT, 'Nomor faktur sudah dipakai') WHERE EXISTS (SELECT 1 FROM penjualan WHERE nomor_faktur = NEW.nomor_faktur); END");
+            $koneksi->exec("CREATE TRIGGER IF NOT EXISTS trg_penjualan_nomor_unik_upd BEFORE UPDATE OF nomor_faktur ON penjualan WHEN COALESCE(NEW.nomor_faktur, '') <> '' BEGIN SELECT RAISE(ABORT, 'Nomor faktur sudah dipakai') WHERE EXISTS (SELECT 1 FROM penjualan WHERE nomor_faktur = NEW.nomor_faktur AND id <> OLD.id); END");
         } catch (Exception $e) {
             error_log("Indeks unik nomor faktur belum dapat dibuat: " . $e->getMessage());
         }

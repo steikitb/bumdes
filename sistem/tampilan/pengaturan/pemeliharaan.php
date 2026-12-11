@@ -12,6 +12,25 @@ if (file_exists($backup_config_path)) {
         $auto_backup_path = $json['backup_path'];
     }
 }
+$stats_nomor = ['total' => 0, 'grup' => 0, 'baris' => 0];
+$indeks_nomor = ['penuh' => false, 'bertahap' => false, 'cutover' => null];
+try {
+    $stats_nomor['total'] = (int)(query("SELECT COUNT(*) AS c FROM penjualan")[0]['c'] ?? 0);
+    $g = query("SELECT COUNT(*) AS grup, COALESCE(SUM(jumlah), 0) AS baris FROM (SELECT COUNT(*) AS jumlah FROM penjualan WHERE COALESCE(nomor_faktur, '') <> '' GROUP BY nomor_faktur HAVING COUNT(*) > 1)");
+    $stats_nomor['grup'] = (int)($g[0]['grup'] ?? 0);
+    $stats_nomor['baris'] = (int)($g[0]['baris'] ?? 0);
+    foreach (query("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'penjualan' AND name IN ('ux_penjualan_nomor_faktur', 'ux_penjualan_nomor_faktur_baru')") as $idx) {
+        if ($idx['name'] === 'ux_penjualan_nomor_faktur') { $indeks_nomor['penuh'] = true; }
+        if ($idx['name'] === 'ux_penjualan_nomor_faktur_baru') { $indeks_nomor['bertahap'] = true; }
+    }
+    $cut = query("SELECT pengaturan_value FROM pengaturan WHERE pengaturan_key = 'nomor_faktur_cutover_id'");
+    $indeks_nomor['cutover'] = $cut[0]['pengaturan_value'] ?? null;
+} catch (Throwable $e) {
+    error_log('Statistik nomor faktur gagal: ' . $e->getMessage());
+}
+if ($indeks_nomor['penuh']) { $status_indeks = 'Indeks unik penuh'; }
+elseif ($indeks_nomor['bertahap']) { $status_indeks = 'Indeks unik transaksi baru'; }
+else { $status_indeks = 'Belum aktif'; }
 ?>
 
 <h1 class="text-3xl font-bold mb-6"><?= $judulHalaman ?></h1>
@@ -73,6 +92,34 @@ if (file_exists($backup_config_path)) {
             <div class="card-actions justify-end mt-auto">
                 <a href="<?= BASE_URL ?>sistem/proses/pengaturan/vacuum_database.php" onclick="return confirm('Proses optimalisasi (Vacuum) akan dijalankan di latar belakang. Lanjutkan?')" class="btn btn-outline btn-warning w-full"><i class="fas fa-bolt mr-2"></i> Jalankan Optimalisasi</a>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card-body">
+        <h2 class="card-title"><i class="fas fa-hashtag mr-2"></i> 5. Integritas Nomor Faktur</h2>
+        <p class="text-sm my-2">Nomor faktur lama tidak diubah karena jurnal historis merujuk nomor yang sama. Sistem melindungi transaksi baru dengan indeks unik; daftar nomor ganda dapat diunduh sebagai bukti audit.</p>
+        <div class="stats stats-vertical sm:stats-horizontal shadow">
+            <div class="stat">
+                <div class="stat-title">Transaksi penjualan</div>
+                <div class="stat-value text-lg"><?= number_format($stats_nomor['total'], 0, ',', '.') ?></div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Kelompok nomor ganda</div>
+                <div class="stat-value text-lg <?= $stats_nomor['grup'] > 0 ? 'text-warning' : 'text-success' ?>"><?= number_format($stats_nomor['grup'], 0, ',', '.') ?></div>
+                <div class="stat-desc"><?= number_format($stats_nomor['baris'], 0, ',', '.') ?> baris terdampak</div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Perlindungan basis data</div>
+                <div class="stat-value text-sm"><?= htmlspecialchars($status_indeks) ?></div>
+                <?php if ($indeks_nomor['bertahap'] && $indeks_nomor['cutover'] !== null): ?>
+                <div class="stat-desc">Berlaku untuk id &gt; <?= (int)$indeks_nomor['cutover'] ?></div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="card-actions justify-end mt-4">
+            <a href="<?= BASE_URL ?>sistem/proses/pengaturan/audit_nomor_faktur.php?export=csv" class="btn btn-outline btn-sm"><i class="fas fa-file-csv mr-1"></i> Unduh Audit Nomor Ganda (CSV)</a>
         </div>
     </div>
 </div>

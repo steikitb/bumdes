@@ -27,7 +27,15 @@ Seiring pemakaian, aplikasi bisa menjadi lambat karena berkas datanya menumpuk "
 *   **Fungsi:** Tombol ini merapikan berkas data di latar belakang — membuang ruang kosong dan mengecilkan ukuran berkas, sehingga aplikasi kembali cepat.
 *   **Kapan digunakan:** Lakukan **sekali sebulan** supaya aplikasi tetap ringan dan responsif.
 
-## 5. Berkas Log Error
+## 5. Integritas Nomor Faktur
+
+Kartu ini memantau nomor faktur penjualan yang tercatat ganda pada data lama.
+
+*   **Nomor lama tidak diubah.** Jurnal historis merujuk nomor yang sama, sehingga penomoran ulang otomatis akan memutus jejak audit.
+*   **Transaksi baru tetap aman.** Nomor baru diterbitkan berurutan, ditolak bila sudah dipakai, dan dilindungi indeks unik basis data.
+*   **Unduh audit.** Tombol **Unduh Audit Nomor Ganda (CSV)** menghasilkan daftar nomor ganda beserta id transaksi dan nilainya untuk diperiksa manual.
+
+## 6. Berkas Log Error
 
 Sistem menulis catatan setiap kali terjadi kesalahan teknis ke berkas `sistem/database/php_error.log`.
 

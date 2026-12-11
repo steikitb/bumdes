@@ -76,12 +76,27 @@ Tabel `adm_catatan_pengawas` merujuk `pengguna.id` melalui `pengawas_id` dan `di
 | `percobaan_masuk` | tabel baru: `kunci`, `jumlah`, `waktu_awal`, `terkunci_sampai` | Lockout login lintas sesi (D-06) |
 | `nomor_urut` | tabel baru: `awalan`, `tahun`, `nilai` | Nomor bukti berurutan (D-10) |
 | `histori_shu` | `pos_tambahan` | Rincian pos alokasi SHU tambahan (A-11) |
+| `pengaturan` | `nomor_faktur_cutover_id` | Titik potong indeks unik bertahap nomor faktur (D-10) |
+
+### 3.1 Objek pengaman nomor faktur
+
+| Objek | Jenis | Fungsi |
+|---|---|---|
+| `nomor_urut` | tabel | Penerbit nomor baru yang unik per awalan dan tahun |
+| `ux_penjualan_nomor_faktur` | indeks unik penuh | Dibuat otomatis bila tidak ada nomor ganda |
+| `ux_penjualan_nomor_faktur_baru` | indeks unik parsial (`id > cutover`) | Menjaga transaksi baru saat data lama masih ganda |
+| `trg_penjualan_nomor_unik_ins` / `_upd` | trigger | Menolak penulisan nomor faktur yang sudah ada, termasuk nomor lama |
+| `nomor_faktur_cutover_id` | pengaturan | Menyimpan batas id data lama agar stabil antarpermintaan |
+
+Nomor historis tidak diubah saat migrasi: jurnal lama merujuk nomor yang sama, sehingga
+renumbering otomatis akan memutus jejak audit. Daftar nomor ganda dapat diunduh dari
+Pemeliharaan Data sebagai bukti audit (CSV).
 
 ## 4. Aturan integritas yang berlaku
 
 1. Semua penulisan transaksi memakai `db_begin_transaction()` dan `db_rollback()` pada kegagalan.
 2. Penghapusan master yang masih dipakai ditolak oleh validasi kode (bukan FK).
-3. Nomor faktur baru dijamin unik oleh `nomor_urut`; indeks unik belum aktif karena nomor lama ganda.
+3. Nomor faktur baru dijamin tiga lapis: `nomor_urut` di aplikasi, trigger penolak duplikat, dan indeks unik (penuh atau bertahap). Nomor lama yang ganda dibiarkan apa adanya.
 4. Backfill kolom baru dilakukan idempoten pada `auto_migrate_database()`.
 5. Untuk pemeriksaan manual orphan, gunakan pola:
 

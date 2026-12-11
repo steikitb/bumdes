@@ -1,0 +1,68 @@
+id	judul	nomor	pasal	url	diakses	status_berlaku	catatan
+S-01	SQLite: ALTER TABLE (prosedur 12 langkah bangun ulang tabel)	-	Making Other Kinds Of Table Schema Changes	https://www.sqlite.org/lang_altertable.html	2026-12-12	berlaku	Dipakai R-11
+S-02	SQLite: Foreign Keys	-	PRAGMA foreign_keys, aksi ON DELETE/UPDATE	https://www.sqlite.org/foreignkeys.html	2026-12-12	berlaku	Dipakai R-11
+S-03	SQLite: PRAGMA foreign_key_check	-	-	https://www.sqlite.org/pragma.html#pragma_foreign_key_check	2026-12-12	berlaku	Dipakai R-11
+S-04	Permenkop UKM tentang Usaha Simpan Pinjam oleh Koperasi (metadata resmi)	8/2023	23, 26, 27, 34, 35, 44, 45, 80-84, 87-88, 105-107, 112	https://peraturan.bpk.go.id/Details/260414/permenkop-ukm-no-8-tahun-2023	2026-12-12	berlaku	Dipakai R-09, R-10; Pasal 83 ayat (2) data anggota 2 th
+S-05	Permenkop UKM 8/2023 (naskah PDF)	8/2023	23, 26, 27-28, 34-35, 44-45	https://peraturan.go.id/files/permenkop-kukm-no-8-tahun-2023.pdf	2026-12-12	berlaku	Dipakai R-09; kutipan pasal
+S-06	Permenkop UKM 8/2023 (PDF JDIH Kemenkop)	8/2023	26, 27, 110-112	https://jdih.kop.go.id/doc/download/file/1689151540_2023pmkukm008%20new.pdf/t/peraturan	2026-12-12	berlaku	Tanggal undangan tercatat 27 Jun 2023 (beda metadata dengan BPK)
+S-07	UU Perkoperasian	25/1992	19, 41 + penjelasan, 54	https://peraturan.bpk.go.id/Details/46650/uu-no-25-tahun-1992	2026-12-12	berlaku (sebagian diubah)	Dipakai R-09
+S-08	POJK Koperasi di Sektor Jasa Keuangan	47/2024	2, 4, 6-9, 16-17	https://ojk.go.id/id/regulasi/Pages/POJK-47-Tahun-2024-Koperasi-di-Sektor-Jasa-Keuangan.aspx	2026-12-12	berlaku	Dipakai R-09; rezim koperasi terbuka
+S-09	UU Perubahan atas UU P2SK	4/2026	ketentuan penutup	https://jdih.kemenkeu.go.id/api/download/49ad82e8-ee24-478d-934d-1a3d7e45cccd/2026uu004.pdf	2026-12-12	berlaku sejak 2026-06-17	Peraturan pelaksanaan tetap berlaku sepanjang tidak bertentangan
+S-10	SE Kemenkop UKM: pernyataan mandiri tahap 2 (close loop vs open loop)	9/2023	-	https://diskopukm.kalbarprov.go.id/file/eGYD2Pk24dNk7nUD6Iqk.pdf	2026-12-12	berlaku	Rujukan pelaksanaan; bukan dasar hukum utama
+S-11	UU Dokumen Perusahaan	8/1997	1-7, 11, 12-15, 19	https://peraturan.bpk.go.id/Details/45929/uu-no-8-tahun-1997	2026-12-12	berlaku	Dipakai R-10; retensi 10 tahun + jadwal retensi
+S-12	UU KUP (perubahan ketiga)	28/2007	28 ayat (11), 39	https://peraturan.bpk.go.id/Download/29510/UU-Nomor-28-Tahun-2007	2026-12-12	berlaku (diubah terakhir UU 7/2021)	Dipakai R-10; 10 tahun, simpan di Indonesia
+S-13	UU Pelindungan Data Pribadi	27/2022	16, 21, 42-44	https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf	2026-12-12	berlaku	Dipakai R-10; masa retensi wajib ditetapkan
+S-14	UU Pencegahan dan Pemberantasan TPPU	8/2010	17 ayat (1) huruf a angka 13, 21 ayat (2)	https://jdih.kemenkeu.go.id/api/download/fulltext/2010/8TAHUN2010UU.htm	2026-12-12	berlaku (Pasal 2-5 dicabut sebagian UU 1/2023)	Dipakai R-10; identitas >=5 tahun
+S-15	Permenkop UKM 8/2023 Pasal 83 ayat (2) & 84 (naskah: S-04/S-05)	8/2023	83, 84	https://peraturan.bpk.go.id/Details/260414/permenkop-ukm-no-8-tahun-2023	2026-12-12	berlaku	Dipakai R-10; benturan dengan UU 8/2010
+S-16	Permenkop UKM Kebijakan Akuntansi Koperasi	2/2024	4, Lampiran I bagian 2.1	https://peraturan.bpk.go.id/Details/308465/permenkop-ukm-no-2-tahun-2024	2026-12-12	berlaku (16 Jan 2024)	Dipakai R-05; SAK EP + incurred loss
+S-17	PMK Pembentukan Cadangan Piutang Tak Tertagih	74/2024	2-8	https://peraturan.bpk.go.id/Details/306322/pmk-no-74-tahun-2024	2026-12-12	berlaku (18 Okt 2024)	Dipakai R-05; KSP boleh cadangan fiskal
+S-18	Lampiran PMK 74/2024 — batasan per wajib pajak (KSP angka 5)	74/2024	Lampiran A angka 5	https://pajak.go.id/sites/default/files/LAMPIRAN%20PMK%2074%20TAHUN%202024.pdf	2026-12-12	berlaku	Dipakai R-05; tarif 0,5/10/50/100
+S-19	Kepmendesa PDTT Panduan Laporan Keuangan BUMDes	136/2022	Lampiran I huruf D angka 4	https://jdih.kemendesa.go.id/public/documents/1680501109__nomor__tahun_2022.pdf	2026-12-12	berlaku (2 Des 2022)	Dipakai R-05; tarif BUMDes + SK Direktur
+S-20	UU PPh — Pasal 9 ayat (1) huruf c & h	36/2008	9	https://jdih.kemenkeu.go.id/api/download/FullText/2008/36TAHUN2008UU.htm	2026-12-12	berlaku (diubah UU 7/2021)	Dipakai R-05
+S-21	SAK Entitas Privat — efektif 1 Januari 2025	-	Bab 11-12	https://web.iaiglobal.or.id/SAK-IAI/Tentang%20SAK%20Entitas%20Privat%20(EP)	2026-12-12	berlaku	Dipakai R-05
+S-22	PP Tarif Pemotongan PPh 21 (TER)	58/2023	2-5	https://peraturan.bpk.go.id/Details/274247/pp-no-58-tahun-2023-tarif-pemotongan-pajak-penghasilan-pasal-21-atas-penghasilan	2026-12-12	berlaku 2024-01-01	Dipakai R-02
+S-23	Lampiran PP 58/2023 (tabel TER A-D)	58/2023	Lampiran A-D	https://www.pajak.go.id/sites/default/files/lampiran/Lampiran%20PP58TAHUN2023.pdf	2026-12-12	berlaku	Dipakai R-02; tabel jadi data
+S-24	PMK Petunjuk Pelaksanaan PPh 21	168/2023	3, 5, 12, 15, 16, 25	https://peraturan.bpk.go.id/Details/286951/pmk-no-168-tahun-2023	2026-12-12	berlaku 2024-01-01	Dipakai R-02
+S-25	PP PPh atas Bunga Simpanan Koperasi ke Anggota OP	15/2009	1-5	https://peraturan.bpk.go.id/Details/4929	2026-12-12	berlaku 2009-01-01	Dipakai R-02; 0%/10% batas 240rb
+S-26	PMK Tata Cara PPh Bunga Simpanan Koperasi	112/PMK.03/2010	1-6	https://www.pajak.go.id/id/peraturan/tata-cara-pemotongan-penyetoran-dan-pelaporan-pajak-penghasilan-atas-bunga-simpanan-yang	2026-12-12	berlaku	Dipakai R-02
+S-27	PP PPh atas Persewaan Tanah dan/atau Bangunan	34/2017	2, 3, 4	https://peraturan.bpk.go.id/Details/64693/pp-no-34-tahun-2017	2026-12-12	berlaku 2018-01-02	Dipakai R-02; 10% termasuk service charge
+S-28	PMK Jenis Jasa Lain (PPh 23)	141/PMK.03/2015	1	https://peraturan.bpk.go.id/Details/115652/pmk-no-141pmk032015	2026-12-12	berlaku; tidak ditemukan pencabutan	Dipakai R-02; daftar jasa
+S-29	PMK Jasa Keuangan yang Tidak Dipotong PPh 23	251/PMK.03/2008	1	https://pajak.go.id/id/peraturan/penghasilan-atas-jasa-keuangan-yang-dilakukan-oleh-badan-usaha-yang-berfungsi-sebagai	2026-12-12	berlaku 2009-01-01	Dipakai R-02
+S-30	Pedoman Penilaian Kesehatan KSP dan USP Koperasi (salinan)	06/Per/Dep.6/IV/2016	Lampiran I-III	https://dinkopukm.slemankab.go.id/wp-content/uploads/2023/06/Perdep06_2016_Penilaian-Kesehatan-KSP.pdf	2026-12-12	referensi teknis	Dipakai R-07; 7 aspek, 22 komponen, 38 pertanyaan
+S-31	Kompilasi Peraturan Menteri dan Peraturan Deputi (salinan Perdep 06/2016)	-	hlm. 25-55	https://www.diskup.kapuashulukab.go.id/wp-content/uploads/2017/05/regulasi-koperasi-Buku-Permen-2017.pdf	2026-12-12	salinan	Dipakai R-07; teks tabel 1-23
+S-32	Analisis Tingkat Kesehatan KSP Dharma Sari Bumi Pagutan (reproduksi Juknis 15/2021)	DOI 10.53512/valid.v20i2.290	Tabel 1-4	https://journal.stieamm.ac.id/index.php/valid/article/download/290/190	2026-12-12	peer-review	Dipakai R-07; kasus 77,61
+S-33	Laporan Penilaian Kesehatan Koperasi 2025 Dinas Koperasi dan UM Kab. Mojokerto	-	Dasar hukum angka 4	https://data.mojokertokab.go.id/publikasi/20260526073726_%5BLEVEL%202%5D%20LAPORAN%20PENILAIAN%20KESEHATAN%20KOPERASI%202025.pdf	2026-12-12	memakai Juknis 15/2021	Dipakai R-07; bukti instrumen aktif 2025
+S-34	Petunjuk Pelaksanaan SOM Usaha Simpan Pinjam	Juklak Deputi Pengawasan 3/2025	angka 8	https://jdih.kop.go.id/doc/detail/doc-1232-v_peraturan	2026-12-12	berlaku 29 Des 2025	Dipakai R-07; 5 aspek kualitatif
+S-35	Keputusan Gubernur DKI Jakarta Pedoman Penilaian Kesehatan KSP/USP	Kepgub 1496/2021	Lampiran I-IV	https://jdih.jakarta.go.id/dokumenPeraturanDirectory/0031/2021KEPGUB00311496.pdf	2026-12-12	daerah	Dipakai R-07; reproduksi pedoman kuantitatif
+S-36	Permenkop 8/2023 tentang Usaha Simpan Pinjam oleh Koperasi	8/2023	24, 111	https://peraturan.bpk.go.id/Details/260414/permenkop-ukm-no-8-tahun-2023	2026-12-12	berlaku	Dipakai R-07; mencabut Permenkop 15/2015
+S-37	Petunjuk Teknis Kertas Kerja Pemeriksaan Kesehatan Koperasi	15/2021	-	belum tersedia publik	-	blocked	Dipakai R-07; naskah + ambang rasio belum diperoleh
+S-101	Perubahan atas PP 55/2022	PP 20/2026	56, 57, 58, 59 dihapus, II	https://www.pajak.go.id/en/regulations/2v3qBj01rD-20-tahun-2026	2026-12-12	berlaku 22 Apr 2026	Dipakai R-01
+S-102	Penyesuaian pengaturan PPh	PP 55/2022	56-58	https://peraturan.bpk.go.id/Details/233488/pp-no-55-tahun-2022	2026-12-12	diubah PP 20/2026	Dipakai R-01
+S-103	Harmonisasi Peraturan Perpajakan	UU 7/2021	16B, 17(1)(b)	https://peraturan.bpk.go.id/Details/185162/uu-no-7-tahun-2021	2026-12-12	berlaku	Dipakai R-01, R-03
+S-104	Perubahan keempat UU PPh	UU 36/2008	31E	https://peraturan.bpk.go.id/Details/39704/uu-no-36-tahun-2008	2026-12-12	berlaku (diubah UU 7/2021)	Dipakai R-01
+S-105	Penegasan pelaksanaan Pasal 31E	SE-02/PJ/2015	-	https://perpajakan.ddtc.co.id/id/sumber-hukum/peraturan-pusat/surat-edaran-direktur-jenderal-pajak-se-02pj2015	2026-12-12	berlaku	Dipakai R-01
+S-106	Tata cara PPh peredaran bruto tertentu & pelaporan PKP	PMK 164/2023	5, 6, 7, 17, 18, 20	https://jdih.kemenkeu.go.id/dok/pmk-164-tahun-2023	2026-12-12	berlaku; aturan pelaksana PP 55/2022	Dipakai R-01, R-03
+S-107	Batasan pengusaha kecil PPN	PMK 197/PMK.03/2013	1, 4	https://pajak.go.id/id/peraturan/perubahan-atas-peraturan-menteri-keuangan-nomor-68pmk032010-tentang-batasan-pengusaha	2026-12-12	berlaku	Dipakai R-03
+S-108	FAQ PP 20/2026	-	-	https://pajak.go.id/sites/default/files/2026-10/FAQ%20PP%20NOMOR%2020%20TAHUN%202026%20Penyesuaian%20Pengaturan%20di%20Bidang%20Pajak%20Penghasilan.pdf	2026-12-12	siaran DJP	Dipakai R-01; BUMDes/SUKET
+S-109	Perlakuan PPN atas BKP/JKP	PMK 131/2024	2, 3, 5	https://jdih.kemenkeu.go.id/dok/pmk-131-tahun-2024/summary	2026-12-12	berlaku 1 Jan 2025	Dipakai R-03
+S-110	Nilai lain DPP & besaran tertentu PPN	PMK 11/2025	2, 4	https://www.pajak.go.id/id/peraturan/XJdYo843ga-11-tahun-2025	2026-12-12	berlaku; diubah PMK 53/2025	Dipakai R-03
+S-111	PPN dibebaskan & tidak dipungut	PP 49/2022	6, 7, 10, 14, Lampiran	https://pajak.go.id/index.php/id/peraturan/pajak-pertambahan-nilai-dibebaskan-dan-pajak-pertambahan-nilai-atau-pajak-pertambahan	2026-12-12	aktif	Dipakai R-03
+S-112	Pedoman pengkreditan PM	PMK 186/PMK.03/2022	2-5	https://jdih.kemenkeu.go.id/dok/186-pmk-03-2022/summary	2026-12-12	berlaku 12 Des 2022	Dipakai R-03
+S-113	Ketentuan pelaporan PPh/PPN/PPnBM/bea meterai	PER-11/PJ/2025	43, 44, 46	https://pajak.go.id/sites/default/files/lampiran/PER-11_PJ_2025_0.pdf	2026-12-12	berlaku 22 Mei 2025	Dipakai R-03
+S-114	Petunjuk teknis faktur pajak PMK 131/2024	PER-1/PJ/2025	Lampiran	https://pajak.go.id/sites/default/files/lampiranper01pj2025.pdf	2026-12-12	berlaku 2025	Dipakai R-03
+S-115	Ketentuan perpajakan Coretax	PMK 81/2024	101-102	https://peraturan.bpk.go.id/Details/306614/pmk-no-81-tahun-2024	2026-12-12	berlaku; diubah PMK 1/2026	Dipakai R-03
+S-116	Batas waktu lapor/bayar Coretax	-	-	https://pajak.go.id/id/coretaxpedia/batas-waktu-pelaporan-pembayaran	2026-12-12	diperbarui 17 Sep 2025	Dipakai R-03
+S-117	Pengukuhan PKP	-	-	https://www.pajak.go.id/id/wajib-pajak/badan/pendaftaran/pengukuhan-pkp	2026-12-12	halaman DJP	Dipakai R-03
+S-118	SPT Masa PPN	-	-	https://www.pajak.go.id/id/wajib-pajak/badan/pelaporan/spt-ppn-pelaporan	2026-12-12	halaman DJP	Dipakai R-03
+S-119	Kewajiban PKP jasa keuangan	-	-	https://www.pajak.go.id/id/siaran-pers/optimalikan-penerimaan-pajak-sektor-jasa-keuangan-kpp-wajib-pajak-besar-satu-adakan	2026-12-12	siaran DJP 16 Jul 2026	Dipakai R-03
+S-61	Pengawasan Koperasi	9/2020	4, 13, 15, 16	https://peraturan.go.id/id/permenkop-kukm-no-9-tahun-2020	2026-12-12	berlaku 2020-10-15	Dipakai R-07; KUK + KKPKK
+S-120	Kebijakan Akuntansi Koperasi (teks lengkap)	Permenkop 2/2024	6, 8, 9, 10, 11	https://perpajakan.ddtc.co.id/id/sumber-hukum/peraturan-pusat/peraturan-menteri-koperasi-dan-usaha-kecil-dan-menengah-2-tahun-2024	2026-12-12	berlaku 16 Jan 2024	Dipakai R-08; tenggat triwulan/semester/tahunan
+S-121	Usaha Simpan Pinjam oleh Koperasi	Permenkop 8/2023	105, 106, 107	https://peraturan.bpk.go.id/Details/260414/permenkop-ukm-no-8-tahun-2023	2026-12-12	berlaku	Dipakai R-08; frekuensi laporan KSP + laporan elektronik
+S-122	Pengembangan Usaha Koperasi Desa/Kelurahan Merah Putih	Permenkop 2/2025	27-30, 34	https://www.peraturan.go.id/files3/permenkop-no-2-tahun-2025_asli.pdf	2026-12-12	berlaku	Dipakai R-08; SIMKOPDES + laporan 3 bulanan
+S-123	Portal SIMKOPDES (dasbor & layanan)	-	-	https://simkopdes.go.id/	2026-12-12	aktif	Dipakai R-08; tidak ada skema impor publik
+S-124	Laporan Data Koperasi Seluruh Indonesia (ODS)	-	-	https://ods.kop.go.id/laporan-data-koperasi?year=2025	2026-12-12	data 2025	Dipakai R-08; kerangka data keragaan
+S-125	Juklak Asisten Bisnis KDKMP (alur pengisian SIMKOPDES)	Juklak Deputi 27/2025	Lampiran Form 1	https://jdih.kop.go.id/doc/download/file/1759386467_27.JUKLAK_BUSINESS_ASSISTANT_2025.pdf/t/peraturan	2026-12-12	berlaku	Dipakai R-08; bukti pengisian manual di portal
+S-126	Materi sosialisasi Permenkop 2/2024 (tabel tenggat)	-	-	https://web.iaiglobal.or.id/assets/files/file_publikasi/Materi_Permenkop%202%20thn%202024_Kemenkop%20dan%20UKM.pdf	2026-12-12	pendukung	Dipakai R-08; korroborasi tenggat
+S-127	Faktur Pajak Eceran (identitas pembeli, PM tidak dapat dikreditkan)	-	Pasal 13(5a) UU PPN; PMK 18/PMK.03/2021 Pasal 79	https://pajak.go.id/index.php/id/artikel/faktur-pajak-eceran	2026-12-12	artikel DJP	Dipakai R-03; faktur digunggung
+S-128	Faktur Pajak yang Digunggung (perbedaan, kewajiban, pelaporan)	-	-	https://www.pajak.go.id/index.php/id/artikel/mengenal-lebih-dekat-faktur-pajak-yang-digunggung	2026-12-12	artikel DJP	Dipakai R-03; definisi konsumen akhir
+S-129	Juknis Deputi Bidang Perkoperasian 15/2021 — Pedoman Kertas Kerja Pemeriksaan Kesehatan Koperasi	15/2021	Lampiran I; Tabel 3.1, 3.15-3.19, 4.1, 4.9	https://jdih.kop.go.id/doc/detail/doc-925-v_peraturan	2026-12-12	berlaku; unduhan diblokir WAF	Dipakai R-07; naskah resmi, akses manual

@@ -1,0 +1,51 @@
+kunci_pengaturan,kode_akun,nama_akun
+akun_map_kas,1.1.01.01,Kas Tunai
+akun_map_bank,1.1.01.02,Kas di Bank BSI
+akun_map_piutang_usaha_anggota,1.1.03.01,Piutang Usaha
+akun_map_piutang_pinjaman_anggota,1.1.03.04,Piutang Pinjaman Anggota
+akun_map_piutang_karyawan,1.1.03.06,Piutang Karyawan (Kasbon)
+akun_map_penyisihan_piutang,1.1.04.01,Penyisihan Piutang Usaha Tak Tertagih
+akun_map_persediaan,1.1.05.01,Persediaan Barang Dagangan
+akun_map_perlengkapan,1.1.06.01,Alat Tulis Kantor (ATK)
+akun_map_aset_peralatan,1.3.03.01,Peralatan dan Mesin
+akun_map_aset_bangunan,1.3.05.01,Gedung dan Bangunan
+akun_map_akumulasi_kendaraan,1.3.07.01,Akumulasi Penyusutan Kendaraan
+akun_map_akumulasi_peralatan,1.3.07.02,Akumulasi Penyusutan Peralatan dan Mesin
+akun_map_akumulasi_bangunan,1.3.07.04,Akumulasi Penyusutan Gedung dan Bangunan
+akun_map_akumulasi_amortisasi,1.4.02.01,Amortisasi Aset takberwujud
+akun_map_utang_usaha,2.1.01.01,Utang Usaha
+akun_map_utang_pajak,2.1.02.04,PPh 29
+akun_map_utang_dana_pengurus,2.1.03.01,Utang Gaji dan Tunjangan
+akun_map_simpanan_sukarela,2.1.05.01,Simpanan Sukarela Anggota
+akun_map_utang_jasa_anggota,2.1.05.99,Utang SHU Bagian Anggota
+akun_map_utang_dana_sosial,2.1.09.99,Utang Jangka Pendek Lainnya
+akun_map_utang_bank,2.2.01.01,Utang Ke Bank
+akun_map_hibah_diterima_dimuka,2.2.99.99,Utang Jangka Panjang Lainnya
+akun_map_utang_pades,2.2.99.99,Utang Jangka Panjang Lainnya
+akun_map_simpanan_pokok,3.1.01.01,Simpanan Pokok
+akun_map_simpanan_wajib,3.1.02.01,Simpanan Wajib
+akun_map_shu_belum_dibagi,3.3.01.01,SHU Belum Dibagi
+akun_map_cadangan,3.3.01.02,Cadangan Koperasi
+akun_map_ikhtisar_lr,3.9.01.01,Ikhtisar Laba Rugi
+akun_map_pendapatan_bunga_pinjaman,4.1.08.01,Pendapatan Jasa Pinjaman Anggota
+akun_map_pendapatan_admin_pinjaman,4.1.08.02,Pendapatan Administrasi Pinjaman
+akun_map_pendapatan_penjualan_anggota,4.2.01.01,Pendapatan Penjualan Barang
+akun_map_potongan_penjualan,4.2.01.99,Diskon Penjualan Barang Dagangan
+akun_map_hpp,5.1.01.01,Harga Pokok Penjualan Barang Dagangan
+akun_map_beban_gaji,6.1.01.01,Beban Gaji dan Tunjangan Bag. Adum
+akun_map_beban_atk,6.1.02.01,Beban Alat Tulis Kantor (ATK)
+akun_map_beban_kerugian_piutang,6.1.07.01,Beban Penyisihan Piutang Tak Tertagih
+akun_map_beban_penyusutan_kendaraan,6.1.07.02,Beban Penyusutan Kendaraan
+akun_map_beban_penyusutan,6.1.07.03,Beban Penyusutan Peralatan dan Mesin
+akun_map_beban_penyusutan_gedung,6.1.07.05,Beban Penyusutan Gedung dan Bangunan
+akun_map_beban_amortisasi,6.1.07.06,Beban Amortisasi Aset takberwujud
+akun_map_laba_pelepasan_aset,7.1.05.01,Keuntungan Penjualan Aset Tetap
+akun_map_pendapatan_hibah,7.1.99.99,Pendapatan Lain-lain lainnya
+akun_map_pendapatan_stok_lebih,7.1.99.99,Pendapatan Lain-lain lainnya
+akun_map_beban_bunga_simpanan,7.2.02.01,Beban Bunga
+akun_map_beban_bunga_pinjaman,7.2.02.01,Beban Bunga
+akun_map_rugi_pelepasan_aset,7.2.04.01,Kerugian Penjualan Aset Tetap
+akun_map_beban_stok_kurang,7.2.99.99,Beban Lain-lain lainnya
+akun_map_beban_pajak_kini,7.3.01.09,Beban PPh 29
+akun_map_cadangan_penurunan_nilai_persediaan,1.1.05.05,Cadangan Penurunan Nilai Persediaan
+akun_map_beban_penurunan_nilai_persediaan,7.2.05.01,Beban Penurunan Nilai Persediaan

@@ -1,0 +1,12 @@
+kode_lama,kode_baru,nama_lama,nama_baru,jenis_perubahan,alasan
+1.1.03.04,1.1.03.04,Piutang Kepada Masyarakat (SPP),Piutang Pinjaman Anggota,ganti_nama,istilah BUMDes -> koperasi
+1.1.03.05,1.1.03.05,Piutang Kepada Masyarakat (UEP),Piutang Pinjaman Anggota Lainnya,ganti_nama,istilah BUMDes -> koperasi
+2.1.05.01,2.1.05.01,Utang kepada Pihak Ketiga Jk. Pendek,Simpanan Sukarela Anggota,ganti_nama,label mode koperasi
+2.1.05.99,2.1.05.99,Utang kepada Pihak Ketiga Jk. Pendek Lainnya,Utang SHU Bagian Anggota,ganti_nama,label mode koperasi
+3.1.01.01,3.1.01.01,Penyertaan Modal Desa,Simpanan Pokok,ganti_nama,label mode koperasi
+3.1.02.01,3.1.02.01,Penyertaan Modal Masyarakat A,Simpanan Wajib,ganti_nama,label mode koperasi
+3.3.01.01,3.3.01.01,Saldo Laba Tidak Dicadangkan,SHU Belum Dibagi,ganti_nama,label mode koperasi
+3.3.01.02,3.3.01.02,Saldo Laba Dicadangkan untuk Pembelian Aset Tetap,Cadangan Koperasi,ganti_nama,label mode koperasi
+3.4.01.01,3.4.01.01,Modal Donasi/Sumbangan,Hibah / Donasi,ganti_nama,label mode koperasi
+4.1.08.01,4.1.08.01,Pendapatan Simpan Pinjam,Pendapatan Jasa Pinjaman Anggota,ganti_nama,label mode koperasi
+4.2.01.01,4.2.01.01,Pendapatan Penjualan Makanan/Minuman,Pendapatan Penjualan Barang,ganti_nama,label mode koperasi

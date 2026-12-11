@@ -1,0 +1,65 @@
+kode,nama_akun,kelompok_akun,saldo_normal,unit_usaha,terkunci,status_klasifikasi
+1.1.01.01,Kas Tunai,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.01.02,Kas di Bank BSI,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.01.03,Kas di Bank Mandiri,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.01.04,Kas di Bank BRI,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.01.98,Kas Kecil (Petty Cash),Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.03.01,Piutang Usaha,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.03.04,Piutang Pinjaman Anggota,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.03.05,Piutang Pinjaman Anggota Lainnya,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.03.06,Piutang Karyawan (Kasbon),Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.04.01,Penyisihan Piutang Usaha Tak Tertagih,Aset,Kredit,Konsolidasi,0,perlu-validasi-G2
+1.1.05.01,Persediaan Barang Dagangan,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.06.01,Alat Tulis Kantor (ATK),Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.07.01,Sewa Dibayar Dimuka,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.99.00,RK Unit Usaha,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.3.01.01,Tanah,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.3.02.01,Kendaraan,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.3.03.01,Peralatan dan Mesin,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.3.05.01,Gedung dan Bangunan,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.3.06.01,Konstruksi Dalam Pengerjaan (KDP),Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.3.07.01,Akumulasi Penyusutan Kendaraan,Aset,Kredit,Konsolidasi,0,perlu-validasi-G2
+1.3.07.02,Akumulasi Penyusutan Peralatan dan Mesin,Aset,Kredit,Konsolidasi,0,perlu-validasi-G2
+1.3.07.04,Akumulasi Penyusutan Gedung dan Bangunan,Aset,Kredit,Konsolidasi,0,perlu-validasi-G2
+1.4.01.01,Software,Aset,Debit,Konsolidasi,0,perlu-validasi-G2
+1.4.02.01,Amortisasi Aset takberwujud,Aset,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.01.01,Utang Usaha,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.02.01,PPN Keluaran,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.02.04,PPh 29,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.03.01,Utang Gaji dan Tunjangan,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.05.01,Simpanan Sukarela Anggota,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.05.99,Utang SHU Bagian Anggota,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.1.09.99,Utang Jangka Pendek Lainnya,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.2.01.01,Utang Ke Bank,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+2.2.99.99,Utang Jangka Panjang Lainnya,Liabilitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.1.01.01,Simpanan Pokok,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.1.02.01,Simpanan Wajib,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.3.01.01,SHU Belum Dibagi,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.3.01.02,Cadangan Koperasi,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.4.01.01,Hibah / Donasi,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.8.00.00,RK Pusat,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+3.9.01.01,Ikhtisar Laba Rugi,Ekuitas,Kredit,Konsolidasi,0,perlu-validasi-G2
+4.1.08.01,Pendapatan Jasa Pinjaman Anggota,Pendapatan,Kredit,Konsolidasi,0,perlu-validasi-G2
+4.1.08.02,Pendapatan Administrasi Pinjaman,Pendapatan,Kredit,Konsolidasi,0,perlu-validasi-G2
+4.2.01.01,Pendapatan Penjualan Barang,Pendapatan,Kredit,Konsolidasi,0,perlu-validasi-G2
+4.2.01.99,Diskon Penjualan Barang Dagangan,Pendapatan,Debit,Konsolidasi,0,perlu-validasi-G2
+5.1.01.01,Harga Pokok Penjualan Barang Dagangan,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.01.01,Beban Gaji dan Tunjangan Bag. Adum,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.02.01,Beban Alat Tulis Kantor (ATK),Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.04.01,Beban Listrik,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.05.01,Beban Sewa,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.07.01,Beban Penyisihan Piutang Tak Tertagih,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.07.02,Beban Penyusutan Kendaraan,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.07.03,Beban Penyusutan Peralatan dan Mesin,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.07.05,Beban Penyusutan Gedung dan Bangunan,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+6.1.07.06,Beban Amortisasi Aset takberwujud,Beban,Debit,Konsolidasi,0,perlu-validasi-G2
+7.1.01.01,Pendapatan Bunga Bank,Pendapatan Lain-lain,Kredit,Konsolidasi,0,perlu-validasi-G2
+7.1.05.01,Keuntungan Penjualan Aset Tetap,Pendapatan Lain-lain,Kredit,Konsolidasi,0,perlu-validasi-G2
+7.1.99.99,Pendapatan Lain-lain lainnya,Pendapatan Lain-lain,Kredit,Konsolidasi,0,perlu-validasi-G2
+7.2.01.01,Beban Administrasi Bank,Beban Lain-lain,Debit,Konsolidasi,0,perlu-validasi-G2
+7.2.02.01,Beban Bunga,Beban Lain-lain,Debit,Konsolidasi,0,perlu-validasi-G2
+7.2.04.01,Kerugian Penjualan Aset Tetap,Beban Lain-lain,Debit,Konsolidasi,0,perlu-validasi-G2
+7.2.99.99,Beban Lain-lain lainnya,Beban Lain-lain,Debit,Konsolidasi,0,perlu-validasi-G2
+7.3.01.09,Beban PPh 29,Beban Lain-lain,Debit,Konsolidasi,0,perlu-validasi-G2
+1.1.05.05,Cadangan Penurunan Nilai Persediaan,Aset,Kredit,Konsolidasi,0,perlu-validasi-G2
+7.2.05.01,Beban Penurunan Nilai Persediaan,Beban Lain-lain,Debit,Konsolidasi,0,perlu-validasi-G2

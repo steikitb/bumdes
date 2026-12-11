@@ -48,7 +48,19 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 - Akses baca pengurus/pengawas ke laporan, jurnal, log, dan catatan pengawas diterapkan beserta pembatasan tulis catatan pengawas.
 - Artefak `docs/` dan koreksi README/panduan ikut di commit ini.
 
-## 6. Catatan operasional
+## 6. Deploy dan verifikasi live (11 Desember 2026)
+
+| Langkah | Hasil |
+|---|---|
+| Backup situs | `~/backups/staner/bumdes_pre_rbac_20261211_155018.tar.gz` |
+| Backup basis data | `sistem/database/pre_nomorfaktur_20261211_155018.sqlite` (VACUUM INTO) |
+| Kode terpasang | commit `53c5014`, rsync tanpa menyentuh basis data/unggahan |
+| Migrasi live | `nomor_faktur_cutover_id = 125`, indeks `ux_penjualan_nomor_faktur_baru`, dua trigger aktif |
+| Data lama | 125 transaksi, 22 kelompok ganda / 109 baris — tidak berubah |
+| Uji trigger live | Insert nomor lama ditolak, transaksi diuji lalu di-rollback |
+| Kesehatan | Halaman login dan aset 200; tidak ada galat baru pada `php_error.log` |
+
+## 7. Catatan operasional
 
 1. Indeks unik nomor faktur belum dibuat karena data lama memuat nomor ganda; nomor baru tetap unik.
 2. Migrasi label akun mengubah nama tampilan pada mode koperasi, bukan kode akun.

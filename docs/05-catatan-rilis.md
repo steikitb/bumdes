@@ -60,7 +60,13 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 | Uji trigger live | Insert nomor lama ditolak, transaksi diuji lalu di-rollback |
 | Kesehatan | Halaman login dan aset 200; tidak ada galat baru pada `php_error.log` |
 
-## 7. Catatan operasional
+## 7. Catatan insiden deploy (11 Desember 2026)
+
+Saat menyinkronkan dokumentasi, `rsync` dijalankan dengan dua sumber (`README.md docs/`). Akibatnya isi `docs/` sempat tersalin ke akar situs, sehingga laporan status dan berkas matriks dapat diakses publik dari akar `bumdes/` selama kurang lebih 13 menit. Tidak ada basis data, kredensial, atau unggahan yang tersentuh.
+
+Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar situs kembali 404 untuk berkas tersebut. Untuk mencegah pengulangan, deploy kini memakai `deploy.sh` yang menyalin satu akar proyek dan tidak pernah memakai `--delete`.
+
+## 8. Catatan operasional
 
 1. Indeks unik nomor faktur belum dibuat karena data lama memuat nomor ganda; nomor baru tetap unik.
 2. Migrasi label akun mengubah nama tampilan pada mode koperasi, bukan kode akun.

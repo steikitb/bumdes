@@ -72,7 +72,10 @@ require_once SISTEM_PATH . '/../vendor/autoload.php';
 require_once SISTEM_PATH . '/konfigurasi/database.php';
 require_once SISTEM_PATH . '/fungsi/database_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/parameter_bunga_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/pajak_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/kesehatan_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/pinjaman_pihak_luar_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/pemeliharaan_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/autentikasi_fungsi.php';
 
 function auto_migrate_database() {
@@ -125,6 +128,8 @@ function auto_migrate_database() {
             "CREATE TABLE IF NOT EXISTS nomor_urut (awalan TEXT NOT NULL, tahun TEXT NOT NULL, nilai INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (awalan, tahun))",
             // [PERBAIKAN A-06] Parameter bunga/imbalan bertanggal efektif
             "CREATE TABLE IF NOT EXISTS parameter_bunga (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))",
+            // [T-01] Parameter pajak bertanggal efektif; angka tidak hidup di logika.
+            "CREATE TABLE IF NOT EXISTS parameter_pajak (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai REAL NOT NULL, satuan TEXT NOT NULL, tanggal_efektif TEXT NOT NULL, dasar_hukum TEXT NOT NULL, catatan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))",
             // [PERBAIKAN A-07] Jadwal angsuran kontrak pinjaman pihak luar
             "CREATE TABLE IF NOT EXISTS jadwal_angsuran_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER NOT NULL, angsuran_ke INTEGER NOT NULL, tanggal_jatuh_tempo TEXT NOT NULL, pokok REAL NOT NULL, bunga REAL NOT NULL, total REAL NOT NULL, UNIQUE(pinjaman_id, angsuran_ke))",
             // [PERBAIKAN A-07] Arsip perubahan kontrak (tarif/tenor) untuk jejak audit
@@ -152,6 +157,8 @@ function auto_migrate_database() {
             $stmtPar->execute(['bunga_pinjaman_anggota', $nilaiBunga !== false && $nilaiBunga !== '' ? (float)$nilaiBunga : 24.0, 'Nilai awal']);
             $stmtPar->execute(['imbalan_simpanan', $nilaiImbalan !== false && $nilaiImbalan !== '' ? (float)$nilaiImbalan : 9.0, 'Nilai awal']);
         }
+
+        seedParameterPajak();
 
         // Alter tabel Pinjaman Anggota
         $colsPinjaman = query("PRAGMA table_info(pinjaman_anggota)");

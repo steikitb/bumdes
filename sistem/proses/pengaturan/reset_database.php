@@ -13,33 +13,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     $koneksi = getKoneksi();
-    db_begin_transaction($koneksi);
     try {
-        $tables = [
-            'anggota', 'pemasok', 'produk', 'aset_tetap', 'simpanan', 
-            'simpanan_sukarela_transaksi', 'pinjaman_anggota', 'pembayaran_angsuran',
-            'pinjaman_diterima', 'pembayaran_pinjaman', 'pembelian', 'detail_pembelian',
-            'penjualan', 'detail_penjualan', 'beban_operasional', 'hibah_pemerintah',
-            'jurnal_umum', 'histori_shu', 'histori_shu_anggota', 'histori_poin_ppa',
-            'adm_surat_masuk', 'adm_surat_keluar', 'adm_buku_tamu', 'adm_kejadian_penting', 
-            'adm_rapat_anggota', 'adm_rapat_pengurus', 'adm_rapat_pengawas', 
-            'adm_catatan_pengawas', 'adm_saran_anggota', 'adm_anjuran_pejabat', 
-            'log_aktivitas', 'mst_jabatan', 'mst_karyawan', 'trx_penggajian', 'kategori_beban'
-        ];
-        
-        foreach($tables as $table) {
-            $koneksi->exec("DELETE FROM $table");
-            $koneksi->exec("DELETE FROM sqlite_sequence WHERE name='$table'");
-        }
-
-        // Hapus semua pengguna kecuali akun admin (Asumsi admin memiliki ID 1)
-        $koneksi->exec("DELETE FROM pengguna WHERE id != 1");
-
-        db_commit($koneksi);
-        catatLog('Reset Database', 'PENTING: Admin telah melakukan RESET / Pengosongan seluruh data transaksi ke titik Nol (Factory Reset).');
+        // [A-04/R-11] Urutan hapus anak-dulu + PRAGMA foreign_keys OFF selama reset
+        // agar tetap aman saat FK fisik aktif (lihat pemeliharaan_fungsi.php).
+        $hasil = resetDatabaseTransaksi($koneksi);
+        catatLog('Reset Database', 'PENTING: Admin telah melakukan RESET / Pengosongan seluruh data transaksi ke titik Nol (Factory Reset). ' . $hasil['tabel'] . ' tabel dikosongkan, ' . $hasil['pengguna_dihapus'] . ' pengguna non-admin dihapus.');
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/pemeliharaan&status=sukses');
-    } catch (Exception $e) {
-        db_rollback($koneksi);
+    } catch (Throwable $e) {
         header('Location: ' . BASE_URL . 'index.php?halaman=pengaturan/pemeliharaan&status=gagal&error=' . urlencode('Terjadi kesalahan saat menghapus tabel: ' . $e->getMessage()));
     }
     exit;

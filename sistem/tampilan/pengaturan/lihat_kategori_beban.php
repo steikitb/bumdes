@@ -10,6 +10,11 @@ $kategori = query("SELECT kb.*, da.nama_akun FROM kategori_beban kb JOIN daftar_
     <a href="index.php?halaman=pengaturan/form_kategori_beban" class="btn btn-primary">Tambah Kategori</a>
 </div>
 <p class="mb-4">Gunakan halaman ini untuk mengatur kategori yang muncul di form pencatatan biaya dan memetakannya ke akun akuntansi yang sesuai.</p>
+<?php if (($_GET['status'] ?? '') === 'hapus_gagal'): ?>
+    <div class="alert alert-error mb-4"><?= htmlspecialchars($_GET['error'] ?? 'Kategori beban gagal dihapus.') ?></div>
+<?php elseif (($_GET['status'] ?? '') === 'hapus_sukses'): ?>
+    <div class="alert alert-success mb-4">Kategori beban berhasil dihapus.</div>
+<?php endif; ?>
 <div class="overflow-x-auto">
     <table class="table w-full">
         <thead>

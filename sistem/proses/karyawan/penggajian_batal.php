@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         eksekusi("UPDATE trx_penggajian SET status_batal = 1 WHERE id = ?", [$id]);
 
         db_commit($koneksi);
-        catatLog('Batal Penggajian', "Membatalkan penggajian " . $trx['nomor_bukti']);
+        catatLogPerubahan('Batal penggajian', 'trx_penggajian', $id, $trx, query("SELECT * FROM trx_penggajian WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=karyawan/lihat_penggajian&status=hapus_sukses');
     } catch(Exception $e) {
         db_rollback($koneksi);

@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
             throw new Exception("Penjualan sudah pernah dibatalkan.");
         }
 
+        $penjualan_sebelum = query("SELECT * FROM penjualan WHERE id = ?", [$idPenjualan])[0] ?? null;
         $nomor_faktur = $penjualan_q[0]['nomor_faktur'];
         $tanggal_penjualan = $penjualan_q[0]['tanggal_penjualan'];
 
@@ -54,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         eksekusi("UPDATE penjualan SET status_batal = 1 WHERE id = ?", [$idPenjualan]);
 
         db_commit($koneksi);
-        catatLog('Retur Penjualan', "Membatalkan seluruh transaksi penjualan faktur " . $nomor_faktur);
+        catatLogPerubahan('Retur penjualan', 'penjualan', $idPenjualan, $penjualan_sebelum, query("SELECT * FROM penjualan WHERE id = ?", [$idPenjualan])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=penjualan/lihat_penjualan&status=hapus_sukses');
 
     } catch (Exception $e) {

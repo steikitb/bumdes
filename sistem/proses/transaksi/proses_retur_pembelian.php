@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         if ((int)($pembelian_q[0]['status_batal'] ?? 0) == 1) {
             throw new Exception("Pembelian sudah pernah dibatalkan.");
         }
+        $pembelian_sebelum = query("SELECT * FROM pembelian WHERE id = ?", [$idPembelian])[0] ?? null;
         $nomor_faktur = $pembelian_q[0]['nomor_faktur_pemasok'];
         $tanggal_pembelian = $pembelian_q[0]['tanggal_pembelian'];
 
@@ -75,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         eksekusi("UPDATE pembelian SET status_batal = 1 WHERE id = ?", [$idPembelian]);
 
         db_commit($koneksi);
-        catatLog('Retur Pembelian', "Membatalkan seluruh transaksi pembelian faktur " . $nomor_faktur);
+        catatLogPerubahan('Retur pembelian', 'pembelian', $idPembelian, $pembelian_sebelum, query("SELECT * FROM pembelian WHERE id = ?", [$idPembelian])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=pembelian/lihat_pembelian&status=hapus_sukses');
 
     } catch (Exception $e) {

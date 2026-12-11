@@ -13,6 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         if (empty($beban_q)) { throw new Exception("Data beban tidak ditemukan."); }
         $beban = $beban_q[0];
 
+        $beban_sebelum = query("SELECT * FROM beban_operasional WHERE id = ?", [$id])[0] ?? null;
+
         if ($beban['status_batal'] == 1) {
             throw new Exception("Beban ini sudah pernah dibatalkan.");
         }
@@ -55,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         if ($affected_rows <= 0) { throw new Exception("Gagal membatalkan beban operasional.");}
         
         db_commit($koneksi);
-        catatLog('Hapus Beban', 'Beban ID ' . $id . ' (' . $beban['keterangan'] . ') dibatalkan.');
+        catatLogPerubahan('Hapus beban', 'beban_operasional', $id, $beban_sebelum, query("SELECT * FROM beban_operasional WHERE id = ?", [$id])[0] ?? null);
         header('Location: ' . BASE_URL . 'index.php?halaman=beban/lihat_beban&status=hapus_sukses');
     } catch (Exception $e) {
         db_rollback($koneksi);

@@ -44,7 +44,7 @@ Laporan status tercetak: `docs/Laporan-Status-Revisi-1-2026-12-11.pdf`.
 | `tests/uji_integritas.sh` | A-04: deteksi dan pembersihan baris yatim | `bash tests/uji_integritas.sh` |
 | `tests/uji_parameter_bunga.sh` | A-06: tarif berlaku per tanggal, akses, simpan | `bash tests/uji_parameter_bunga.sh` |
 | `tests/uji_pinjaman_pihak_luar.sh` | A-07: jadwal flat/efektif/tenggang, jurnal, reklasifikasi, ubah kontrak, pelunasan | `bash tests/uji_pinjaman_pihak_luar.sh` |
-| `tests/uji_jejak_audit.sh` | A-15: before/after pada tambah/hapus data master, sandi tersamar | `bash tests/uji_jejak_audit.sh` |
+| `tests/uji_jejak_audit.sh` | A-15: before/after tambah/hapus data master, pembatalan beban, sandi tersamar | `bash tests/uji_jejak_audit.sh` |
 
 Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar dengan kode 1 bila ada kegagalan.
 
@@ -65,6 +65,7 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 - **Konsistensi akses:** halaman dan penangan jurnal pajak kini memakai izin `proses_penyesuaian_jurnal` sesuai matriks peran, bukan `admin` langsung.
 - **A-15:** tambah dan hapus data master (anggota, produk, pemasok, pengguna, jabatan, karyawan, akun, kategori beban, aset tetap) kini mencatat nilai sebelum/sesudah melalui `catatLogPerubahan`; kata sandi disamarkan.
 - Uji baru: `tests/uji_jejak_audit.sh` (before/after tambah/hapus dan penyamaran kata sandi).
+- **A-15 (lanjutan):** pembatalan penjualan, pembelian, beban operasional, dan penggajian kini menyimpan status sebelum/sesudah, bukan hanya pesan teks.
 
 ## 7. Sisa pekerjaan yang memerlukan keputusan atau spesifikasi
 
@@ -78,7 +79,7 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 | A-12 | Dimensi dan laporan per unit usaha | Desain data |
 | A-13 | Format SIMKOPDES dan laporan perkembangan triwulanan | Format resmi |
 | A-14 | Indikator kesehatan koperasi resmi | Pedoman dinas |
-| A-15 | Kebijakan retensi log dan perluasan ke transaksi (master data sudah before/after) | Keputusan audit |
+| A-15 | Kebijakan retensi log (master data & pembatalan sudah before/after) | Keputusan audit |
 | A-16 | UAT, uji perangkat mitra, dan validasi luring | Validasi lapangan |
 | D-10 | Pembersihan nomor faktur lama bila ingin indeks unik penuh | Keputusan data |
 

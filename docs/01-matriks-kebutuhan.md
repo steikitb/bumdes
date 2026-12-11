@@ -40,7 +40,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 | A-12 | Pelaporan per unit usaha | — | Belum (desain data) |
 | A-13 | Laporan periodik & SIMKOPDES | `dasbor.php` | Sebagian (pengingat selesai) |
 | A-14 | Penilaian kesehatan koperasi | `laporan_tingkat_kesehatan.php` | Selesai |
-| A-15 | Jejak audit perubahan | `catatLogPerubahan()` pada tambah/edit/hapus data master | Selesai (master data); perluasan transaksi & retensi belum |
+| A-15 | Jejak audit perubahan | `catatLogPerubahan()` pada data master dan pembatalan transaksi | Selesai (master data & pembatalan); retensi belum |
 | A-16 | Arsitektur luring & pemulihan | `header.php`, backup/restore | Selesai teknis |
 
 ## 3. Cacat implementasi (D)

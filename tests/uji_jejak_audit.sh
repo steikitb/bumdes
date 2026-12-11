@@ -104,6 +104,18 @@ tok=$(csrf pengaturan/lihat_kategori_beban)
 curl -s -b "$J" -o /dev/null -X POST --data-urlencode "csrf_token=$tok" --data-urlencode "id=$KID" "$BASE/sistem/proses/pengaturan/hapus_kategori_beban.php"
 cek "log hapus kategori" "$(log_ada 'Hapus kategori beban' 'sesudah=null')" "1"
 
+# 5. Pembatalan transaksi: beban operasional mencatat status sebelum/sesudah.
+sqlite3 "$DB" "INSERT INTO kategori_beban (nama_kategori,kode_akun_terkait,anggaran_tahunan) VALUES ('Beban Uji','6.1.02.01',0);"
+BID=$(sqlite3 "$DB" "SELECT id FROM kategori_beban WHERE nama_kategori='Beban Uji';")
+sqlite3 "$DB" "INSERT INTO beban_operasional (tanggal_beban,keterangan,kategori_beban_id,jumlah,status_batal) VALUES ('2026-01-10','Beban uji batal',$BID,50000,0);"
+OID=$(sqlite3 "$DB" "SELECT id FROM beban_operasional WHERE keterangan='Beban uji batal';")
+sqlite3 "$DB" "INSERT INTO jurnal_umum (tanggal,nomor_bukti,kode_akun,keterangan,debit,kredit) VALUES ('2026-01-10','BBN-$OID','6.1.02.01','Beban uji',50000,0),('2026-01-10','BBN-$OID','1.1.01.01','Beban uji',0,50000);"
+tok=$(csrf beban/form_beban)
+curl -s -b "$J" -o /dev/null -X POST --data-urlencode "csrf_token=$tok" --data-urlencode "id=$OID" "$BASE/sistem/proses/beban/hapus_beban.php"
+cek "log batal beban" "$(log_ada 'Hapus beban' 'status_batal":1')" "1"
+cek "beban dibatalkan" "$(sqlite3 "$DB" "SELECT status_batal FROM beban_operasional WHERE id=$OID;")" "1"
+cek "jurnal pembalik" "$(sqlite3 "$DB" "SELECT count(*) FROM jurnal_umum WHERE nomor_bukti='BATAL-BBN-$OID';")" "2"
+
 if grep -qiE "fatal error|uncaught" "$TMP/server.log"; then echo "GAGAL: fatal error pada log"; gagal=$((gagal+1)); fi
 if [ "$gagal" -eq 0 ]; then echo "LULUS: jejak audit before/after data master (A-15)."; exit 0; fi
 echo "GAGAL: $gagal pemeriksaan."; exit 1

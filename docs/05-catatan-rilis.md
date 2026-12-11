@@ -136,3 +136,14 @@ Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar si
 | Integritas | `PRAGMA integrity_check` menjawab `ok` |
 | Kesehatan | Halaman login 200; halaman pinjaman tanpa sesi dialihkan 302 ke login; tidak ada galat baru pada `php_error.log` |
 | Catatan | Pinjaman lama tetap tanpa jadwal sampai kontraknya dilengkapi dari halaman detail; jadwal tidak dapat disusun ulang bila sudah ada pembayaran pokok |
+
+## 14. Deploy dan verifikasi live (12 Desember 2026) — perubahan kontrak A-07
+
+| Langkah | Hasil |
+|---|---|
+| Backup basis data | `sistem/database/pre_ubahkontrak_20261212_004821.sqlite` (`.backup`) |
+| Kode terpasang | commit `9003e88`, rsync tanpa menyentuh basis data/unggahan |
+| Migrasi live | Tabel `riwayat_kontrak_pinjaman` dibuat; kolom kontrak tetap utuh |
+| Integritas | `PRAGMA integrity_check` menjawab `ok` |
+| Kesehatan | Halaman login 200; tidak ada galat baru pada `php_error.log` |
+| Catatan | Perubahan kontrak hanya menyentuh angsuran yang belum dibayar; angsuran lama dan pembayaran tetap utuh |

@@ -108,7 +108,13 @@ WHERE p.id IS NULL;
 
 Pola yang sama dipakai untuk `detail_pembelian`, `pembayaran_angsuran`, `aset_tetap_penyusutan`, dan `histori_shu_anggota`.
 
-## 5. Batas yang belum dikerjakan (A-04)
+## 5. Pemeriksaan integritas (A-04)
 
-- `REFERENCES`/`ON DELETE` belum ditambahkan ke skema. Menambahkannya pada basis data lama memerlukan audit orphan dan uji migrasi.
+Pemeliharaan Data memuat kartu **Integritas Relasi Data** yang memeriksa 23 relasi logis
+(detail transaksi, pembayaran, penyusutan, jurnal, SHU, poin, pengguna, catatan pengawas)
+dan melaporkan jumlah baris yatim per relasi. Uji regresi: `tests/uji_integritas.sh`.
+
+## 6. Batas yang belum dikerjakan (A-04)
+
+- `REFERENCES`/`ON DELETE` belum ditambahkan ke skema. Menambahkannya pada basis data lama memerlukan keputusan, audit orphan (sudah tersedia), dan uji migrasi.
 - ERD konseptual, logis, dan fisik belum dipisahkan menjadi tiga gambar terpisah; README memuat ERD logis dan dokumen ini memuat status fisik.

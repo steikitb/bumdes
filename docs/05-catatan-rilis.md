@@ -41,6 +41,7 @@ Laporan status tercetak: `docs/Laporan-Status-Revisi-1-2026-12-11.pdf`.
 | `tests/uji_akses_peran.sh` | 36 pemeriksaan matriks akses admin/pengurus/pengawas/kasir, sesi, AJAX, ekspor audit | `bash tests/uji_akses_peran.sh` |
 | `tests/uji_nomor_faktur.sh` | Data lama utuh, indeks bertahap, trigger, indeks penuh pada basis data bersih | `bash tests/uji_nomor_faktur.sh` |
 | `tests/uji_perlengkapan.sh` | RK-02: stok berkurang, jurnal seimbang, selisih lebih ditolak | `bash tests/uji_perlengkapan.sh` |
+| `tests/uji_integritas.sh` | A-04: deteksi dan pembersihan baris yatim | `bash tests/uji_integritas.sh` |
 
 Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar dengan kode 1 bila ada kegagalan.
 
@@ -49,11 +50,17 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 - Akses baca pengurus/pengawas ke laporan, jurnal, log, dan catatan pengawas diterapkan beserta pembatasan tulis catatan pengawas.
 - Artefak `docs/` dan koreksi README/panduan ikut di commit ini.
 
-## 6. Sisa pekerjaan yang memerlukan keputusan atau spesifikasi
+## 6. Tahap 1: integritas data dan kesiapan luring
+
+- **A-04:** `sistem/fungsi/integritas_fungsi.php` memeriksa 23 relasi logis dan menampilkan baris yatim di Pemeliharaan Data. Constraint FK fisik tetap menunggu keputusan.
+- **A-16:** kartu **Kesiapan Luring** memeriksa quick_check SQLite, izin tulis basis data, kelengkapan aset lokal, rujukan CDN, cadangan otomatis terakhir, dan PDO SQLite. Ini bukan pengganti UAT/perangkat mitra.
+- Uji baru: `tests/uji_integritas.sh` (deteksi dan pembersihan baris yatim).
+
+## 7. Sisa pekerjaan yang memerlukan keputusan atau spesifikasi
 
 | ID | Sisa pekerjaan | Jenis |
 |---|---|---|
-| A-04 | Constraint foreign key fisik dan pemeriksaan orphan otomatis | Keputusan skema/migrasi |
+| A-04 | Constraint foreign key fisik (audit orphan sudah tersedia) | Keputusan skema/migrasi |
 | A-05 | Pengesahan ahli atas COA dan matriks posting | Validasi eksternal |
 | A-06 | Produk simpanan wajib pinjaman, tarif dengan tanggal efektif | Keputusan produk |
 | A-07 | Kontrak pinjaman pihak luar (jadwal, grace period, reklasifikasi) | Fitur baru |
@@ -65,7 +72,7 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 | A-16 | UAT, uji perangkat mitra, dan validasi luring | Validasi lapangan |
 | D-10 | Pembersihan nomor faktur lama bila ingin indeks unik penuh | Keputusan data |
 
-## 7. Deploy dan verifikasi live (11 Desember 2026)
+## 8. Deploy dan verifikasi live (11 Desember 2026)
 
 | Langkah | Hasil |
 |---|---|
@@ -77,7 +84,7 @@ Keduanya memakai basis data sementara (tidak menyentuh data kerja) dan keluar de
 | Uji trigger live | Insert nomor lama ditolak, transaksi diuji lalu di-rollback |
 | Kesehatan | Halaman login dan aset 200; tidak ada galat baru pada `php_error.log` |
 
-## 8. Verifikasi ulang sumber 63 modul (11 Desember 2026)
+## 9. Verifikasi ulang sumber 63 modul (11 Desember 2026)
 
 Berkas `Kode_Perbaikan_per_Modul.zip` dibandingkan dengan repositori memakai SHA-256 yang tercantum pada tiap dokumen.
 
@@ -87,13 +94,13 @@ Berkas `Kode_Perbaikan_per_Modul.zip` dibandingkan dengan repositori memakai SHA
 
 D-22 diuji ulang (RK-02): stok 10 menjadi 7, jurnal Rp15.000 seimbang, hitung fisik melebihi stok ditolak tanpa perubahan. Uji ini kini otomatis di `tests/uji_perlengkapan.sh`.
 
-## 9. Catatan insiden deploy (11 Desember 2026)
+## 10. Catatan insiden deploy (11 Desember 2026)
 
 Saat menyinkronkan dokumentasi, `rsync` dijalankan dengan dua sumber (`README.md docs/`). Akibatnya isi `docs/` sempat tersalin ke akar situs, sehingga laporan status dan berkas matriks dapat diakses publik dari akar `bumdes/` selama kurang lebih 13 menit. Tidak ada basis data, kredensial, atau unggahan yang tersentuh.
 
 Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar situs kembali 404 untuk berkas tersebut. Untuk mencegah pengulangan, deploy kini memakai `deploy.sh` yang menyalin satu akar proyek dan tidak pernah memakai `--delete`.
 
-## 10. Catatan operasional
+## 11. Catatan operasional
 
 1. Indeks unik nomor faktur belum dibuat karena data lama memuat nomor ganda; nomor baru tetap unik.
 2. Migrasi label akun mengubah nama tampilan pada mode koperasi, bukan kode akun.

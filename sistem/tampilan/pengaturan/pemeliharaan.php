@@ -1,6 +1,7 @@
 <?php
 $judulHalaman = 'Pemeliharaan Data (Backup, Restore & Reset)';
 cekAkses('admin');
+require_once SISTEM_PATH . '/fungsi/integritas_fungsi.php';
 
 $db_dir = getenv('DATABASE_DIR') ?: SISTEM_PATH . '/database';
 $backup_config_path = $db_dir . '/backup_config.json';
@@ -31,6 +32,49 @@ try {
 if ($indeks_nomor['penuh']) { $status_indeks = 'Indeks unik penuh'; }
 elseif ($indeks_nomor['bertahap']) { $status_indeks = 'Indeks unik transaksi baru'; }
 else { $status_indeks = 'Belum aktif'; }
+
+$integritas = [];
+$total_orphan = 0;
+try {
+    $integritas = jalankanPemeriksaanIntegritas();
+    foreach ($integritas as $baris) { $total_orphan += $baris['jumlah']; }
+} catch (Throwable $e) {
+    error_log('Pemeriksaan integritas gagal: ' . $e->getMessage());
+}
+
+$kesiapan = [];
+$berkas_db = (getenv('DATABASE_DIR') ?: SISTEM_PATH . '/database') . '/koperasi.sqlite';
+$kesiapan[] = ['label' => 'Berkas basis data dapat ditulis', 'nilai' => is_writable($berkas_db) ? 'Ya' : 'Tidak', 'ok' => is_writable($berkas_db)];
+try {
+    $qc = getKoneksi()->query('PRAGMA quick_check')->fetchColumn();
+    $kesiapan[] = ['label' => 'Pemeriksaan cepat SQLite', 'nilai' => (string)$qc, 'ok' => strtolower((string)$qc) === 'ok'];
+} catch (Throwable $e) {
+    $kesiapan[] = ['label' => 'Pemeriksaan cepat SQLite', 'nilai' => 'Gagal: ' . $e->getMessage(), 'ok' => false];
+}
+$aset_lokal = ['publik/aset/css/tailwind.min.css', 'publik/aset/css/daisyui-4.10.1.full.css', 'publik/aset/js/chart-4.4.7.umd.js', 'publik/aset/js/tom-select-2.3.1.complete.min.js', 'publik/aset/fontawesome/css/all.min.css'];
+$aset_hilang = [];
+foreach ($aset_lokal as $relatif) {
+    if (!is_file(dirname(SISTEM_PATH) . '/' . $relatif)) { $aset_hilang[] = basename($relatif); }
+}
+$kesiapan[] = ['label' => 'Aset antarmuka tersedia lokal', 'nilai' => empty($aset_hilang) ? 'Lengkap' : 'Hilang: ' . implode(', ', $aset_hilang), 'ok' => empty($aset_hilang)];
+$header_sumber = @file_get_contents(SISTEM_PATH . '/tampilan/komponen/header.php') ?: '';
+$cdn = preg_match('/(cdn\.|unpkg|jsdelivr|fonts\.googleapis)/i', $header_sumber) === 1;
+$kesiapan[] = ['label' => 'Tidak memuat aset CDN', 'nilai' => $cdn ? 'Masih ada rujukan CDN' : 'Lokal', 'ok' => !$cdn];
+$cadangan_terakhir = 'Belum diatur';
+$cadangan_ok = null;
+if (!empty($auto_backup_path) && is_dir($auto_backup_path)) {
+    $daftar = glob(rtrim($auto_backup_path, '/\\') . '/*.sqlite');
+    if (!empty($daftar)) {
+        usort($daftar, function ($a, $b) { return filemtime($b) <=> filemtime($a); });
+        $cadangan_terakhir = basename($daftar[0]) . ' (' . date('d-m-Y H:i', filemtime($daftar[0])) . ')';
+        $cadangan_ok = true;
+    } else {
+        $cadangan_terakhir = 'Folder ada, belum ada berkas .sqlite';
+        $cadangan_ok = false;
+    }
+}
+$kesiapan[] = ['label' => 'Cadangan otomatis terakhir', 'nilai' => $cadangan_terakhir, 'ok' => $cadangan_ok];
+$kesiapan[] = ['label' => 'PHP dan PDO SQLite', 'nilai' => PHP_VERSION . ' / ' . (extension_loaded('pdo_sqlite') ? 'aktif' : 'tidak aktif'), 'ok' => extension_loaded('pdo_sqlite')];
 ?>
 
 <h1 class="text-3xl font-bold mb-6"><?= $judulHalaman ?></h1>
@@ -121,6 +165,47 @@ else { $status_indeks = 'Belum aktif'; }
         <div class="card-actions justify-end mt-4">
             <a href="<?= BASE_URL ?>sistem/proses/pengaturan/audit_nomor_faktur.php?export=csv" class="btn btn-outline btn-sm"><i class="fas fa-file-csv mr-1"></i> Unduh Audit Nomor Ganda (CSV)</a>
         </div>
+    </div>
+</div>
+
+<div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card-body">
+        <h2 class="card-title"><i class="fas fa-link mr-2"></i> 6. Integritas Relasi Data</h2>
+        <p class="text-sm my-2">Skema belum memakai constraint foreign key fisik. Pemeriksaan ini mencari baris yatim pada relasi utama tanpa mengubah data.</p>
+        <?php if ($total_orphan === 0): ?>
+            <div class="alert alert-success text-sm"><span>Tidak ditemukan baris yatim pada <?= count($integritas) ?> relasi yang diperiksa.</span></div>
+        <?php else: ?>
+            <div class="alert alert-warning text-sm"><span>Ditemukan <?= number_format($total_orphan, 0, ',', '.') ?> baris yatim. Periksa tabel di bawah sebelum menambah constraint foreign key.</span></div>
+        <?php endif; ?>
+        <div class="overflow-x-auto mt-3">
+            <table class="table table-xs">
+                <thead><tr><th>Relasi</th><th class="text-right">Yatim</th><th>Status</th></tr></thead>
+                <tbody>
+                <?php foreach ($integritas as $baris): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($baris['label']) ?></td>
+                        <td class="text-right font-mono"><?= number_format($baris['jumlah'], 0, ',', '.') ?></td>
+                        <td><?= $baris['jumlah'] === 0 ? '<span class="badge badge-success badge-sm">OK</span>' : '<span class="badge badge-warning badge-sm">Periksa</span>' ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card-body">
+        <h2 class="card-title"><i class="fas fa-shield-alt mr-2"></i> 7. Kesiapan Luring</h2>
+        <p class="text-sm my-2">Pemeriksaan teknis kesiapan operasi luring. Ini bukan pengganti UAT dan uji perangkat mitra.</p>
+        <ul class="list-disc list-inside text-sm space-y-1">
+            <?php foreach ($kesiapan as $item): ?>
+                <li>
+                    <?= htmlspecialchars($item['label']) ?>:
+                    <span class="<?= $item['ok'] === false ? 'text-error font-semibold' : 'text-base-content/80' ?>"><?= htmlspecialchars($item['nilai']) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
     </div>
 </div>
 

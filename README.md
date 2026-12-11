@@ -84,7 +84,7 @@ Database desktop disimpan di direktori `userData` Electron, dengan backup otomat
 
 - **Panduan pengguna** — [`panduan/`](panduan/_sidebar.md); juga dapat dibuka dari menu **Panduan** di aplikasi.
 - **Desain sistem** — [Use Case, DFD, dan ERD](#use-case-diagram-dfd-dan-erd), ditulis dengan Mermaid dan dapat dirender langsung di GitHub.
-- **Uji regresi** — `bash tests/uji_akses_peran.sh`, `bash tests/uji_nomor_faktur.sh`, `bash tests/uji_perlengkapan.sh`, `bash tests/uji_integritas.sh`, dan `bash tests/uji_parameter_bunga.sh` (memakai basis data sementara).
+- **Uji regresi** — `bash tests/uji_akses_peran.sh`, `bash tests/uji_nomor_faktur.sh`, `bash tests/uji_perlengkapan.sh`, `bash tests/uji_integritas.sh`, `bash tests/uji_parameter_bunga.sh`, dan `bash tests/uji_pinjaman_pihak_luar.sh` (memakai basis data sementara).
 
 ---
 

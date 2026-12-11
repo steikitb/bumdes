@@ -72,6 +72,7 @@ require_once SISTEM_PATH . '/../vendor/autoload.php';
 require_once SISTEM_PATH . '/konfigurasi/database.php';
 require_once SISTEM_PATH . '/fungsi/database_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/parameter_bunga_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/pinjaman_pihak_luar_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/autentikasi_fungsi.php';
 
 function auto_migrate_database() {
@@ -123,7 +124,9 @@ function auto_migrate_database() {
             // [PERBAIKAN D-10] Penomoran bukti berurutan per jenis bukti dan per tahun
             "CREATE TABLE IF NOT EXISTS nomor_urut (awalan TEXT NOT NULL, tahun TEXT NOT NULL, nilai INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (awalan, tahun))",
             // [PERBAIKAN A-06] Parameter bunga/imbalan bertanggal efektif
-            "CREATE TABLE IF NOT EXISTS parameter_bunga (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))"
+            "CREATE TABLE IF NOT EXISTS parameter_bunga (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))",
+            // [PERBAIKAN A-07] Jadwal angsuran kontrak pinjaman pihak luar
+            "CREATE TABLE IF NOT EXISTS jadwal_angsuran_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER NOT NULL, angsuran_ke INTEGER NOT NULL, tanggal_jatuh_tempo TEXT NOT NULL, pokok REAL NOT NULL, bunga REAL NOT NULL, total REAL NOT NULL, UNIQUE(pinjaman_id, angsuran_ke))"
                     ];
 
         foreach ($schemas as $q) {
@@ -156,6 +159,19 @@ function auto_migrate_database() {
             if (!in_array('biaya_admin', $colNamesPinjaman)) { eksekusi("ALTER TABLE pinjaman_anggota ADD COLUMN biaya_admin REAL DEFAULT 0"); }
             if (!in_array('metode_pencairan', $colNamesPinjaman)) { eksekusi("ALTER TABLE pinjaman_anggota ADD COLUMN metode_pencairan TEXT DEFAULT 'Tunai'"); }
             if (!in_array('kode_akun_bank', $colNamesPinjaman)) { eksekusi("ALTER TABLE pinjaman_anggota ADD COLUMN kode_akun_bank TEXT NULL"); }
+        }
+
+        // [PERBAIKAN A-07] Master kontrak pinjaman pihak luar. Baris lama tetap valid
+        // dengan jangka 0 (jadwal belum ada) dan dapat dilengkapi dari halaman detail.
+        $colsPinjamanDiterima = query("PRAGMA table_info(pinjaman_diterima)");
+        $colNamesPinjamanDiterima = array_column($colsPinjamanDiterima, 'name');
+        if (!empty($colNamesPinjamanDiterima)) {
+            if (!in_array('nomor_kontrak', $colNamesPinjamanDiterima)) { eksekusi("ALTER TABLE pinjaman_diterima ADD COLUMN nomor_kontrak TEXT NULL"); }
+            if (!in_array('bunga_persen_tahun', $colNamesPinjamanDiterima)) { eksekusi("ALTER TABLE pinjaman_diterima ADD COLUMN bunga_persen_tahun REAL DEFAULT 0"); }
+            if (!in_array('jangka_waktu_bulan', $colNamesPinjamanDiterima)) { eksekusi("ALTER TABLE pinjaman_diterima ADD COLUMN jangka_waktu_bulan INTEGER DEFAULT 0"); }
+            if (!in_array('metode_bunga', $colNamesPinjamanDiterima)) { eksekusi("ALTER TABLE pinjaman_diterima ADD COLUMN metode_bunga TEXT DEFAULT 'flat'"); }
+            if (!in_array('grace_periode_bulan', $colNamesPinjamanDiterima)) { eksekusi("ALTER TABLE pinjaman_diterima ADD COLUMN grace_periode_bulan INTEGER DEFAULT 0"); }
+            if (!in_array('biaya_admin', $colNamesPinjamanDiterima)) { eksekusi("ALTER TABLE pinjaman_diterima ADD COLUMN biaya_admin REAL DEFAULT 0"); }
         }
 
         $colsSimpanan = query("PRAGMA table_info(simpanan)");

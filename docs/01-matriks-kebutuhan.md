@@ -8,7 +8,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 |---|---|---|---|---|---|
 | G-01 | Penilaian kesehatan sesuai pedoman koperasi | Laporan §I A-14 | `laporan/laporan_tingkat_kesehatan.php` | Pemeriksaan label mode koperasi | Selesai (label analisis internal) |
 | G-02 | COA koperasi & pemetaan valid | Laporan §I A-05 | `inti/inisialisasi.php`, `pengaturan/form_pengaturan_kebijakan.php` | Penyiapan T1/T6, audit mapping | Selesai teknis; validasi ahli belum |
-| G-03 | Pinjaman pendanaan pihak luar | Laporan §I A-07 | `proses/pinjaman/tambah_pinjaman.php` | TF-PJ-06 | Sebagian (validasi nominal) |
+| G-03 | Pinjaman pendanaan pihak luar | Laporan §I A-07 | `proses/pinjaman/tambah_pinjaman.php`, `fungsi/pinjaman_pihak_luar_fungsi.php` | TF-PJ-06, `tests/uji_pinjaman_pihak_luar.sh` | Selesai teknis (kontrak, jadwal, reklasifikasi) |
 | G-04 | Perpajakan | Laporan §I A-09 | `jurnal/form_pajak.php` (PPh badan) | — | Belum (rezim pajak) |
 | G-05 | Penggajian bruto & potongan | Laporan §I A-09 | `proses/karyawan/penggajian_proses.php` | AK-16 | Selesai untuk kasbon |
 | G-06 | Simpan pinjam tertutup & batas bunga | Laporan §I A-06 | `tambah_pinjaman.php`, `tambah_transaksi.php` | TF-PJ-01, TF-SP-04 | Selesai teknis |
@@ -32,7 +32,7 @@ Matriks ini adalah artefak A-02. Kode `G-xx` adalah kesenjangan pada laporan sum
 | A-04 | Model data & integritas referensial | `docs/02-kamus-data.md` | Selesai dokumentasi; FK fisik belum |
 | A-05 | COA koperasi | `inti/inisialisasi.php` | Selesai teknis; validasi ahli belum |
 | A-06 | Aturan simpan pinjam | D-18, `parameter_bunga_fungsi.php`, halaman Parameter Bunga | Selesai teknis (tarif bertanggal efektif); keputusan produk simpanan wajib pinjaman belum |
-| A-07 | Kontrak pinjaman pihak luar | — | Belum (skema & fitur baru) |
+| A-07 | Kontrak pinjaman pihak luar | `pinjaman_pihak_luar_fungsi.php`, halaman detail pinjaman | Selesai teknis dengan asumsi default; contoh kontrak nyata belum |
 | A-08 | Penyisihan & umur piutang | `laporan_umur_piutang.php` | Selesai |
 | A-09 | Perpajakan | — | Belum (kebijakan pajak) |
 | A-10 | Register perlengkapan | D-22 | Selesai |

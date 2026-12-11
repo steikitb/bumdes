@@ -137,12 +137,12 @@ $deadline_quarterly = (clone $end_of_quarter)->modify('first day of next month')
 $deadline_annual = new DateTime(($now->format('Y') + 1) . '-04-30');
 $days_to_quarterly = $now->diff($deadline_quarterly)->format('%R%a');
 $days_to_annual = $now->diff($deadline_annual)->format('%R%a');
-// [PERBAIKAN D-26] Pengingat laporan semesteran Unit Simpan Pinjam: semester I (Januari-Juni)
-// paling lambat 20 Juli; semester II (Juli-Desember) paling lambat 20 Januari tahun berikutnya.
-$current_semester = ((int)$now->format('n') <= 6) ? 1 : 2;
-$deadline_semester = ($current_semester === 1)
-    ? new DateTime($now->format('Y') . '-07-20')
-    : new DateTime(($now->format('Y') + 1) . '-01-20');
+// [PERBAIKAN D-26 / R-08] Permenkop 2/2024 Pasal 11: laporan semester Januari-Juni
+// jatuh tempo 20 Juli; tidak ada tenggat semester II — periode Juli-Desember masuk
+// laporan tahunan (30 April). Triwulan IV juga tidak punya tenggat 20 Januari.
+$kuartal_berlaku = $current_quarter < 4;
+$semester_berlaku = (int)$now->format('n') <= 6;
+$deadline_semester = new DateTime($now->format('Y') . '-07-20');
 $days_to_semester = $now->diff($deadline_semester)->format('%R%a');
 
 $surat_masuk_baru = query("SELECT COUNT(id) as total FROM adm_surat_masuk WHERE tanggal_masuk >= date('now', '-7 days')")[0]['total'] ?? 0;
@@ -281,13 +281,15 @@ document.addEventListener("DOMContentLoaded", function() {
         <div class="card-body p-5">
             <h3 class="font-bold border-b pb-2 text-lg text-primary"><i class="fas fa-bell mr-2"></i>Pengingat Laporan</h3>
             <div class="flex flex-col gap-3 text-sm mt-4">
+                <?php if ($kuartal_berlaku): ?>
                 <div class="flex justify-between items-center bg-base-200 p-2 rounded">
-                    <span class="font-semibold">Laporan Triwulan <?= $current_quarter ?></span> 
+                    <span class="font-semibold">Laporan Triwulan <?= $current_quarter ?></span>
                     <span class="badge <?= (int)$days_to_quarterly < 0 ? 'badge-error' : 'badge-info' ?> font-bold"><?= (int)$days_to_quarterly < 0 ? 'Terlambat ' . abs((int)$days_to_quarterly) : $days_to_quarterly ?> hari</span>
                 </div>
-                <?php if (MODE_ENTITAS !== 'BUMDes'): ?>
+                <?php endif; ?>
+                <?php if (MODE_ENTITAS !== 'BUMDes' && $semester_berlaku): ?>
                 <div class="flex justify-between items-center bg-base-200 p-2 rounded">
-                    <span class="font-semibold">Laporan Semester <?= $current_semester ?> USP</span>
+                    <span class="font-semibold">Laporan Semester I USP</span>
                     <span class="badge <?= (int)$days_to_semester < 0 ? 'badge-error' : 'badge-info' ?> font-bold"><?= (int)$days_to_semester < 0 ? 'Terlambat ' . abs((int)$days_to_semester) : $days_to_semester ?> hari</span>
                 </div>
                 <?php endif; ?>

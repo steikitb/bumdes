@@ -124,3 +124,14 @@ Tindakan: berkas liar dihapus, `docs/` disalin ke lokasi yang benar, dan akar si
 | Integritas | `PRAGMA integrity_check` menjawab `ok` |
 | Kesehatan | Halaman login 200; halaman parameter tanpa sesi dialihkan 302 ke login; tidak ada galat baru pada `php_error.log` |
 | Catatan | Riwayat tarif mulai kosong selain nilai awal; perubahan berikutnya dicatat bertanggal efektif |
+
+## 13. Deploy dan verifikasi live (12 Desember 2026) — A-07
+
+| Langkah | Hasil |
+|---|---|
+| Backup basis data | `sistem/database/pre_pinjamanluar_20261212_001946.sqlite` (`.backup`) |
+| Kode terpasang | commit `25731b1`, `deploy.sh` |
+| Migrasi live | Kolom kontrak pada `pinjaman_diterima` (nomor kontrak, bunga, jangka, metode, tenggang, biaya admin) dan tabel `jadwal_angsuran_pinjaman` dibuat |
+| Integritas | `PRAGMA integrity_check` menjawab `ok` |
+| Kesehatan | Halaman login 200; halaman pinjaman tanpa sesi dialihkan 302 ke login; tidak ada galat baru pada `php_error.log` |
+| Catatan | Pinjaman lama tetap tanpa jadwal sampai kontraknya dilengkapi dari halaman detail; jadwal tidak dapat disusun ulang bila sudah ada pembayaran pokok |

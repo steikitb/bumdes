@@ -66,13 +66,13 @@ Dua mode entitas tersedia: **Koperasi** dan **BUMDes** (istilah serta pemetaan a
 
 ## Mode Desktop
 
-```bash
-npm install
-npm start          # Electron + PHP built-in server
-npm run build:win  # installer Windows (NSIS)
-```
+Build installer dilakukan di Windows, atau di Linux dengan `wine` terpasang.
 
-Database desktop disimpan di direktori `userData` Electron, dengan backup otomatis saat aplikasi ditutup.
+1. Pasang Node.js 20+ lalu jalankan `npm install`.
+2. Unduh PHP 8.2 untuk Windows (x64, thread safe, VS16) dari <https://windows.php.net/download/>, lalu ekstrak ke folder `php/` di akar proyek sehingga tersedia `php/php.exe` dan `php/php.ini`. Ekstensi yang harus aktif: `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `curl`, `fileinfo`, `zip`, dan `gd`. Folder `php/` tidak di-commit karena berisi biner pihak ketiga.
+3. Jalankan `npm start` untuk mode desktop, atau `npm run build:win` untuk membuat installer NSIS di `dist/`.
+
+Database desktop disimpan di direktori `userData` Electron, dengan backup otomatis saat aplikasi ditutup. `sistem/database/` dan `publik/unggahan/` tidak ikut dipaketkan; instalasi baru membuat basis data kosong beserta bagan akun dan akun admin bawaan.
 
 ## Keamanan
 

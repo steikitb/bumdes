@@ -27,10 +27,13 @@
       "sistem/**/*",
       "publik/**/*",
       "vendor/**/*",
-      "panduan/**/*"
+      "panduan/**/*",
+      "!sistem/database/**",
+      "!publik/unggahan/**"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,

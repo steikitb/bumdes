@@ -17,3 +17,8 @@ publik/unggahan/*
 *.tmp
 node_modules/
 .tooling/
+
+# Build desktop
+dist/
+php/
+*.nsis.7z

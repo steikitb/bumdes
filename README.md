@@ -54,7 +54,6 @@ Dua mode entitas tersedia: **Koperasi** dan **BUMDes** (istilah serta pemetaan a
 │   ├── alat/                # skrip pemeliharaan (migrasi FK, ekspor SIMKOPDES)
 │   └── database/            # koperasi.sqlite (tidak di-commit)
 ├── panduan/                 # dokumentasi pengguna (Markdown)
-├── docs/                    # matriks kebutuhan dan catatan rilis
 ├── tests/                   # skrip uji regresi (memakai basis data sementara)
 ├── sumber_aset/             # sumber CSS Tailwind (input npm run build:css)
 ├── vendor/                  # dependensi Composer
@@ -93,7 +92,6 @@ Database desktop disimpan di direktori `userData` Electron, dengan backup otomat
 - **Panduan pengguna** — [`panduan/`](panduan/_sidebar.md); juga dapat dibuka dari menu **Panduan** di aplikasi.
 - **Desain sistem** — [Use Case, DFD, dan ERD](#use-case-diagram-dfd-dan-erd), ditulis dengan Mermaid dan dapat dirender langsung di GitHub.
 - **Uji regresi** — `bash tests/uji_akses_peran.sh`, `bash tests/uji_coa_label_koperasi.sh`, `bash tests/uji_fk.sh`, `bash tests/uji_integritas.sh`, `bash tests/uji_jejak_audit.sh`, `bash tests/uji_kesehatan.sh`, `bash tests/uji_kesehatan_tampilan.sh`, `bash tests/uji_nomor_faktur.sh`, `bash tests/uji_pajak_rezim.sh`, `bash tests/uji_parameter_bunga.sh`, `bash tests/uji_penyisihan.sh`, `bash tests/uji_perlengkapan.sh`, `bash tests/uji_pinjaman_pihak_luar.sh`, `bash tests/uji_potongan_pph.sh`, `bash tests/uji_ppn.sh`, `bash tests/uji_reset_fk.sh`, `bash tests/uji_shu.sh`, dan `bash tests/uji_simkopdes.sh` (memakai basis data sementara).
-- **Status dan catatan rilis** — [`docs/05-catatan-rilis.md`](docs/05-catatan-rilis.md).
 
 ---
 

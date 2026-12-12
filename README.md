@@ -41,19 +41,27 @@ Dua mode entitas tersedia: **Koperasi** dan **BUMDes** (istilah serta pemetaan a
 │   ├── proses.php           # router aksi POST
 │   ├── ajax.php             # router endpoint AJAX
 │   ├── router.php           # router PHP built-in server
+│   ├── cek.php              # diagnostik ketidakseimbangan neraca (admin)
 │   ├── aset/                # CSS/JS/gambar
 │   └── unggahan/            # unggahan pengguna (tidak di-commit)
 ├── sistem/
 │   ├── inti/                # bootstrap, koneksi, migrasi skema
 │   ├── konfigurasi/         # lokasi database
-│   ├── fungsi/              # helper database & autentikasi/RBAC
+│   ├── fungsi/              # helper database, autentikasi/RBAC, pajak, kesehatan
 │   ├── proses/              # handler aksi per modul
 │   ├── ajax/                # endpoint AJAX
 │   ├── tampilan/            # view per modul + komponen layout
+│   ├── alat/                # skrip pemeliharaan (migrasi FK, ekspor SIMKOPDES)
 │   └── database/            # koperasi.sqlite (tidak di-commit)
 ├── panduan/                 # dokumentasi pengguna (Markdown)
+├── docs/                    # matriks kebutuhan, catatan rilis, riset regulasi
+├── tests/                   # skrip uji regresi (memakai basis data sementara)
+├── sumber_aset/             # sumber CSS Tailwind (input npm run build:css)
 ├── vendor/                  # dependensi Composer
-└── main.js                  # entry Electron
+├── deploy.sh                # sinkronisasi aman ke server (rsync)
+├── main.js                  # entry Electron
+├── package.json             # dependensi Node + konfigurasi electron-builder
+└── tailwind.config.js       # konfigurasi Tailwind
 ```
 
 ## Instalasi Web

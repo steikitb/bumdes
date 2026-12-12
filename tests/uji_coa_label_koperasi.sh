@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Uji regresi R-04: label akun mode Koperasi, termasuk 19 akun lama (D-27).
 # Memastikan (1) seed 64 akun bebas istilah BUMDes, (2) akun lama di-rename
-# persis seperti lampiran/migrasi-akun-lama.csv, (3) artefak dan kode tidak drift.
+# persis seperti tests/fixtures/migrasi-akun-lama.csv, (3) artefak dan kode tidak drift.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d /tmp/uji-coa-label-XXXXXX)
@@ -24,7 +24,7 @@ SISA=$(sqlite3 "$DB" "SELECT COUNT(*) FROM daftar_akun WHERE nama_akun GLOB '*De
 # 2. Sisipkan 19 akun lama dengan nama BUMDes, jalankan migrasi, bandingkan dengan artefak.
 php -r '
 require $argv[1] . "/sistem/inti/inisialisasi.php";
-$berkas = $argv[1] . "/docs/riset/lampiran/migrasi-akun-lama.csv";
+$berkas = $argv[1] . "/tests/fixtures/migrasi-akun-lama.csv";
 $fh = fopen($berkas, "r");
 $kepala = fgetcsv($fh, null, ",", "\"", "");
 while (($r = fgetcsv($fh, null, ",", "\"", "")) !== false) {
@@ -40,7 +40,7 @@ php -r 'require $argv[1] . "/sistem/inti/inisialisasi.php";' "$ROOT" || { echo "
 
 php -r '
 require $argv[1] . "/sistem/inti/inisialisasi.php";
-$berkas = $argv[1] . "/docs/riset/lampiran/migrasi-akun-lama.csv";
+$berkas = $argv[1] . "/tests/fixtures/migrasi-akun-lama.csv";
 $fh = fopen($berkas, "r");
 fgetcsv($fh, null, ",", "\"", "");
 $gagal = 0; $jumlah = 0;

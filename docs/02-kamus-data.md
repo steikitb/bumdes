@@ -120,5 +120,5 @@ dan melaporkan jumlah baris yatim per relasi. Uji regresi: `tests/uji_integritas
 ## 6. Batas yang belum dikerjakan (A-04)
 
 - `REFERENCES`/`ON DELETE` belum ditambahkan ke skema produksi. Menambahkannya pada basis data lama memerlukan keputusan, audit orphan (sudah tersedia), dan uji migrasi.
-- Alat migrasi FK sudah tersedia dan teruji pada salinan: `sistem/alat/migrasi_fk_sqlite.php` (dry-run default, `--terapkan` untuk eksekusi) + `tests/uji_fk.sh`. Pemetaan 23 relasi, aksi ON DELETE/UPDATE, dan dampak kode pendamping ada di `docs/riset/R-11-sqlite-fk.md`. Pemasangan di produksi tetap keputusan pemilik.
+- Alat migrasi FK sudah tersedia dan teruji pada salinan: `sistem/alat/migrasi_fk_sqlite.php` (dry-run default, `--terapkan` untuk eksekusi) + `tests/uji_fk.sh`. Pemetaan 23 relasi, aksi ON DELETE/UPDATE, dan dampak kode pendamping tercatat pada riset internal (tidak disertakan dalam repositori). Pemasangan di produksi tetap keputusan pemilik.
 - ERD konseptual, logis, dan fisik belum dipisahkan menjadi tiga gambar terpisah; README memuat ERD logis dan dokumen ini memuat status fisik.

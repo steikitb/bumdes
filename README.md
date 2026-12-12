@@ -54,7 +54,7 @@ Dua mode entitas tersedia: **Koperasi** dan **BUMDes** (istilah serta pemetaan a
 │   ├── alat/                # skrip pemeliharaan (migrasi FK, ekspor SIMKOPDES)
 │   └── database/            # koperasi.sqlite (tidak di-commit)
 ├── panduan/                 # dokumentasi pengguna (Markdown)
-├── docs/                    # matriks kebutuhan, catatan rilis, riset regulasi
+├── docs/                    # matriks kebutuhan dan catatan rilis
 ├── tests/                   # skrip uji regresi (memakai basis data sementara)
 ├── sumber_aset/             # sumber CSS Tailwind (input npm run build:css)
 ├── vendor/                  # dependensi Composer

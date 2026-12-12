@@ -6,7 +6,7 @@
 //   php sistem/alat/ekspor_simkopdes.php --tahun=2026 --periode=SEM1 --keluaran=/tmp/ekspor --json
 //
 // Format impor resmi SIMKOPDES belum dipublikasikan; berkas ini untuk lampiran
-// sementara dan catatan pemetaan (docs/riset/R-08-simkopdes.md).
+// sementara; catatan pemetaan disimpan pada riset internal.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);

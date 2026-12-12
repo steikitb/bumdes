@@ -15,7 +15,7 @@ Menutup keputusan: A-05
 
 - **64 akun** bawaan, seluruhnya punya `kelompok_akun` dan `saldo_normal` (tidak ada akun tanpa atribut wajib). Sebaran kelompok: Aset 25, Liabilitas 9, Ekuitas 7, Pendapatan 4, Beban 10, Pendapatan Lain-lain 3, Beban Lain-lain 6. Saldo normal: Debit 36, Kredit 28.
 - Semua akun ber-`unit_usaha = 'Konsolidasi'`. Kolom unit ada, tetapi **belum ada akun khusus Toko/USP**; pemisahan unit saat ini hanya lewat kolom di `daftar_akun`, bukan di transaksi.
-- Mode Koperasi mengganti label **11 akun** (saat seed) dan **19 akun** (migrasi istilah) — total 30 baris rename, kode akun tetap. Setelah rename, **tidak ada lagi istilah BUMDes** (Desa/SPP/UEP/Masyarakat/Pendiri/Bagi Hasil) pada nama efektif mode Koperasi.
+- Mode Koperasi mengganti label **11 akun saat seed** (`$nama_koperasi`) dan **19 akun lama** lewat migrasi istilah D-27 (`$ganti_nama_akun`, hanya berjalan bila basis data sudah memuat akun lama) — kode akun tetap. Pada basis data baru (64 akun seed) tidak tersisa istilah BUMDes. Pada basis data lama, 19 akun hasil migrasi **masih memakai kata Pendiri / Masyarakat / Bagi Hasil** (mis. `3.1.01.02` → "Modal Pendiri A", `3.2.02.04` → "Bagi Hasil Modal Masyarakat C", `2.1.05.02` → "Utang Bagi Hasil Anggota"); istilah "Desa / SPP / UEP" sudah hilang. Penamaan ulang 19 akun itu belum diputuskan → usulan G2-11. Dibuktikan `tests/uji_coa_label_koperasi.sh` (basis data baru vs basis data dengan akun lama).
 - Kode memetakan **50 kunci `akun_map_*`** ke **47 akun**; **3 akun memikul dua peran sekaligus** (lihat §4) dan **17 akun tidak punya kunci pemetaan** (dipakai manual / belum tersambung).
 - Klasifikasi standar (simpanan, SHU, cadangan) **sudah terverifikasi** pada 12 Desember 2026 terhadap Permenkop UKP 2/2024 dan UU 25/1992 — lihat §5. Yang masih menunggu G-2 adalah **pemetaan akun** (terutama Dana Pengurus/Sosial dan akun unit), bukan klasifikasinya.
 
@@ -23,7 +23,8 @@ Menutup keputusan: A-05
 
 - `docs/riset/lampiran/coa-audit.csv` — 64 baris: kode, nama BUMDes, nama efektif Koperasi, kelompok, saldo normal, unit, kategori arus kas, jenis rename, kunci pemetaan, jumlah rujukan kode di luar `inisialisasi.php`, contoh berkas.
 - `docs/riset/lampiran/coa-final.csv` — draf COA final (kode, nama efektif, kelompok, saldo normal, unit, `terkunci=0`, `status_klasifikasi=perlu-validasi-G2`). **Draf**, bukan hasil G-2.
-- `docs/riset/lampiran/migrasi-coa.csv` — 30 baris rename (kode lama = kode baru; hanya nama yang berubah) beserta alasan.
+- `docs/riset/lampiran/migrasi-coa.csv` — **11 baris** rename akun seed 64 (kode lama = kode baru; hanya nama yang berubah) beserta alasan.
+- `docs/riset/lampiran/migrasi-akun-lama.csv` — **19 baris** rename akun lama D-27 (`$ganti_nama_akun`): kode, nama baru mode koperasi, dasar kode, dan catatan istilah yang masih tersisa.
 - `docs/riset/lampiran/pemetaan-akun.csv` — 50 baris `kunci_pengaturan → kode akun`, yaitu peta posting yang **benar-benar dipakai kode** sekarang.
 
 ## 4. Temuan yang perlu perhatian
@@ -72,6 +73,7 @@ Berkas: `lampiran/g2-usulan.csv` (10 butir, kolom status). Ringkasnya:
 | G2-08 | Simpanan berjangka (opsional) | baru `2.1.05.02`, hanya bila produknya ada |
 | G2-09 | Unit per akun | tag Toko/USP pada akun terkait, sisanya Konsolidasi; `1.1.99.00` akun kliring |
 | G2-10 | Porsi pos SHU | menunggu keputusan RAT (G-3), bukan G-2 |
+| G2-11 | Nama 19 akun lama masih beristilah BUMDes | rename tampilan (kode tetap), mis. `3.1.01.02` → "Modal Anggota A", `3.1.02.02` → "Simpanan Wajib Anggota A", `3.2.0x.0x` → "Jasa Anggota …". **Tabrakan kode:** `$ganti_nama_akun` memakai `2.1.05.02` untuk "Utang Bagi Hasil Anggota", sedangkan G2-08 ingin `2.1.05.02` untuk Simpanan Berjangka; pada basis data lama akun G2-08 tidak akan pernah dibuat (seed melewati kode yang sudah ada). Pilih kode lain untuk salah satunya. |
 
 Matriks posting transaksi inti (usulan; jangan dipakai sebelum G-2):
 
@@ -111,7 +113,8 @@ pilihan pengguna). Uji: `tests/uji_perlengkapan.sh` + uji baru yang memastikan s
 | COA (`inisialisasi.php`) | **belum diubah**; menunggu G-2 | `tests/uji_perlengkapan.sh` (COA lengkap) |
 | `lampiran/g2-usulan.csv` | paket keputusan G-2 | — |
 | `lampiran/coa-final.csv` | draf untuk divalidasi ahli | — |
-| `lampiran/migrasi-coa.csv` | peta rename (kode tetap) | — |
+| `lampiran/migrasi-coa.csv` | peta rename 11 akun seed (kode tetap) | — |
+| `lampiran/migrasi-akun-lama.csv` | peta rename 19 akun lama (kode tetap) | `tests/uji_coa_label_koperasi.sh` |
 | `lampiran/pemetaan-akun.csv` | dokumentasi peta posting aktual | — |
 
 Tidak ada perubahan kode pada sesi ini: audit teknis hanya membaca. Perubahan COA adalah T-04 dan menunggu G-2.
@@ -124,6 +127,7 @@ Tidak ada perubahan kode pada sesi ini: audit teknis hanya membaca. Perubahan CO
 | Pemisahan 3 akun bermakna ganda (T1) | pemilik/akuntan | G-2 | biarkan, catat risikonya |
 | Akun per unit Toko/USP (T4) | pemilik | sebelum COA final | semua Konsolidasi |
 | Akun Dana Pendidikan | RAT/pemilik | G-3 | pakai `pos_tambahan` |
+| Penamaan 19 akun lama & kode `2.1.05.02` (G2-11) | pemilik/akuntan | G-2 | biarkan nama lama; jangan aktifkan G2-08 pada basis data lama sampai kode dipisah |
 
 ## 9. Terbuka / blocked
 
@@ -131,3 +135,4 @@ Tidak ada perubahan kode pada sesi ini: audit teknis hanya membaca. Perubahan CO
 - G-2 (validasi ahli) belum ada; COA final tetap draf untuk pemetaan akun dan akun unit.
 - Paket usulan G-2 (10 butir) ada di §5a dan `lampiran/g2-usulan.csv`; belum ada yang diimplementasikan.
 - Unit usaha per akun belum diputuskan (T4); usulan di G2-09.
+- **Koreksi 2026-12-13:** klaim lama "tidak ada lagi istilah BUMDes" tidak berlaku untuk basis data yang punya 19 akun lama (`$ganti_nama_akun`): hasil rename masih memuat "Pendiri/Masyarakat/Bagi Hasil". Diverifikasi `tests/uji_coa_label_koperasi.sh`; dijadikan G2-11, sekaligus tercatat tabrakan kode `2.1.05.02` dengan G2-08.

@@ -154,6 +154,39 @@ if ($total_skor >= 65) {
     $class_bg = 'bg-error text-error-content';
 }
 
+// --- Instrumen resmi (Juknis Deputi 15/2021) hanya untuk mode Koperasi ---
+// Fungsi resmi menerima nilai 1-4 dari kertas kerja pemeriksaan; aplikasi tidak
+// mengarang ambang rasio (lihat R-07). Mode BUMDes tetap memakai skor internal.
+$modeKoperasi = labelEntitas() === 'Koperasi';
+$konfigJuknis = konfigurasiKesehatan()['juknis_2021'];
+$instrumen = null;
+$instrumenGalat = null;
+if ($modeKoperasi && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['hitung_instrumen'])) {
+    $nilaiMasuk = [];
+    $lengkap = true;
+    foreach ($konfigJuknis['indikator'] as $aspek => $grupIndikator) {
+        $nilaiMasuk[$aspek] = [];
+        foreach ($grupIndikator as $daftarIndikator) {
+            foreach ($daftarIndikator as $teksIndikator) {
+                $satu = (int)($_POST['nilai'][$aspek][count($nilaiMasuk[$aspek])] ?? 0);
+                if ($satu < 1 || $satu > (int)$konfigJuknis['skala_nilai']) {
+                    $lengkap = false;
+                }
+                $nilaiMasuk[$aspek][] = $satu;
+            }
+        }
+    }
+    if (!$lengkap) {
+        $instrumenGalat = 'Lengkapi seluruh indikator dengan nilai 1–' . (int)$konfigJuknis['skala_nilai'] . ' sebelum menghitung.';
+    } else {
+        try {
+            $instrumen = skorKesehatanJuknis2021($nilaiMasuk);
+        } catch (InvalidArgumentException $e) {
+            $instrumenGalat = $e->getMessage();
+        }
+    }
+}
+
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename=' . istilahEntitas('Tingkat_Kesehatan_BUMDes', 'Analisis_Rasio_Keuangan') . '_' . $tahun . '.csv');
@@ -248,13 +281,20 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     <div class="card-body p-8">
         <div class="text-center mb-8">
             <h2 class="text-2xl font-bold uppercase"><?= htmlspecialchars($_PENGATURAN['nama_koperasi'] ?? labelEntitas()) ?></h2>
-            <h3 class="text-xl font-bold uppercase mt-1">HASIL PENILAIAN TINGKAT KESEHATAN ASPEK KEUANGAN</h3>
+            <h3 class="text-xl font-bold uppercase mt-1"><?= istilahEntitas('HASIL PENILAIAN TINGKAT KESEHATAN ASPEK KEUANGAN', 'ANALISIS RASIO KEUANGAN INTERNAL') ?></h3>
             <p class="mt-2">Tahun Buku 1 Januari - 31 Desember <?= $tahun ?></p>
         </div>
 
+        <?php if ($modeKoperasi): ?>
+        <div class="text-center py-6 my-8 rounded-xl shadow-sm score-box bg-base-200 text-base-content">
+            <h3 class="text-2xl font-black">ANALISIS RASIO INTERNAL SELESAI (SKOR INTERNAL <?= $total_skor ?>/100)</h3>
+            <p class="mt-2 text-sm">Bukan penilaian resmi tingkat kesehatan koperasi. Penilaian resmi memakai instrumen Juknis di bawah ini.</p>
+        </div>
+        <?php else: ?>
         <div class="text-center py-6 my-8 rounded-xl shadow-sm score-box <?= $class_bg ?>">
             <h3 class="text-3xl font-black">HASIL: <?= $kategori_kesehatan ?> (SKOR <?= $total_skor ?>)</h3>
         </div>
+        <?php endif; ?>
 
         <div class="overflow-x-auto mb-8">
             <table class="table w-full border border-base-300 text-base">
@@ -336,11 +376,86 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
             </table>
         </div>
 
+        <?php if ($modeKoperasi): ?>
+        <div class="mt-8 border border-base-300 rounded-lg p-6">
+            <h3 class="text-xl font-bold mb-1">Instrumen Penilaian Kesehatan — Juknis Deputi 15/2021</h3>
+            <p class="text-sm mb-1">Sumber: <?= htmlspecialchars($konfigJuknis['nama']) ?>.</p>
+            <p class="text-sm mb-4"><?= htmlspecialchars($konfigJuknis['status']) ?> Nilai 1–<?= (int)$konfigJuknis['skala_nilai'] ?> per indikator berasal dari kertas kerja pemeriksaan; aplikasi hanya menghitung, bukan menetapkan predikat resmi.</p>
+
+            <?php if ($instrumenGalat): ?>
+            <div class="alert alert-warning mb-4"><?= htmlspecialchars($instrumenGalat) ?></div>
+            <?php endif; ?>
+
+            <?php if ($instrumen): ?>
+            <div class="overflow-x-auto mb-4">
+                <table class="table w-full border border-base-300">
+                    <thead><tr class="bg-base-200">
+                        <th class="border border-base-300">Aspek</th>
+                        <th class="text-center border border-base-300">Bobot</th>
+                        <th class="text-center border border-base-300">Indikator</th>
+                        <th class="text-center border border-base-300">Skor Aspek</th>
+                        <th class="text-center border border-base-300">Kontribusi</th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($instrumen['aspek'] as $hasilAspek): ?>
+                        <tr>
+                            <td class="border border-base-300"><?= htmlspecialchars($hasilAspek['label']) ?></td>
+                            <td class="text-center border border-base-300"><?= $hasilAspek['bobot'] ?>%</td>
+                            <td class="text-center border border-base-300"><?= $hasilAspek['jumlah_indikator'] ?></td>
+                            <td class="text-center border border-base-300"><?= $hasilAspek['skor'] ?></td>
+                            <td class="text-center border border-base-300"><?= $hasilAspek['kontribusi'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                    <tfoot><tr class="font-bold bg-base-200">
+                        <td class="border border-base-300" colspan="4">Skor Instrumen (hasil hitung internal)</td>
+                        <td class="text-center border border-base-300 text-lg"><?= $instrumen['skor'] ?></td>
+                    </tr></tfoot>
+                </table>
+            </div>
+            <p class="text-sm mb-4">Kategori hasil hitung: <strong><?= htmlspecialchars($instrumen['predikat']) ?></strong>. Predikat resmi hanya ditetapkan Dinas; angka ini bukan penilaian resmi.</p>
+            <?php endif; ?>
+
+            <form method="POST" action="">
+                <input type="hidden" name="hitung_instrumen" value="1">
+                <input type="hidden" name="tahun" value="<?= htmlspecialchars($tahun) ?>">
+                <?php foreach ($konfigJuknis['indikator'] as $aspek => $grupIndikator): $metaAspek = $konfigJuknis['aspek'][$aspek]; ?>
+                <h4 class="font-bold mt-4"><?= htmlspecialchars($metaAspek['label']) ?> (bobot <?= $metaAspek['bobot'] ?>%)</h4>
+                <div class="overflow-x-auto">
+                <table class="table table-compact w-full border border-base-300">
+                    <thead><tr class="bg-base-200"><th class="border border-base-300">Indikator</th><th class="text-center border border-base-300 w-28">Nilai 1–<?= (int)$konfigJuknis['skala_nilai'] ?></th></tr></thead>
+                    <tbody>
+                    <?php $indeksNilai = 0; foreach ($grupIndikator as $judulGrup => $daftarIndikator): ?>
+                        <tr><td class="border border-base-300 font-semibold" colspan="2"><?= htmlspecialchars($judulGrup) ?></td></tr>
+                        <?php foreach ($daftarIndikator as $teksIndikator): $terpilih = (int)($_POST['nilai'][$aspek][$indeksNilai] ?? 0); ?>
+                        <tr>
+                            <td class="border border-base-300"><?= htmlspecialchars($teksIndikator) ?></td>
+                            <td class="text-center border border-base-300">
+                                <select name="nilai[<?= htmlspecialchars($aspek) ?>][<?= $indeksNilai ?>]" class="select select-bordered select-sm w-20">
+                                    <option value="">—</option>
+                                    <?php for ($n = 1; $n <= (int)$konfigJuknis['skala_nilai']; $n++): ?>
+                                    <option value="<?= $n ?>" <?= $terpilih === $n ? 'selected' : '' ?>><?= $n ?></option>
+                                    <?php endfor; ?>
+                                </select>
+                            </td>
+                        </tr>
+                        <?php $indeksNilai++; endforeach; ?>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                </div>
+                <?php endforeach; ?>
+                <div class="mt-4"><button type="submit" class="btn btn-primary">Hitung Instrumen</button></div>
+            </form>
+        </div>
+        <?php endif; ?>
+
         <div class="mt-8 text-sm md:text-base border border-base-300 p-6 rounded-lg bg-base-50">
             <p class="font-bold mb-4 text-lg">Keterangan Laporan:</p>
             <ol class="list-decimal list-inside space-y-2 mb-6">
                 <li>Informasi tingkat kesehatan ini dihasilkan secara otomatis berdasarkan data saldo akun dari Jurnal Umum pada tahun berjalan.</li>
                 <li><?= istilahEntitas('Rasio-rasio ini dirancang mengikuti standar evaluasi kesehatan Badan Usaha Milik Desa.', 'Rasio-rasio ini merupakan alat analisis internal; bukan penilaian resmi tingkat kesehatan koperasi menurut pedoman otoritas.') ?></li>
+                <?php if ($modeKoperasi): ?><li>Instrumen resmi: <?= htmlspecialchars($konfigJuknis['nama']) ?>; nilai indikator diisi dari kertas kerja pemeriksaan, predikat resmi ditetapkan Dinas.</li><?php endif; ?>
             </ol>
             
             <p class="font-bold mb-2">Tabel Referensi Kategori Tingkat Kesehatan:</p>

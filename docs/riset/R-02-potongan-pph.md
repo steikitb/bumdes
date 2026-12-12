@@ -1,6 +1,7 @@
 # R-02 · Potongan PPh 21/23/26/4(2)
 
 Status: selesai teknis · menunggu keputusan pemilik (daftar pembayaran K-5, NPWP lawan, status pegawai)
+T-02 fase A: **mesin potongan + bukti potong terpasang dan teruji** (13 Des 2026). Posting jurnal tetap menunggu G-1 + akun utang PPh (G-2).
 Tanggal mulai / selesai: 2026-12-12 / 2026-12-12
 Penanggung jawab: agen (riset dokumen) · sign-off pemilik/akuntan: belum
 Menutup keputusan: A-09
@@ -73,6 +74,8 @@ Menutup keputusan: A-09
 | Transaksi | belum ada field `npwp_lawan`, `jenis_jasa`, `nomor_bukti_potong`, `masa_pajak` | uji validasi |
 | `sistem/proses/jurnal/proses_pajak_penghasilan.php` | hanya PPh badan/PPh 29; belum ada setor PPh 21/23/26/4(2) | — |
 | Ekspor administrasi | belum ada e-Bupot/SPT Masa; format 2025+ mengikuti Coretax | — |
+
+**Fase A terpasang 13 Des 2026** (sebelum G-1, tanpa posting): `sistem/konfigurasi/potongan_pph.php` (9 parameter bertanggal: DPP 50%, PPh 23 2%/15%/faktor 2x, PPh 4(2) sewa 10%, bunga simpanan 0/10% batas Rp240.000, PPh 26 20%); `sistem/fungsi/potongan_fungsi.php` (TER per kategori/rentang/tanggal, Pasal 17 berlapis, dispatcher 14 jenis pembayaran, validasi + simpan/daftar `bukti_potong`); tabel `tarif_ter_pph21`, `tarif_pph21_pasal17`, `bukti_potong`. Tabel TER/Pasal 17 resmi masih kosong — mesin mengembalikan `data_belum_lengkap`, tidak menebak. Uji: `tests/uji_potongan_pph.sh` (32 pemeriksaan, LULUS).
 
 ## 6. Keputusan yang bukan milik kita
 

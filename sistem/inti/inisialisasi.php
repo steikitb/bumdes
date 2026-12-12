@@ -73,7 +73,11 @@ require_once SISTEM_PATH . '/konfigurasi/database.php';
 require_once SISTEM_PATH . '/fungsi/database_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/parameter_bunga_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/pajak_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/potongan_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/ppn_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/penyisihan_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/kesehatan_fungsi.php';
+require_once SISTEM_PATH . '/fungsi/shu_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/pinjaman_pihak_luar_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/pemeliharaan_fungsi.php';
 require_once SISTEM_PATH . '/fungsi/autentikasi_fungsi.php';
@@ -130,6 +134,22 @@ function auto_migrate_database() {
             "CREATE TABLE IF NOT EXISTS parameter_bunga (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))",
             // [T-01] Parameter pajak bertanggal efektif; angka tidak hidup di logika.
             "CREATE TABLE IF NOT EXISTS parameter_pajak (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, nilai REAL NOT NULL, satuan TEXT NOT NULL, tanggal_efektif TEXT NOT NULL, dasar_hukum TEXT NOT NULL, catatan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(jenis, tanggal_efektif))",
+            // [T-02 fase A] Tabel TER PPh 21 (data resmi PP 58/2023) dan lapisan Pasal 17;
+            // kosong = mesin melaporkan data_belum_lengkap, tidak menebak tarif.
+            "CREATE TABLE IF NOT EXISTS tarif_ter_pph21 (id INTEGER PRIMARY KEY AUTOINCREMENT, kategori TEXT NOT NULL, batas_bawah REAL NOT NULL, batas_atas REAL NULL, tarif_persen REAL NOT NULL, berlaku_sejak TEXT NOT NULL, dasar_hukum TEXT NOT NULL, UNIQUE(kategori, batas_bawah, berlaku_sejak))",
+            "CREATE TABLE IF NOT EXISTS tarif_pph21_pasal17 (id INTEGER PRIMARY KEY AUTOINCREMENT, batas_bawah REAL NOT NULL, batas_atas REAL NULL, tarif_persen REAL NOT NULL, berlaku_sejak TEXT NOT NULL, dasar_hukum TEXT NOT NULL, UNIQUE(batas_bawah, berlaku_sejak))",
+            "CREATE TABLE IF NOT EXISTS bukti_potong (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL, masa_pajak TEXT NOT NULL, tanggal TEXT NOT NULL, lawan_nama TEXT NOT NULL, lawan_npwp TEXT NULL, dpp REAL NOT NULL, tarif_persen REAL NOT NULL, nilai REAL NOT NULL, nomor TEXT NULL, referensi TEXT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP)",
+            // [T-03 fase A] Administrasi PPN: faktur keluaran, masukan, rekap masa.
+            // Tanpa posting; akun PPN Masukan/Utang PPN menunggu G-2.
+            "CREATE TABLE IF NOT EXISTS faktur_pajak (id INTEGER PRIMARY KEY AUTOINCREMENT, jenis TEXT NOT NULL DEFAULT 'keluaran', nomor TEXT NOT NULL, tanggal TEXT NOT NULL, masa_pajak TEXT NOT NULL, lawan_nama TEXT NOT NULL, lawan_npwp TEXT NULL, dpp REAL NOT NULL, tarif_persen REAL NOT NULL DEFAULT 0, ppn REAL NOT NULL, kode_faktur TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'normal', referensi TEXT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP)",
+            "CREATE TABLE IF NOT EXISTS ppn_masukan (id INTEGER PRIMARY KEY AUTOINCREMENT, nomor TEXT NOT NULL, tanggal TEXT NOT NULL, masa_pajak TEXT NOT NULL, lawan_nama TEXT NOT NULL, lawan_npwp TEXT NULL, dpp REAL NOT NULL, tarif_persen REAL NOT NULL DEFAULT 0, ppn REAL NOT NULL, dapat_dikreditkan INTEGER NOT NULL DEFAULT 0, alokasi TEXT NOT NULL DEFAULT 'toko', status_kredit TEXT NOT NULL DEFAULT 'blocked_g2', keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP)",
+            "CREATE TABLE IF NOT EXISTS rekap_ppn_masa (id INTEGER PRIMARY KEY AUTOINCREMENT, masa_pajak TEXT NOT NULL UNIQUE, ppn_keluaran REAL NOT NULL DEFAULT 0, ppn_masukan_kredit REAL NOT NULL DEFAULT 0, kurang_lebih_bayar REAL NOT NULL DEFAULT 0, ntpn TEXT NULL, tanggal_setor TEXT NULL, tanggal_lapor TEXT NULL, status TEXT NOT NULL DEFAULT 'nihil', dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP)",
+            // [T-05] Bucket & tarif penyisihan piutang per entitas, bertanggal efektif.
+            // Kosong = kebijakan belum disetujui; hitung menolak, bukan memakai default.
+            "CREATE TABLE IF NOT EXISTS parameter_penyisihan (id INTEGER PRIMARY KEY AUTOINCREMENT, entitas TEXT NOT NULL DEFAULT 'Koperasi', label TEXT NOT NULL, batas_bawah_hari INTEGER NOT NULL, batas_atas_hari INTEGER NULL, tarif_persen REAL NOT NULL, tanggal_efektif TEXT NOT NULL, dasar TEXT NOT NULL DEFAULT 'kebijakan', dasar_hukum TEXT NULL, keterangan TEXT NULL, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(entitas, label, tanggal_efektif))",
+            // [T-06] Pos & porsi SHU terkonfigurasi; komposisi = keputusan RAT (G-3).
+            // final=0 berarti masih default form, belum sah sebagai keputusan.
+            "CREATE TABLE IF NOT EXISTS pos_shu (id INTEGER PRIMARY KEY AUTOINCREMENT, nama TEXT NOT NULL UNIQUE, persen REAL NOT NULL, urutan INTEGER NOT NULL, dasar TEXT NOT NULL DEFAULT 'belum-diputuskan', tanggal_keputusan TEXT NULL, final INTEGER NOT NULL DEFAULT 0, dibuat_pada TEXT DEFAULT CURRENT_TIMESTAMP)",
             // [PERBAIKAN A-07] Jadwal angsuran kontrak pinjaman pihak luar
             "CREATE TABLE IF NOT EXISTS jadwal_angsuran_pinjaman (id INTEGER PRIMARY KEY AUTOINCREMENT, pinjaman_id INTEGER NOT NULL, angsuran_ke INTEGER NOT NULL, tanggal_jatuh_tempo TEXT NOT NULL, pokok REAL NOT NULL, bunga REAL NOT NULL, total REAL NOT NULL, UNIQUE(pinjaman_id, angsuran_ke))",
             // [PERBAIKAN A-07] Arsip perubahan kontrak (tarif/tenor) untuk jejak audit
@@ -138,6 +158,21 @@ function auto_migrate_database() {
 
         foreach ($schemas as $q) {
             $koneksi->exec($q);
+        }
+
+        // [T-09 fase B] Kolom terstruktur untuk jejak audit. `keterangan` tetap diisi
+        // agar laporan/uji lama tidak berubah; kolom ini memudahkan filter dan retensi.
+        $kolomAudit = array_column(query("PRAGMA table_info(log_aktivitas)"), 'name');
+        foreach ([
+            'objek_tabel' => 'TEXT NULL',
+            'objek_id' => 'INTEGER NULL',
+            'nilai_lama' => 'TEXT NULL',
+            'nilai_baru' => 'TEXT NULL',
+            'alasan' => 'TEXT NULL',
+        ] as $kolomAuditBaru => $tipeAuditBaru) {
+            if (!in_array($kolomAuditBaru, $kolomAudit, true)) {
+                eksekusi("ALTER TABLE log_aktivitas ADD COLUMN $kolomAuditBaru $tipeAuditBaru");
+            }
         }
 
         $cekAdmin = query("SELECT id FROM pengguna LIMIT 1");
@@ -159,6 +194,7 @@ function auto_migrate_database() {
         }
 
         seedParameterPajak();
+        seedPosShuDefault();
 
         // Alter tabel Pinjaman Anggota
         $colsPinjaman = query("PRAGMA table_info(pinjaman_anggota)");

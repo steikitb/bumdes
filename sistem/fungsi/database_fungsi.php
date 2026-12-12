@@ -440,7 +440,7 @@ function istilahEntitas($untuk_bumdes, $untuk_koperasi) {
 
 // [PERBAIKAN A-15] Mencatat nilai sebelum/sesudah pada perubahan data master.
 // Nilai sensitif (kata sandi/token) tidak disimpan ke jejak audit.
-function catatLogPerubahan($aksi, $tabel, $id, $sebelum, $sesudah) {
+function catatLogPerubahan($aksi, $tabel, $id, $sebelum, $sesudah, $alasan = '') {
     $saring = function ($baris) {
         if (!is_array($baris)) { return $baris; }
         foreach (['kata_sandi', 'password', 'csrf_token'] as $kunci) {
@@ -448,7 +448,20 @@ function catatLogPerubahan($aksi, $tabel, $id, $sebelum, $sesudah) {
         }
         return $baris;
     };
+    // [T-09 fase B] Simpan JSON di kolom terstruktur sekaligus tetap di keterangan
+    // (kompatibilitas laporan/uji lama).
+    $jsonSebelum = $sebelum === null ? null : json_encode($saring($sebelum), JSON_UNESCAPED_UNICODE);
+    $jsonSesudah = $sesudah === null ? null : json_encode($saring($sesudah), JSON_UNESCAPED_UNICODE);
+    $alasan = trim((string)$alasan);
     catatLog($aksi, 'Perubahan ' . $tabel . ' ID ' . $id
-        . ': sebelum=' . json_encode($saring($sebelum), JSON_UNESCAPED_UNICODE)
-        . '; sesudah=' . json_encode($saring($sesudah), JSON_UNESCAPED_UNICODE));
+        . ': sebelum=' . ($jsonSebelum ?? 'null')
+        . '; sesudah=' . ($jsonSesudah ?? 'null')
+        . ($alasan !== '' ? '; alasan=' . $alasan : ''),
+        [
+            'objek_tabel' => $tabel,
+            'objek_id' => (int)$id,
+            'nilai_lama' => $jsonSebelum,
+            'nilai_baru' => $jsonSesudah,
+            'alasan' => $alasan !== '' ? $alasan : null,
+        ]);
 }

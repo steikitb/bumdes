@@ -156,7 +156,7 @@ Rezim (R-01) dan tabel potongan (R-02) disetujui pemilik + akuntan. Baru setelah
 6. Buat peta migrasi 64 akun lama → COA final (kode tetap dipertahankan bila laporan historis bergantung padanya).
 7. Minta validasi ahli (G-2); catat yang belum divalidasi.
 
-**Keluaran:** `docs/riset/R-04-coa.md` + `lampiran/coa-final.csv` + `lampiran/migrasi-coa.csv` + matriks posting.
+**Keluaran:** `docs/riset/R-04-coa.md` + `lampiran/coa-final.csv` + `lampiran/migrasi-coa.csv` + `lampiran/migrasi-akun-lama.csv` + matriks posting.
 
 **Selesai bila:** tidak ada akun tanpa kelompok/saldo normal; setiap transaksi inti punya pasangan akun; migrasi tidak memutus laporan historis.
 
@@ -271,6 +271,7 @@ docs/riset/
     form-data-pemilik.md
     coa-final.csv            (R-04)
     migrasi-coa.csv          (R-04)
+    migrasi-akun-lama.csv    (R-04)
   R-01-rezim-pph.md
   R-02-potongan-pph.md
   R-03-ppn.md

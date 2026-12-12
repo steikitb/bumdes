@@ -1,6 +1,7 @@
 # R-03 · PPN & Kewajiban Administratif
 
 Status: **riset selesai teknis — pohon keputusan & field siap; keputusan PKP menunggu K-3/K-4 dan G-1**
+T-03 fase A: **mesin PPN + administrasi terpasang dan teruji** (13 Des 2026). Posting jurnal & PPN Masukan menunggu G-2; aktivasi menunggu K-3/K-4 + G-1.
 Tanggal mulai: 12 Desember 2026 · Tanggal riset: 12 Desember 2026
 Penanggung jawab: agen (teknis) · Peninjau: belum ada akuntan/konsultan
 Menutup keputusan: A-09
@@ -123,6 +124,8 @@ Catatan:
 | Tabel baru `rekap_ppn_masa` | masa, output, input kredit, kurang/lebih bayar, NTPN, tanggal setor/lapor | uji rekap vs jurnal |
 | Ekspor | CSV/Excel rekap PPN dan faktur untuk input Coretax; tidak ada integrasi langsung | uji file |
 | `tests/uji_ppn.sh` (T-03) | uji B/D/F/H/I/J dan validasi field wajib | `bash tests/uji_ppn.sh` |
+
+**Fase A terpasang 13 Des 2026** (sebelum G-1, tanpa posting): `sistem/fungsi/ppn_fungsi.php` — `statusPkpDariOmzet` (ambang dari `parameter_pajak`), `hitungPpnKeluaran` (terutang DPP 11/12 → kode 04, mewah 12% → 01, dibebaskan → 08, non-PKP → tidak memungut), `hitungPpnMasukan` (kredit hanya alokasi toko, `status_akun=blocked`), validasi faktur (nomor, masa, lawan, NPWP, kode), simpan/daftar `faktur_pajak` + `ppn_masukan`, dan `hitungRekapPpn`/`simpanRekapPpnMasa` (kurang/lebih bayar). Tiga tabel baru; kode faktur dibaca dari `konfigurasi/ppn.php`. Uji: `tests/uji_ppn.sh` (38 pemeriksaan, LULUS).
 
 ## 7. Keputusan yang bukan milik kita
 

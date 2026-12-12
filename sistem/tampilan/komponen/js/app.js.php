@@ -120,6 +120,8 @@
             }
         }
         document.getElementById('konfirmasi_pesan').innerText = pesan;
+        const isianAlasan = document.getElementById('konfirmasi_alasan');
+        if (isianAlasan) { isianAlasan.value = ''; }
         document.getElementById('form_lanjutkan').action = '<?= BASE_URL ?>' + actionUrl;
         document.getElementById('konfirmasi_id_input').value = id;
         document.getElementById('konfirmasi_csrf_token').value = '<?= htmlspecialchars($_SESSION['csrf_token']) ?>';

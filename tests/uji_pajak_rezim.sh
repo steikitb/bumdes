@@ -30,7 +30,7 @@ function cek($label, $dapat, $harap) {
 function rp($n) { return number_format((float)$n, 2, '.', ''); }
 
 $jumlah = (int)query("SELECT COUNT(*) AS n FROM parameter_pajak")[0]['n'];
-cek('jumlah parameter awal', $jumlah, 16);
+cek('jumlah parameter awal', $jumlah, 25);
 
 cek('tarif sebelum 2020', rp(parameterPajakBerlaku('pph_badan_tarif', '2008-12-31')), '0.25');
 cek('tarif 2019', rp(parameterPajakBerlaku('pph_badan_tarif', '2019-12-31')), '0.25');
@@ -39,8 +39,8 @@ cek('tarif 2022', rp(parameterPajakBerlaku('pph_badan_tarif', '2022-01-01')), '0
 cek('batas PKP', rp(parameterPajakBerlaku('ppn_batas_pkp', '2026-06-01')), '4800000000.00');
 
 $semua = parameterPajakSemua('2026-06-01');
-cek('jenis parameter terkumpul', count($semua), 14);
-cek('parameter tanpa nilai null', count(array_filter($semua, function ($v) { return $v !== null; })), 14);
+cek('jenis parameter terkumpul', count($semua), 23);
+cek('parameter tanpa nilai null', count(array_filter($semua, function ($v) { return $v !== null; })), 23);
 
 // Contoh A: omzet 3,6 M; PKP 500 jt.
 $a = hitungPphBadan31e(3600000000, 500000000, '2026-06-01');

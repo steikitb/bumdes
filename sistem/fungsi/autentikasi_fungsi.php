@@ -173,7 +173,7 @@ function verifyCsrfToken() {
     }
 }
 
-function catatLog($aksi, $keterangan = '') {
+function catatLog($aksi, $keterangan = '', array $detail = []) {
     $koneksi = getKoneksi();
     $user_id = $_SESSION['user_data']['id'] ?? null;
     $nama_pengguna = $_SESSION['user_data']['nama_lengkap'] ?? 'Guest/Sistem';
@@ -195,9 +195,19 @@ function catatLog($aksi, $keterangan = '') {
     $waktu_lokal = date('Y-m-d H:i:s');
     
     try {
-        $sql = "INSERT INTO log_aktivitas (timestamp, user_id, nama_pengguna, role_pengguna, aksi, keterangan, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $kolom = ['timestamp', 'user_id', 'nama_pengguna', 'role_pengguna', 'aksi', 'keterangan', 'ip_address'];
+        $nilai = [$waktu_lokal, $user_id, $nama_pengguna, $role, $aksi, $keterangan, $ip];
+        // [T-09 fase B] Kolom terstruktur opsional; keterangan tetap ditulis.
+        foreach (['objek_tabel', 'objek_id', 'nilai_lama', 'nilai_baru', 'alasan'] as $kolomTambahan) {
+            if (array_key_exists($kolomTambahan, $detail)) {
+                $kolom[] = $kolomTambahan;
+                $nilai[] = $detail[$kolomTambahan];
+            }
+        }
+        $sql = "INSERT INTO log_aktivitas (" . implode(', ', $kolom) . ") VALUES ("
+            . implode(', ', array_fill(0, count($kolom), '?')) . ")";
         $stmt = $koneksi->prepare($sql);
-        $stmt->execute([$waktu_lokal, $user_id, $nama_pengguna, $role, $aksi, $keterangan, $ip]);
+        $stmt->execute($nilai);
     } catch (Exception $e) {
     }
 }

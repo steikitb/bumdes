@@ -1,6 +1,6 @@
 # R-07 · Penilaian Kesehatan Koperasi/USP
 
-Status: **selesai teknis (fungsi + uji lulus)** · integrasi ke tampilan belum; ambang rasio Juknis 15/2021 menunggu kertas kerja Dinas
+Status: **selesai teknis (fungsi + uji + tampilan terintegrasi, B-5 13 Des 2026)** · ambang rasio Juknis 15/2021 menunggu kertas kerja Dinas
 Tanggal mulai / selesai: 2026-12-12 / 2026-12-12
 Penanggung jawab: agen (riset + implementasi) · Peninjau: belum ada pengawas/ahli
 Menutup keputusan: A-14
@@ -20,7 +20,7 @@ Menutup keputusan: A-14
 - **Permenkop 8/2023 tidak memuat tabel penilaian.** Yang diatur: simpan pinjam wajib "memperhatikan tingkat kesehatan" dan prinsip kehati-hatian (Pasal 24 ayat (1)); pengawasan menghasilkan **LHPKK** berisi skor dan tingkat kesehatan, empat kategori, sertifikat untuk sehat/cukup sehat, sanksi untuk dua kategori lain (Pasal 89, 99, 100). Permenkop 8/2023 mencabut Permenkop 15/2015 yang menjadi dasar hukum Perdep 06/2016; praktik lapangan tetap memakai Perdep 06/2016 atau beralih ke Juknis 15/2021 menurut dinas.
 - **Kewajiban penilaian:** minimal sekali setahun **setelah RAT**, oleh SKPD/Deputi (Perdep 06/2016 Pasal 7 ayat (5)); laporan penilaian 6 bulanan, tahunan, dan insidental, masing-masing **≤30 hari** setelah periode berakhir (Pasal 8).
 - **Sudah diimplementasikan:** `konfigurasiKesehatan()`, `rasioPerdep2016()`, `nilaiBandKesehatan()`, `skorKesehatanPerdep2016()`, `nilaiKepatuhanKeSkala4()`, `skorKesehatanJuknis2021()`, `predikatKesehatan()`; diuji `tests/uji_kesehatan.sh` — **LULUS**. Kasus uji: Perdep total **82,10 → Sehat**; reproduksi kasus publik KSP Dharma Sari Bumi **77,61 → Cukup Sehat**; maksimum 100, minimum 25; batas predikat 80/66/51 diuji.
-- **Yang belum:** ambang rasio keuangan per indikator Juknis 15/2021 tidak publik (naskah belum diperoleh) sehingga fungsi KKPKK menerima nilai 1–4 dari kertas kerja, tidak menghitungnya sendiri; tampilan `laporan_tingkat_kesehatan.php` masih memakai skor internal BUMDes dan belum memanggil fungsi baru.
+- **Yang belum:** ambang rasio keuangan per indikator Juknis 15/2021 tidak publik (naskah belum diperoleh) sehingga fungsi KKPKK menerima nilai 1–4 dari kertas kerja, tidak menghitungnya sendiri; tampilan `laporan_tingkat_kesehatan.php` sudah memanggil fungsi resmi untuk mode Koperasi (B-5, 13 Des 2026): instrumen Juknis 15/2021 + sumber tampil, label "bukan penilaian resmi"; mode BUMDes tetap memakai skor internal lama.
 - **Skor lama bukan LHPKK.** `laporan_tingkat_kesehatan.php:74-157` memakai 8 rasio berbobot 100 (ROE 29, ROI 22, kas 7, lancar 7, penagihan 7, persediaan 7, perputaran aset 7, ekuitas/aset 14), kategori SEHAT ≥65 / KURANG SEHAT ≥30 / TIDAK SEHAT. Mode koperasi sudah berjudul "Analisis Rasio Keuangan Internal"; angka itu tidak boleh dipetakan diam-diam ke predikat Permenkop.
 
 ## 3. Matriks temuan
@@ -75,7 +75,7 @@ Angka ini mereproduksi hasil kasus KSP Dharma Sari Bumi yang dipublikasikan (77,
 | `sistem/fungsi/kesehatan_fungsi.php` (baru) | `skorKesehatanPerdep2016()`, `skorKesehatanJuknis2021()`, `predikatKesehatan()`, validasi input (jumlah jawaban/indikator di luar rentang → exception) | `tests/uji_kesehatan.sh` LULUS |
 | `sistem/inti/inisialisasi.php` | `require_once .../kesehatan_fungsi.php` | instalasi bersih tidak error |
 | `tests/uji_kesehatan.sh` (baru) | 82,10; 77,61; 100; 25; batas predikat; input tidak sah ditolak | `bash tests/uji_kesehatan.sh` |
-| `sistem/tampilan/laporan/laporan_tingkat_kesehatan.php` | **belum diintegrasikan**; masih skor internal 8 rasio; perlu panggil fungsi resmi dan tampilkan instrumen + sumber | uji mode koperasi vs BUMDes (belum) |
+| `sistem/tampilan/laporan/laporan_tingkat_kesehatan.php` | **terintegrasi (B-5)**: mode Koperasi menampilkan analisis rasio internal + instrumen Juknis 15/2021 (input nilai 1–4 dari kertas kerja, hitung via `skorKesehatanJuknis2021`) + sumber; mode BUMDes tetap skor internal 8 rasio | `tests/uji_kesehatan_tampilan.sh` |
 | Data masukan | `pinjaman_anggota` belum punya kolektibilitas (kurang lancar/diragukan/macet); `laporan_umur_piutang.php` ada tetapi belum jadi input | ikut R-05/T-05 |
 | Modal sendiri & partisipasi bruto | definisi ekuitas menunggu R-04/G-2; partisipasi bruto per anggota perlu rumus tetap | ikut R-04/T-04 |
 

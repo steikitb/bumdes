@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         eksekusi("UPDATE penjualan SET status_batal = 1 WHERE id = ?", [$idPenjualan]);
 
         db_commit($koneksi);
-        catatLogPerubahan('Retur penjualan', 'penjualan', $idPenjualan, $penjualan_sebelum, query("SELECT * FROM penjualan WHERE id = ?", [$idPenjualan])[0] ?? null);
+        catatLogPerubahan('Retur penjualan', 'penjualan', $idPenjualan, $penjualan_sebelum, query("SELECT * FROM penjualan WHERE id = ?", [$idPenjualan])[0] ?? null, $_POST['alasan'] ?? '');
         header('Location: ' . BASE_URL . 'index.php?halaman=penjualan/lihat_penjualan&status=hapus_sukses');
 
     } catch (Exception $e) {

@@ -1,6 +1,7 @@
 # R-10 · Retensi log & dokumen
 
 Status: selesai teknis · menunggu keputusan pemilik (jadwal retensi resmi + siapa yang menandatangani)
+T-09 fase B: **kolom log terstruktur + alasan terpasang dan teruji** (13 Des 2026).
 Tanggal mulai / selesai: 2026-12-12 / 2026-12-12
 Penanggung jawab: agen (riset dokumen) · sign-off pemilik/akuntan: belum
 Menutup keputusan: A-15
@@ -55,9 +56,9 @@ Menutup keputusan: A-15
 
 | Artefak | Perubahan | Uji |
 |---|---|---|
-| `log_aktivitas` (`sistem/inti/inisialisasi.php:118`) | field: `timestamp, user_id, nama_pengguna, role_pengguna, aksi, keterangan, ip_address`. Belum ada `objek_tabel`, `objek_id`, `nilai_lama`, `nilai_baru`, `alasan` — nilai lama/baru masih ditanam sebagai teks di `keterangan` | — |
+| `log_aktivitas` (`sistem/inti/inisialisasi.php:118`) | field: `timestamp, user_id, nama_pengguna, role_pengguna, aksi, keterangan, ip_address` + **`objek_tabel`, `objek_id`, `nilai_lama`, `nilai_baru`, `alasan`** (T-09 fase B, 13 Des 2026). `keterangan` tetap diisi untuk kompatibilitas | `tests/uji_jejak_audit.sh` |
 | `catatLog()` (`sistem/fungsi/autentikasi_fungsi.php:176`) | sudah mencatat pelaku, peran, waktu lokal, IP; tidak menerima objek/alasan | — |
-| `catatLogPerubahan()` (`sistem/fungsi/database_fungsi.php:443`) | menanam `sebelum=…; sesudah=…` JSON di `keterangan`, menyaring `kata_sandi/password/csrf_token` | `bash tests/uji_jejak_audit.sh` → LULUS (2026-12-12) |
+| `catatLogPerubahan()` (`sistem/fungsi/database_fungsi.php:443`) | menulis JSON ke `nilai_lama`/`nilai_baru` + `keterangan` (kompatibel), menyaring `kata_sandi/password/csrf_token`, menerima `alasan` | `bash tests/uji_jejak_audit.sh` → LULUS (13 Des 2026, 6 cek baru) |
 | Usul skema | tambah kolom `objek_tabel TEXT, objek_id INTEGER, nilai_lama TEXT, nilai_baru TEXT, alasan TEXT` (NULL-able) atau satu kolom `detail_json` + generated column untuk objek | uji baru: before/after terurai, bukan string |
 | Retensi | belum ada rotasi/purge. `sistem/fungsi/pemeliharaan_fungsi.php:52` memakai `log_aktivitas` untuk reset/bersih-bersih | perlu uji batas purge (jangan menghapus <10 th) |
 | Reset database | `sistem/proses/pengaturan/reset_database.php` menghapus `log_aktivitas` | di produksi harus ditolak/diotorisasi + dicatat; `tests/uji_reset_fk.sh` LULUS |

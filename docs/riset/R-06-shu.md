@@ -1,6 +1,6 @@
 # R-06 · Formula & Pos Alokasi SHU
 
-Status: **selesai teknis** (komposisi = keputusan RAT; tidak ada persentase wajib di UU)
+Status: **selesai teknis** (komposisi = keputusan RAT; tidak ada persentase wajib di UU) · T-06 terpasang 13 Des 2026: tabel `pos_shu` + fungsi alokasi/validasi; default 25/10/25/40 ditandai `final=0` sampai G-3
 Tanggal: 12 Desember 2026
 Menutup keputusan: A-11
 
@@ -48,7 +48,9 @@ Angka di atas hanya contoh; RAT bebas menetapkan komposisi lain selama total 100
 
 | Artefak | Perubahan | Uji |
 |---|---|---|
-| `form_tutup_buku.php` | Pos fleksibel + validasi total 100% sudah benar; pertahankan. | uji lokal SHU-04 |
+| `sistem/fungsi/shu_fungsi.php` (baru) | `daftarPosShu`, `validasiPosShu`, `simpanPosShu`, `alokasiShu`, `seedPosShuDefault`; angka default hanya di `konfigurasi/shu.php` | `tests/uji_shu.sh` |
+| Tabel `pos_shu` (baru) | `nama, persen, urutan, dasar, tanggal_keputusan, final`; seed 25/10/25/40 `final=0` | `tests/uji_shu.sh` |
+| `form_tutup_buku.php` | Pos fleksibel + validasi total 100% sudah benar; pertahankan. Belum memakai `pos_shu` (menunggu G-3) | uji lokal SHU-04 |
 | `histori_shu` | Kolom pos tetap (cadangan/jasa/pengurus/sosial) perlu menampung pos tambahan; cek migrasi. | uji alokasi |
 | Pengaturan SHU | Simpan dasar keputusan (nomor/tanggal RAT) agar alokasi dapat diaudit. | — |
 | Akun | Alokasi SHU adalah **apropriasi ekuitas**, bukan beban; pastikan jurnal tidak menyentuh laba rugi. | uji jurnal |

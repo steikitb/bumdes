@@ -1,6 +1,7 @@
 # R-05 · Kebijakan penyisihan piutang
 
 Status: selesai teknis · menunggu keputusan pemilik (bucket & tarif; status KSP terdaftar)
+T-05 fase A: **bucket & tarif terkonfigurasi dan teruji** (13 Des 2026). Proses jurnal lama belum dialihkan; tabel kosong = kebijakan belum ada.
 Tanggal mulai / selesai: 2026-12-12 / 2026-12-12
 Penanggung jawab: agen (riset dokumen) · sign-off pemilik/akuntan: belum
 Menutup keputusan: A-08
@@ -68,6 +69,8 @@ Kasus dengan agunan: pinjaman macet 5.000.000 dengan agunan non-likuid 4.000.000
 | `sistem/tampilan/pengaturan/form_pengaturan_kebijakan.php:29` | teks "sesuai Kepmendesa 136/2022" benar; tambahkan bahwa tarif BUMDes wajib SK Direktur Utama | — |
 | Model data | tidak ada nilai agunan (hanya teks di `keterangan`, `form_pinjaman.php:57`), tidak ada status hapus buku, tidak ada ekspor daftar piutang tak tertagih | — |
 | COA | `1.1.04.01` penyisihan, `6.1.07.01` beban — sudah ada di `coa-final.csv` (perlu validasi G-2) | — |
+
+**Fase A terpasang 13 Des 2026** (tanpa mengubah proses jurnal): tabel `parameter_penyisihan` (entitas, label, batas hari, tarif, tanggal efektif, dasar kebijakan/diatur) + `sistem/fungsi/penyisihan_fungsi.php` — `parameterPenyisihanBerlaku`, `bucketPenyisihanHari`, `hitungPenyisihanDariUmur` (agregasi per bucket + pembulatan), `simpanParameterPenyisihan` dengan validasi sambung/tanpa-celah/tarif 0–100. Tabel kosong → `kebijakan_belum_ada`; konfigurasi rusak → `konfigurasi_tidak_valid`. Uji: `tests/uji_penyisihan.sh` (28 pemeriksaan, LULUS). Pengalihan `proses_penyisihan_piutang.php` ke fungsi ini = langkah berikut (butuh keputusan pemilik atas bucket).
 
 ## 6. Keputusan yang bukan milik kita
 

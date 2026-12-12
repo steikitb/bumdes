@@ -16,3 +16,4 @@ publik/unggahan/*
 *.off
 *.tmp
 node_modules/
+.tooling/

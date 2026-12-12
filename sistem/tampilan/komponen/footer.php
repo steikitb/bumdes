@@ -22,6 +22,11 @@
         <label class="label" for="konfirmasi_tanggal"><span class="label-text">Tanggal peristiwa (dipakai sebagai tanggal jurnal)</span></label>
         <input type="date" name="tanggal_transaksi" id="konfirmasi_tanggal" form="form_lanjutkan" class="input input-bordered" disabled>
     </div>
+    <!-- [T-09 fase B] Alasan opsional untuk jejak audit pembatalan/retur -->
+    <div class="form-control">
+        <label class="label" for="konfirmasi_alasan"><span class="label-text">Alasan (opsional, dicatat di jejak audit)</span></label>
+        <textarea name="alasan" id="konfirmasi_alasan" form="form_lanjutkan" class="textarea textarea-bordered" rows="2" maxlength="500" placeholder="mis. salah input, barang rusak, permintaan anggota"></textarea>
+    </div>
     <div class="modal-action">
         <button type="button" class="btn" onclick="document.getElementById('modal_konfirmasi').close()">Batal</button>
         <form id="form_lanjutkan" method="POST" class="inline">

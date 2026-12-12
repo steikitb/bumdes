@@ -111,10 +111,18 @@ sqlite3 "$DB" "INSERT INTO beban_operasional (tanggal_beban,keterangan,kategori_
 OID=$(sqlite3 "$DB" "SELECT id FROM beban_operasional WHERE keterangan='Beban uji batal';")
 sqlite3 "$DB" "INSERT INTO jurnal_umum (tanggal,nomor_bukti,kode_akun,keterangan,debit,kredit) VALUES ('2026-01-10','BBN-$OID','6.1.02.01','Beban uji',50000,0),('2026-01-10','BBN-$OID','1.1.01.01','Beban uji',0,50000);"
 tok=$(csrf beban/form_beban)
-curl -s -b "$J" -o /dev/null -X POST --data-urlencode "csrf_token=$tok" --data-urlencode "id=$OID" "$BASE/sistem/proses/beban/hapus_beban.php"
+curl -s -b "$J" -o /dev/null -X POST --data-urlencode "csrf_token=$tok" --data-urlencode "id=$OID" --data-urlencode "alasan=Beban salah catat" "$BASE/sistem/proses/beban/hapus_beban.php"
 cek "log batal beban" "$(log_ada 'Hapus beban' 'status_batal":1')" "1"
 cek "beban dibatalkan" "$(sqlite3 "$DB" "SELECT status_batal FROM beban_operasional WHERE id=$OID;")" "1"
 cek "jurnal pembalik" "$(sqlite3 "$DB" "SELECT count(*) FROM jurnal_umum WHERE nomor_bukti='BATAL-BBN-$OID';")" "2"
+
+# 6. [T-09 fase B] Kolom terstruktur + alasan pada pembatalan.
+cek "kolom audit lengkap" "$(sqlite3 "$DB" "SELECT count(*) FROM pragma_table_info('log_aktivitas') WHERE name IN ('objek_tabel','objek_id','nilai_lama','nilai_baru','alasan');")" "5"
+cek "alasan batal beban" "$(sqlite3 "$DB" "SELECT alasan FROM log_aktivitas WHERE aksi='Hapus beban' AND objek_id=$OID;")" "Beban salah catat"
+cek "objek batal beban" "$(sqlite3 "$DB" "SELECT objek_tabel FROM log_aktivitas WHERE aksi='Hapus beban' AND objek_id=$OID;")" "beban_operasional"
+cek "json terstruktur batal" "$(sqlite3 "$DB" "SELECT count(*) FROM log_aktivitas WHERE aksi='Hapus beban' AND objek_id=$OID AND substr(nilai_lama,1,1)='{' AND substr(nilai_baru,1,1)='{';")" "1"
+cek "keterangan lama tetap" "$(sqlite3 "$DB" "SELECT count(*) FROM log_aktivitas WHERE aksi='Hapus beban' AND objek_id=$OID AND keterangan LIKE '%sebelum=%' AND keterangan LIKE '%alasan=Beban salah catat%';")" "1"
+cek "tambah: nilai_lama null" "$(sqlite3 "$DB" "SELECT count(*) FROM log_aktivitas WHERE aksi='Tambah anggota' AND nilai_lama IS NULL AND substr(nilai_baru,1,1)='{';")" "1"
 
 if grep -qiE "fatal error|uncaught" "$TMP/server.log"; then echo "GAGAL: fatal error pada log"; gagal=$((gagal+1)); fi
 if [ "$gagal" -eq 0 ]; then echo "LULUS: jejak audit before/after data master (A-15)."; exit 0; fi

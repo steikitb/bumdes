@@ -9,7 +9,7 @@ function parameterPajakBawaan() {
         return $baris;
     }
     $baris = [];
-    foreach (['pajak_rezim.php', 'ppn.php'] as $berkas) {
+    foreach (['pajak_rezim.php', 'ppn.php', 'potongan_pph.php'] as $berkas) {
         $path = __DIR__ . '/../konfigurasi/' . $berkas;
         if (!is_file($path)) {
             continue;
@@ -40,9 +40,9 @@ function seedParameterPajak() {
         return;
     }
     $koneksi = getKoneksi();
-    $jumlah = (int)$koneksi->query("SELECT COUNT(*) FROM parameter_pajak")->fetchColumn();
-    if ($jumlah > 0) {
-        return;
+    $ada = [];
+    foreach ($koneksi->query("SELECT jenis, tanggal_efektif FROM parameter_pajak") as $r) {
+        $ada[$r['jenis'] . '|' . $r['tanggal_efektif']] = true;
     }
     $stmt = $koneksi->prepare(
         "INSERT OR IGNORE INTO parameter_pajak
@@ -50,6 +50,9 @@ function seedParameterPajak() {
          VALUES (?, ?, ?, ?, ?, ?)"
     );
     foreach ($baris as $row) {
+        if (isset($ada[(string)$row['jenis'] . '|' . (string)$row['tanggal_efektif']])) {
+            continue;
+        }
         $stmt->execute([
             (string)$row['jenis'],
             (float)$row['nilai'],
